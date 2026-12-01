@@ -1,0 +1,136 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FE 11/24 知识点详解：基数変換・補数・論理演算・誤差・擬似言語</title>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--muted:#666;--bd:#ccc;--code:#f4f4f4;--acc:#2b6cb0;
+--cds-text-primary:#1a1a1a;--cds-text-secondary:#666;--cds-chart-axis:#777;--cds-chart-grid:#e2e2e2;--cds-chart-categorical-1:#2b6cb0;--cds-chart-categorical-2:#c05621;--cds-chart-categorical-3:#2f855a;--cds-chart-status-critical:#c53030;--cds-chart-reference-tint:#f2f4f7}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1b1b;--fg:#eee;--muted:#aaa;--bd:#555;--code:#262626;--acc:#63b3ed;
+--cds-text-primary:#eee;--cds-text-secondary:#aaa;--cds-chart-axis:#999;--cds-chart-grid:#3a3a3a;--cds-chart-categorical-1:#63b3ed;--cds-chart-categorical-2:#f6ad55;--cds-chart-categorical-3:#68d391;--cds-chart-status-critical:#fc8181;--cds-chart-reference-tint:#252a31}}
+html{background:var(--bg)}body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans CJK SC",sans-serif;max-width:780px;margin:0 auto;padding:16px;line-height:1.7;color:var(--fg);background:var(--bg)}
+a{color:var(--acc)}h1{font-size:1.5em;line-height:1.35}h2{margin-top:1.8em;border-bottom:1px solid var(--bd);padding-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:10px 0;display:block;overflow-x:auto}td,th{border:1px solid var(--bd);padding:6px 8px;text-align:left;font-size:14px;vertical-align:top}th{background:var(--code)}
+pre{background:var(--code);padding:10px;border-radius:8px;overflow:auto;font-size:13px}code{font-family:ui-monospace,Menlo,Consolas,monospace}
+figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{font-size:12px;color:var(--muted);text-align:center}
+.top{font-size:13px;color:var(--muted)}.math{overflow-x:auto;padding:6px 0}
+</style></head><body>
+<p class="top"><a href="../index.html">← 目录</a> · <a href="../quiz/2026-11-24.html">去做题（闪卡 / 小测）</a></p>
+<h1 id="fe-1124-知识点详解基数変換補数論理演算誤差擬似言語">FE 11/24 知识点详解：基数変換・補数・論理演算・誤差・擬似言語</h1>
+<h2 id="1-基数変換进制转换">1. 基数変換（进制转换）</h2>
+<p>FE 的进制题只有四种动作：10→2 除基取余、2→10 按位权展开、2↔16/8 分组、小数部乘基取整。记住位权表，大部分题可以心算。</p>
+<table><thead><tr><th>日语</th><th>中文</th><th>含义</th></tr></thead><tbody><tr><td>基数（きすう）</td><td>基数</td><td>进制的底，2進数的基数是 2</td></tr><tr><td>重み（おもみ）</td><td>位权</td><td>各位代表的值，如 2³=8</td></tr><tr><td>2進数 / 8進数 / 16進数</td><td>二/八/十六进制</td><td>16進用 0〜9 和 A〜F（A=10 … F=15）</td></tr><tr><td>有限小数 / 循環小数</td><td>有限/循环小数</td><td>10进制的有限小数在2进制里可能变成循环小数</td></tr></tbody></table>
+<p><strong>位权表（背下来）</strong>：2⁰〜2¹⁰ = 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024；2⁻¹〜2⁻⁴ = 0.5, 0.25, 0.125, 0.0625。</p>
+<p><strong>① 10進 → 2進（整数部）</strong>：反复除以 2，余数从下往上读。</p>
+<p>例：45 → 45÷2=22…1，22÷2=11…0，11÷2=5…1，5÷2=2…1，2÷2=1…0，1÷2=0…1 → 倒读 <strong>101101</strong>。更快的做法是拆位权：45 = 32+8+4+1 → 101101。</p>
+<p><strong>② 2進 → 10進</strong>：每位 × 位权再相加。1011.011 = 8+2+1 + 0.25+0.125 = <strong>11.375</strong>。</p>
+<p><strong>③ 2進 ↔ 16進 / 8進</strong>：从小数点往两边分组，16進 4 位一组、8進 3 位一组，不够补 0。</p>
+<p>例：11010110 → 1101 | 0110 → <strong>D6</strong>（16進）；11 | 010 | 110 → <strong>326</strong>（8進）。</p>
+<p><strong>④ 10進小数 → 2進</strong>：小数部反复 × 2，取出整数部，从上往下读。</p>
+<p>例：0.625 → 0.625×2=<strong>1</strong>.25 → 0.25×2=<strong>0</strong>.5 → 0.5×2=<strong>1</strong>.0 → 结束，读作 <strong>0.101</strong>。</p>
+<p>例：0.1 → 0.2(0) → 0.4(0) → 0.8(0) → 1.6(1) → 1.2(1) → 0.4(0) …… 从 0.4 开始循环 → 0.0001100110011…（循環小数）。</p>
+<p><strong>为什么考这个</strong>：0.1 在2进制里无限循环，存进有限位的寄存器只能截断，产生丸め誤差（第 5 节）。FE 会问「2進数で正確に表現できる10進小数はどれか」：分母是 2 的幂的才行（0.5、0.25、0.375、0.625、0.8125 可以；0.1、0.2、0.3 不行）。</p>
+<p><strong>易错</strong>：</p>
+<ul><li><p>分组时从小数点开始分，不是从最左边开始。101.1 → 0101.1000 → 5.8（16進）。</p></li><li><p>16進加法别忘了逢 16 进 1：3F + 1A，F+A = 15+10 = 25 = 16+9 → 写 9 进 1；3+1+1 = 5 → <strong>59</strong>。</p></li><li><p>「n ビットで表せる値の数」= 2ⁿ 种，无符号范围 0〜2ⁿ−1。</p></li></ul>
+<h2 id="2-負数の表現と補数负数表示与补数">2. 負数の表現と補数（负数表示与补数）</h2>
+<p>FE 里的「負の整数」除非特别说明，一律用 <strong>2の補数</strong>。考法固定：求某个负数的补码、问 n 位的表示范围、从补码反推原值。</p>
+<table><thead><tr><th>日语</th><th>中文</th><th>含义</th></tr></thead><tbody><tr><td>符号ビット</td><td>符号位</td><td>最高位（0 正 / 1 负）</td></tr><tr><td>符号付き絶対値表現</td><td>原码</td><td>符号位 + 绝对值。有 +0 和 −0 两个 0</td></tr><tr><td>1の補数</td><td>反码</td><td>各位取反。也有两个 0</td></tr><tr><td>2の補数</td><td>补码</td><td>各位取反再 +1。0 只有一个</td></tr><tr><td>オーバフロー</td><td>溢出</td><td>结果超出 n 位能表示的范围</td></tr></tbody></table>
+<p><strong>求法与意义</strong>：n 位下，x 的 2の補数 = 2ⁿ − x。所以「取反 +1」只是个算法：取反得到 (2ⁿ−1)−x，再加 1 就是 2ⁿ−x。</p>
+<div class="math"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">2</span><span class="mord cjk_fallback">の補数</span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7977em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7144em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:2em;"></span><span class="mord text"><span class="mord cjk_fallback">表現範囲</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.9474em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∼</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.9474em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></span></div>
+<p><strong>例 1</strong>：8 位的 −20。</p>
+<ol><li><p>20 = 00010100</p></li><li><p>取反 = 11101011（这是 1の補数）</p></li><li><p>+1 = <strong>11101100</strong>（16進 EC）。验算：256 − 20 = 236 = 0xEC。</p></li></ol>
+<p><strong>例 2（反推）</strong>：8 位补码 11111011 是多少？最高位是 1 → 负数。再做一次「取反 +1」：00000100 + 1 = 00000101 = 5 → <strong>−5</strong>。</p>
+<p><strong>表示范围</strong>：</p>
+<table><thead><tr><th>位数</th><th>符号なし</th><th>2の補数</th></tr></thead><tbody><tr><td>4 ビット</td><td>0〜15</td><td>−8〜7</td></tr><tr><td>8 ビット</td><td>0〜255</td><td>−128〜127</td></tr><tr><td>16 ビット</td><td>0〜65535</td><td>−32768〜32767</td></tr></tbody></table>
+<p>负的一侧多一个，因为 0 占了正的一侧。原码和 1の補数 的 8 位范围是 −127〜127（两个 0）。</p>
+<p><strong>用补数做减法</strong>：A − B = A + (B 的 2の補数)，超出 n 位的进位扔掉。这就是计算机只需要加法器的原因，也是 FE 说明题的标准答案：「減算を加算で行える」。</p>
+<p>例（4 位）：5 − 3 = 0101 + 1101 = 1 0010 → 扔掉进位 → 0010 = 2。</p>
+<p><strong>溢出判断</strong>：正+正得到负，或负+负得到正，就是オーバフロー。8 位里 100 + 50 = 150 &gt; 127 → 结果 10010110 被读成 −106。</p>
+<p><strong>易错</strong>：</p>
+<ul><li><p>选项里常放 1の補数（只取反）和原码（只改符号位）做干扰项。−20 的三种：原码 10010100、1の補数 11101011、2の補数 11101100。</p></li><li><p>快速求补码：从右往左，第一个 1 及其右边不动，左边全部取反。00010100 → 右边 100 不动，左边 00010 取反 11101 → 11101100。</p></li><li><p>「−128 的补码」是 10000000，对它再求补码还是自己（+128 无法表示）。</p></li></ul>
+<h2 id="3-シフト演算移位">3. シフト演算（移位）</h2>
+<p>左移 n 位 = ×2ⁿ，右移 n 位 = ÷2ⁿ（舍去余数）。两种移位的区别只在「符号位怎么处理」。</p>
+<table><thead><tr><th>日语</th><th>中文</th><th>规则</th></tr></thead><tbody><tr><td>論理シフト</td><td>逻辑移位</td><td>符号位也一起移，空出的位补 0。用于无符号数</td></tr><tr><td>算術シフト</td><td>算术移位</td><td>符号位不动。右移时空出的位补符号位（负数补 1），左移补 0。用于有符号数</td></tr><tr><td>あふれ（溢れ）</td><td>溢出</td><td>左移时丢弃了有效位，结果不再等于 ×2ⁿ</td></tr></tbody></table>
+<p><strong>例 1（論理右シフト）</strong>：10110100 右移 2 位 → <strong>00</strong>101101。作为无符号数：180 → 45（÷4）。</p>
+<p><strong>例 2（算術右シフト）</strong>：同样是 10110100（补码 = −76）右移 2 位 → <strong>11</strong>101101 = −19。−76 ÷ 4 = −19，符号保住了。若用論理シフト 得到 00101101 = +45，符号丢了。</p>
+<p><strong>例 3（组合乘法，常考）</strong>：「x を 10 倍にする」= x×8 + x×2 = (x 左移 3 位) + (x 左移 1 位)。另一种写法：(x 左移 2 位 + x) 再左移 1 位 = (4x + x)×2。</p>
+<div class="math"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">10</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≪</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≪</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">((</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≪</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≪</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></span></div>
+<p><strong>易错</strong>：</p>
+<ul><li><p>右移是整数除法，余数丢掉。13（1101）右移 1 位 = 6，不是 6.5。</p></li><li><p>算術左シフト 如果把与符号位不同的位移进了符号位，就是溢出。</p></li><li><p>题目写「あふれは起こらない」时，直接按 ×2ⁿ 算就行。</p></li></ul>
+<h2 id="4-論理演算逻辑运算">4. 論理演算（逻辑运算）</h2>
+<p>逻辑运算逐位进行。FE 考三类：算结果、用マスク取/设/反某些位、用论理式或真理値表判断等价。</p>
+<table><thead><tr><th>日语</th><th>记号</th><th>中文</th><th>规则</th></tr></thead><tbody><tr><td>論理積（AND）</td><td>A·B, A∧B</td><td>与</td><td>都为 1 才为 1</td></tr><tr><td>論理和（OR）</td><td>A+B, A∨B</td><td>或</td><td>有 1 就为 1</td></tr><tr><td>否定（NOT）</td><td>¬A, A̅</td><td>非</td><td>取反</td></tr><tr><td>排他的論理和（XOR）</td><td>A⊕B</td><td>异或</td><td>不同为 1</td></tr><tr><td>否定論理積（NAND）</td><td>¬(A·B)</td><td>与非</td><td>AND 的结果取反</td></tr><tr><td>否定論理和（NOR）</td><td>¬(A+B)</td><td>或非</td><td>OR 的结果取反</td></tr><tr><td>真理値表</td><td>—</td><td>真值表</td><td>列出所有输入组合的输出</td></tr></tbody></table>
+<p><strong>真理値表</strong>：</p>
+<table><thead><tr><th>A</th><th>B</th><th>AND</th><th>OR</th><th>XOR</th><th>NAND</th><th>NOR</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td></tr><tr><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td></tr><tr><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td></tr><tr><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr></tbody></table>
+<p><strong>マスク操作（最常考）</strong>：用一个「掩码」和数据做运算，只影响掩码为 1 的位。</p>
+<table><thead><tr><th>想做的事</th><th>运算</th><th>例：对低 4 位操作（掩码 00001111）</th></tr></thead><tbody><tr><td>取出某些位（其余清 0）</td><td>AND</td><td>10110110 AND 00001111 = 00000110</td></tr><tr><td>把某些位设为 1</td><td>OR</td><td>10110110 OR 00001111 = 10111111</td></tr><tr><td>把某些位反转</td><td>XOR</td><td>10110110 XOR 00001111 = 10111001</td></tr><tr><td>把某些位清 0</td><td>AND（掩码取反）</td><td>10110110 AND 11110000 = 10110000</td></tr></tbody></table>
+<p>记法：AND 0 清零、OR 1 置位、XOR 1 取反。对同一个值 XOR 两次会变回原值（A⊕B⊕B = A），这也是 RAID5 パリティ和简单加密的原理。</p>
+<p><strong>ド・モルガンの法則</strong>（德摩根定律）：</p>
+<div class="math"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8833em;"></span><span class="mord overline"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8833em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span></span></span><span style="top:-3.8033em;"><span class="pstrut" style="height:3em;"></span><span class="overline-line" style="border-bottom-width:0.04em;"></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.9667em;vertical-align:-0.0833em;"></span><span class="mord overline"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8833em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">A</span></span></span><span style="top:-3.8033em;"><span class="pstrut" style="height:3em;"></span><span class="overline-line" style="border-bottom-width:0.04em;"></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.9667em;vertical-align:-0.0833em;"></span><span class="mord overline"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8833em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05017em;">B</span></span></span><span style="top:-3.8033em;"><span class="pstrut" style="height:3em;"></span><span class="overline-line" style="border-bottom-width:0.04em;"></span></span></span></span></span></span><span class="mspace" style="margin-right:2em;"></span><span class="mord overline"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8833em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span></span></span><span style="top:-3.8033em;"><span class="pstrut" style="height:3em;"></span><span class="overline-line" style="border-bottom-width:0.04em;"></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.0833em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8833em;"></span><span class="mord overline"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8833em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">A</span></span></span><span style="top:-3.8033em;"><span class="pstrut" style="height:3em;"></span><span class="overline-line" style="border-bottom-width:0.04em;"></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8833em;"></span><span class="mord overline"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8833em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05017em;">B</span></span></span><span style="top:-3.8033em;"><span class="pstrut" style="height:3em;"></span><span class="overline-line" style="border-bottom-width:0.04em;"></span></span></span></span></span></span></span></span></span></span></div>
+<p>口诀：「长横线断开，AND 与 OR 互换」。其他定律：A+A̅ = 1，A·A̅ = 0，A+A·B = A（吸収則）。</p>
+<p><strong>XOR 用 AND/OR/NOT 表示</strong>：A⊕B = A·B̅ + A̅·B = (A+B)·¬(A·B)。选择题里用真理値表带入 4 种组合验算最稳。</p>
+<p><strong>半加算器 / 全加算器</strong>：两个 1 位相加，和 S = A XOR B，进位 C = A AND B，这就是半加算器（半加器）。再加上低位进位输入的是全加算器（全加器）。题目画出门电路问「この回路は何か」时，看到 XOR + AND 就选半加算器。</p>
+<p><strong>易错</strong>：</p>
+<ul><li><p>論理和（OR）是「和」但不是加法：1 OR 1 = 1，不进位。</p></li><li><p>「排他的」就是「二者只取其一」，所以是异或，不是「排除」。</p></li></ul>
+<h2 id="5-浮動小数点と誤差浮点数与误差">5. 浮動小数点と誤差（浮点数与误差）</h2>
+<p>误差题几乎都是「给一段现象描述，选名字」。四个名字各对应一个发生场景，把场景记住就不会混。</p>
+<p><strong>浮動小数点数的结构</strong>：符号部 + 指数部 + 仮数部（尾数）。值 = (−1)^符号 × 1.仮数 × 2^(指数−偏置)。有效位数由仮数部长度决定，可表示范围由指数部长度决定。</p>
+<table><thead><tr><th>部分</th><th>日语</th><th>IEEE 754 单精度（32 位）</th></tr></thead><tbody><tr><td>符号</td><td>符号部</td><td>1 位</td></tr><tr><td>指数</td><td>指数部</td><td>8 位，偏置（バイアス）127</td></tr><tr><td>尾数</td><td>仮数部</td><td>23 位，最高位的 1 省略不存</td></tr></tbody></table>
+<p><strong>正規化（规格化）</strong>：调整指数，使仮数部的最高位不是 0，从而用满有效位数。例：0.000101 → 1.01 × 2⁻⁴。</p>
+<p><strong>四种誤差</strong>：</p>
+<table><thead><tr><th>日语</th><th>中文</th><th>发生场景</th><th>例子</th><th>对策</th></tr></thead><tbody><tr><td>丸め誤差（まるめ）</td><td>舍入误差</td><td>位数放不下，四舍五入・切り捨て・切り上げ</td><td>0.1 存成2进制时被截断</td><td>增加有效位数（倍精度）</td></tr><tr><td>桁落ち（けたおち）</td><td>有效位丢失</td><td><strong>值接近的两个数相减</strong></td><td>1.2345 − 1.2344 = 0.0001，5 位有效数字只剩 1 位</td><td>改写算式避免相减</td></tr><tr><td>情報落ち（じょうほうおち）</td><td>信息丢失（大数吃小数）</td><td><strong>绝对值差很大的两个数加减</strong></td><td>1.0×10¹⁰ + 1.0×10⁻¹⁰，小数被对齐后挪出有效位</td><td>从小到大的顺序累加</td></tr><tr><td>打切り誤差（うちきり）</td><td>截断误差</td><td>无限次的计算（级数、迭代）在中途停止</td><td>用泰勒展开前 5 项近似 sin x</td><td>增加计算次数</td></tr></tbody></table>
+<p>另外两个边缘词：オーバフロー（上溢，结果绝对值太大）、アンダフロー（下溢，结果绝对值太小、接近 0 无法表示）。</p>
+<p><strong>记忆钩子</strong>：</p>
+<ul><li><p><strong>桁</strong>落ち：「桁」是位数，减法后前面的位全消成 0，<strong>有效位数掉了</strong>。</p></li><li><p><strong>情報</strong>落ち：小数携带的<strong>信息掉了</strong>，加了等于没加。</p></li><li><p>题目里「ほぼ等しい」→ 桁落ち；「絶対値が非常に小さい数を加える」→ 情報落ち；「無限」「途中で打ち切る」→ 打切り誤差。</p></li></ul>
+<p><strong>易错</strong>：「切り捨て」引起的是丸め誤差（舍入的一种），不是打切り誤差。打切り是「计算过程停在半路」，丸め是「一个值的位数放不下」。</p>
+<h2 id="6-科目b-擬似言語の記法伪代码记法">6. 科目B 擬似言語の記法（伪代码记法）</h2>
+<p>科目B 的 16 道算法题全用 IPA 规定的擬似言語。语法很少，难点在于：数组下标从 1 开始、÷ 的含义、运算符优先级，以及循环边界。下面按「声明 → 运算 → 控制 → 数组 → 函数」的顺序过一遍。</p>
+<p><strong>① 声明与代入</strong></p>
+<pre><code>整数型: x, y          // 整数
+実数型: r              // 实数（浮点）
+文字型: c              // 字符，字面量写作 &quot;A&quot;
+論理型: flag           // true / false
+整数型の配列: a       // 数组，字面量 {1, 2, 3}
+整数型: n ← 0         // 声明同时初始化
+x ← x + 1              // 代入（赋值）
+/* 注釈 */             // 注释</code></pre>
+<p>没有赋值的变量是「未定義」；数组中没放值的元素也是未定義。「大域: 整数型: cnt」是全局变量，所有函数共享（11/28 科目B 就考了这点）。</p>
+<p><strong>② 运算符与优先级</strong>（高 → 低）</p>
+<table><thead><tr><th>优先</th><th>类别</th><th>运算符</th></tr></thead><tbody><tr><td>1（最高）</td><td>单项</td><td>not、+、−</td></tr><tr><td>2</td><td>乘除</td><td>×、÷、mod</td></tr><tr><td>3</td><td>加减</td><td>+、−</td></tr><tr><td>4</td><td>关系</td><td>=、≠、&lt;、≦、&gt;、≧</td></tr><tr><td>5</td><td>論理積</td><td>and</td></tr><tr><td>6（最低）</td><td>論理和</td><td>or</td></tr></tbody></table>
+<ul><li><p><strong>x mod y</strong>：余数。17 mod 5 = 2。判断奇偶用 x mod 2。</p></li><li><p><strong>x ÷ y</strong>：题目写「x ÷ y の商」「小数点以下切り捨て」时是整数商（7 ÷ 2 の商 = 3）；否则按普通除法理解，看题干说明。</p></li><li><p>and 比 or 优先：<code>a or b and c</code> = <code>a or (b and c)</code>。</p></li><li><p>短路评估：IPA 的官方说明没有规定，题目需要时会在注释里写明。</p></li></ul>
+<p><strong>③ 控制结构</strong></p>
+<pre><code>if (条件1)             // 选择
+  处理A
+elseif (条件2)
+  处理B
+else
+  处理C
+endif
+
+while (条件)            // 前判定：先判断，可能一次都不执行
+  处理
+endwhile
+
+do                      // 後判定：先执行一次再判断
+  处理
+while (条件)
+
+for (i を 1 から n まで 1 ずつ増やす)   // 含 n
+  处理
+endfor</code></pre>
+<ul><li><p>for 的终值是<strong>包含</strong>的：1 から n まで 执行 n 次。也有「n から 1 まで 1 ずつ減らす」的倒序写法。</p></li><li><p>内层循环的上限常用外层变量（如 <code>j を 1 から i まで</code>），11/26 科目B 就是这个陷阱。</p></li></ul>
+<p><strong>④ 数组</strong></p>
+<ul><li><p>元素号通常<strong>从 1 开始</strong>，题干会写「配列の要素番号は 1 から始まる」。习惯了 C/Java 的 0 开始，这里最容易差 1。</p></li><li><p>a = {3, 5, 8} 时，a[1] = 3，a[3] = 8。要素数写作「a の要素数」= 3。</p></li><li><p>二维数组（配列の配列）写作 a[i][j]，也有 a[i, j] 的写法。</p></li><li><p>「a の末尾に x を追加する」是数组可变长的操作，要素数 +1。</p></li></ul>
+<p><strong>⑤ 手続と関数</strong></p>
+<pre><code>○整数型: max(整数型: a, 整数型: b)   // 関数：有返回值，前面写类型
+  if (a &gt; b)
+    return a
+  endif
+  return b
+
+○printAll(整数型の配列: a)          // 手続：无返回值</code></pre>
+<p>「○」开头的是定义。return 后函数立刻结束。递归时每次调用有自己的局部变量，但大域変数共享。</p>
+<p><strong>⑥ トレース（手工追踪）的方法</strong></p>
+<ol><li><p>在草稿上列变量表：一列一个变量，一行一次循环。</p></li><li><p>只在值变化时写新值，循环条件每次都写出判断结果。</p></li><li><p>跟到第 2、3 圈就试着找规律（11/24 的例子其实就是「数二进制里 1 的个数」），再用规律验算选项。</p></li><li><p>空格问题把选项逐个代入，用题目给出的样例输入跑一遍。科目B 平均每题 5 分钟，宁可列表也别心算。</p></li></ol>
+<h2 id="7-易混点速查">7. 易混点速查</h2>
+<table><thead><tr><th>容易混的两个</th><th>区别</th></tr></thead><tbody><tr><td>1の補数 vs 2の補数</td><td>只取反 vs 取反 +1；FE 默认 2の補数</td></tr><tr><td>論理シフト vs 算術シフト</td><td>符号位一起移、补 0 vs 符号位不动、右移补符号位</td></tr><tr><td>AND / OR / XOR マスク</td><td>取出（清 0）/ 置 1 / 反转</td></tr><tr><td>桁落ち vs 情報落ち</td><td>相近数<strong>相减</strong> vs 大小悬殊的数<strong>相加</strong></td></tr><tr><td>丸め誤差 vs 打切り誤差</td><td>一个值的位数放不下 vs 无限计算中途停下</td></tr><tr><td>オーバフロー vs アンダフロー</td><td>绝对值太大 vs 太小（接近 0）</td></tr><tr><td>while vs do…while</td><td>前判定（可能 0 次）vs 後判定（至少 1 次）</td></tr><tr><td>÷ vs mod</td><td>商 vs 余数；「の商」才是整数除法</td></tr><tr><td>手続 vs 関数</td><td>无返回值 vs 有返回值（○后面先写类型）</td></tr><tr><td>配列 a[1]</td><td>第 1 个元素（不是第 2 个）</td></tr></tbody></table>
+<p>必背公式只有三条：2の補数 = 2ⁿ − x；n 位补码范围 = −2ⁿ⁻¹〜2ⁿ⁻¹−1；左/右移 n 位 = ×/÷ 2ⁿ。</p>
+<p class="top"><a href="../index.html">← 目录</a> · <a href="../quiz/2026-11-24.html">去做题（闪卡 / 小测）</a></p>
+</body></html>

@@ -1,0 +1,9 @@
+.fl-bar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.fl-bar button,.fl-imp{padding:6px 12px;font-size:14px;border-radius:8px;cursor:pointer}
+.fl-imp{border:1px solid #888;display:inline-block}
+.fl-sum{font-size:14px;opacity:.85}
+.fl-empty{opacity:.7}
+.fl-item{border-left:4px solid #e53e3e;padding:6px 10px;margin:10px 0;line-height:1.6}
+.fl-ng{color:#e53e3e}.fl-ok{color:#38a169}
+.fl-exp{font-size:14px;opacity:.85;margin-top:4px}
+.fl-t{border-collapse:collapse;width:100%}.fl-t td,.fl-t th{border:1px solid #888;padding:6px;text-align:left;font-size:14px}

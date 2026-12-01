@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FE 11/25 応用数学 详解</title>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--muted:#666;--bd:#ccc;--code:#f4f4f4;--acc:#2b6cb0;
+--cds-text-primary:#1a1a1a;--cds-text-secondary:#666;--cds-chart-axis:#777;--cds-chart-grid:#e2e2e2;--cds-chart-categorical-1:#2b6cb0;--cds-chart-categorical-2:#c05621;--cds-chart-categorical-3:#2f855a;--cds-chart-status-critical:#c53030;--cds-chart-reference-tint:#f2f4f7}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1b1b;--fg:#eee;--muted:#aaa;--bd:#555;--code:#262626;--acc:#63b3ed;
+--cds-text-primary:#eee;--cds-text-secondary:#aaa;--cds-chart-axis:#999;--cds-chart-grid:#3a3a3a;--cds-chart-categorical-1:#63b3ed;--cds-chart-categorical-2:#f6ad55;--cds-chart-categorical-3:#68d391;--cds-chart-status-critical:#fc8181;--cds-chart-reference-tint:#252a31}}
+html{background:var(--bg)}body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans CJK SC",sans-serif;max-width:780px;margin:0 auto;padding:16px;line-height:1.7;color:var(--fg);background:var(--bg)}
+a{color:var(--acc)}h1{font-size:1.5em;line-height:1.35}h2{margin-top:1.8em;border-bottom:1px solid var(--bd);padding-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:10px 0;display:block;overflow-x:auto}td,th{border:1px solid var(--bd);padding:6px 8px;text-align:left;font-size:14px;vertical-align:top}th{background:var(--code)}
+pre{background:var(--code);padding:10px;border-radius:8px;overflow:auto;font-size:13px}code{font-family:ui-monospace,Menlo,Consolas,monospace}
+figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{font-size:12px;color:var(--muted);text-align:center}
+.top{font-size:13px;color:var(--muted)}.math{overflow-x:auto;padding:6px 0}
+</style></head><body>
+<p class="top"><a href="../index.html">← 目录</a> · <a href="../quiz/2026-11-25.html">去做题（闪卡 / 小测）</a></p>
+<h1 id="fe-1125-応用数学-详解">FE 11/25 応用数学 详解</h1>
+<h2 id="出题占比">出题占比</h2>
+<p>占比不大，但分数很稳。科目A 60 题里，応用数学（確率・統計・待ち行列）一般只有 1–3 题，约占 2–5%。IPA 不公布每个领域的题数，这个数字是按历年公开问题估的。</p>
+<table><thead><tr><th>范围</th><th>科目A 估计题数（共 60）</th><th>说明</th></tr></thead><tbody><tr><td>テクノロジ系 全体</td><td>约 41</td><td>基礎理論、アルゴリズム、コンピュータ構成、DB、ネットワーク、セキュリティ等</td></tr><tr><td>其中 基礎理論</td><td>约 3–5</td><td>基数・論理演算（11/24）＋応用数学（11/25）＋情報理論等</td></tr><tr><td>其中 応用数学</td><td>约 1–3</td><td>期待値、組合せ、待ち行列最常见；正規分布・標準偏差偶尔出</td></tr><tr><td>科目B</td><td>0 道直接考</td><td>但期待値・確率常作为算法题的背景（如模拟、随机抽样）</td></tr></tbody></table>
+<p>怎么用这个结论：这部分是「会算就拿分」的题，计算量小，你有 CS 基础，背熟下面 8 个公式就够，不必多刷。时间更应该投在科目B（擬似言語）和セキュリティ上。待ち行列偶尔会和システム性能评价（稼働率、レスポンスタイム）一起出，12 月复习システム構成时会再遇到。</p>
+<p>参考：<a href="https://www.ipa.go.jp/shiken/kubun/fe.html">IPA 基本情報技術者試験</a></p>
+<h2 id="核心公式">核心公式</h2>
+<table><thead><tr><th>术语（日 / 中）</th><th>公式</th><th>什么时候用 / 陷阱</th></tr></thead><tbody><tr><td>順列 / 排列</td><td>nPr = n!/(n−r)!</td><td>「並べる」「順番を区別する」→ 有顺序</td></tr><tr><td>組合せ / 组合</td><td>nCr = n!/(r!(n−r)!)</td><td>「選ぶ」「取り出す」→ 无顺序。nCr = nPr ÷ r!</td></tr><tr><td>条件付き確率 / 条件概率</td><td>P(A|B) = P(A∩B)/P(B)</td><td>「不良品だったとき、A 工場製である確率」这种反问就是贝叶斯</td></tr><tr><td>期待値 / 期望值</td><td>E = Σ x·p</td><td>容易漏掉「0 円」的情况，分母是全部情况数</td></tr><tr><td>分散 / 方差</td><td>V = Σ(x−μ)² / n</td><td>FE 里用母体方差（除以 n），不是 n−1</td></tr><tr><td>標準偏差 / 标准差</td><td>σ = √V</td><td>单位和原数据一样</td></tr><tr><td>正規分布 / 正态分布</td><td>±1σ≈68%，±2σ≈95%，±3σ≈99.7%</td><td>记住三个数；单侧就是一半（+1σ 以上约 16%）</td></tr><tr><td>偏差値 / 偏差值</td><td>50 + 10×(x−μ)/σ</td><td>偏差値 60 = 平均 +1σ</td></tr><tr><td>中央値 / 中位数</td><td>排序后取中间</td><td>一定先排序；偶数个取中间两数平均。不受极端值影响</td></tr><tr><td>最頻値 / 众数</td><td>出现次数最多的值</td><td></td></tr><tr><td>利用率 / 利用率</td><td>ρ = λ/μ = 到着率 × 平均サービス時間</td><td>μ 是「单位时间处理件数」，倒数才是平均服务时间</td></tr><tr><td>平均待ち時間（M/M/1）</td><td>Wq = ρ/(1−ρ) × Ts</td><td>问「応答時間 / レスポンスタイム」时要再加 Ts：W = Wq + Ts = Ts/(1−ρ)</td></tr></tbody></table>
+<p>待ち行列最容易错的两点：一是「待ち時間」和「応答時間」差一个 Ts；二是λ和μ的单位要统一（件/秒 vs 件/分）。ρ 从 0.5 升到 0.8，ρ/(1−ρ) 从 1 变成 4，等待时间是非线性暴涨的，这也是常见的文字题考点。</p>
+<h2 id="科目a-10-题详解">科目A 10 题详解</h2>
+<p>每题：题干 → 答案 → 解法 → 陷阱（错误选项为什么会被选）。</p>
+<p><strong>第 1 题</strong> 5人から3人を選ぶ組合せの数は？ 答案：ア 10</p>
+<ul><li><p>解法：「選ぶ」不分顺序，5C3 = (5×4×3)/(3×2×1) = 10。也可以用 5C3 = 5C2 = 10（选 3 人 = 不选 2 人）。</p></li><li><p>陷阱：选 ウ 60 是把顺序算进去了；选 エ 125 = 5³ 是当成「可重复选」。</p></li></ul>
+<p><strong>第 2 题</strong> 5人から3人を選んで1列に並べる順列の数は？ 答案：ウ 60</p>
+<ul><li><p>解法：「並べる」有顺序，5P3 = 5×4×3 = 60，等于 5C3 × 3! = 10×6。</p></li><li><p>陷阱：エ 120 = 5!，是把 5 人全排了。</p></li></ul>
+<p><strong>第 3 题</strong> 正規分布で、平均±2σの範囲に入る割合は？ 答案：イ 95%</p>
+<ul><li><p>解法：直接背：1σ 68%、2σ 95%、3σ 99.7%。</p></li><li><p>变形题：问「平均 +2σ 以上」就是 (100−95)/2 ≈ 2.5%。</p></li></ul>
+<p><strong>第 4 题</strong> データ 2,4,4,4,5,5,7,9 の標準偏差は？ 答案：イ 2</p>
+<ul><li><p>解法：平均 = 40/8 = 5。偏差：−3,−1,−1,−1,0,0,2,4，平方和 = 9+1+1+1+0+0+4+16 = 32。分散 = 32/8 = 4，標準偏差 = √4 = 2。</p></li><li><p>陷阱：ウ 4 是分散，忘了开根号。考场上选项里经常同时摆着分散和标准差。</p></li></ul>
+<p><strong>第 5 题</strong> 平均60点、標準偏差10点で70点の偏差値は？ 答案：ウ 60</p>
+<ul><li><p>解法：50 + 10×(70−60)/10 = 60。直觉：高出平均 1σ 就是偏差値 60。</p></li><li><p>陷阱：エ 70 是把得分当成了偏差値；这题得分恰好等于 60 + 10，故意迷惑人。</p></li></ul>
+<p><strong>第 6 题</strong> データ 3,1,7,5,9,100 の中央値は？ 答案：イ 6</p>
+<ul><li><p>解法：先排序 1,3,5,7,9,100，6 个数取第 3、4 个的平均 (5+7)/2 = 6。</p></li><li><p>陷阱：エ 20.8 是平均値，被 100 拉高了；这正是中央値「不受外れ値（离群值）影响」的例子。不排序直接取中间会得到 7（ウ）。</p></li></ul>
+<p><strong>第 7 题</strong> M/M/1で利用率0.5、平均サービス時間4分のとき、平均待ち時間は？ 答案：イ 4分</p>
+<ul><li><p>解法：Wq = ρ/(1−ρ) × Ts = 0.5/0.5 × 4 = 4 分。</p></li><li><p>陷阱：ウ 8 分是「応答時間」（待ち 4 + サービス 4）。考试先看问的是「待ち時間」还是「応答時間」。</p></li></ul>
+<p><strong>第 8 题</strong> 到着率6件/時、処理率10件/時のM/M/1の利用率は？ 答案：イ 0.6</p>
+<ul><li><p>解法：ρ = λ/μ = 6/10 = 0.6。顺便可算平均サービス時間 = 1/10 时 = 6 分，Wq = 0.6/0.4 × 6 = 9 分。</p></li><li><p>陷阱：ウ 1.67 是 μ/λ 倒过来了。利用率必须小于 1，大于 1 的选项可以直接排除。</p></li></ul>
+<p><strong>第 9 题</strong> A工場 60%（不良率2%）、B工場 40%（不良率5%）。不良品がA工場製である確率は？ 答案：ア 37.5%</p>
+<ul><li><p>解法（贝叶斯）：A 且不良 = 0.6×0.02 = 0.012；B 且不良 = 0.4×0.05 = 0.020；不良全体 = 0.032。P(A|不良) = 0.012/0.032 = 0.375。</p></li><li><p>快速法：假设生产 1000 件，A 600 件中不良 12，B 400 件中不良 20，12/32 = 37.5%。考场上这样算更不容易错。</p></li><li><p>陷阱：イ 60% 是只看了生产比例；エ 2% 是 P(不良|A)，方向反了。</p></li></ul>
+<p><strong>第 10 题</strong> サイコロで偶数なら出た目×100円（奇数は0円）。期待値は？ 答案：イ 200円</p>
+<ul><li><p>解法：(200+400+600)×1/6 + 0×3/6 = 1200/6 = 200 円。</p></li><li><p>陷阱：ウ 300 円是只在偶数里平均（1200/3），忘了奇数的 0 円也要算进分母。</p></li></ul>
+<h2 id="科目b-トレース题">科目B トレース题</h2>
+<p>答案：イ 11。程序让 i 从 1 到 5，偶数加 i²，奇数减 i，最后 s = −1+4−3+16−5 = 11。</p>
+<pre><code>整数型: i, s
+s ← 0
+for (i を 1 から 5 まで 1 ずつ増やす)
+  if (i mod 2 = 0)
+    s ← s + i * i
+  else
+    s ← s - i
+  endif
+endfor</code></pre>
+<table><thead><tr><th>i</th><th>i mod 2</th><th>执行</th><th>s</th></tr></thead><tbody><tr><td>1</td><td>1</td><td>s − 1</td><td>−1</td></tr><tr><td>2</td><td>0</td><td>s + 4</td><td>3</td></tr><tr><td>3</td><td>1</td><td>s − 3</td><td>0</td></tr><tr><td>4</td><td>0</td><td>s + 16</td><td>16</td></tr><tr><td>5</td><td>1</td><td>s − 5</td><td>11</td></tr></tbody></table>
+<p>容易错的地方：</p>
+<ul><li><p>「1 から 5 まで」两端都包含，少跑 i=5 会得到 16；多跑或把减号看成加号会得到 ウ 15 / エ 20 这类数。</p></li><li><p>判断条件是「i mod 2 = 0」，即偶数走 if 分支，奇数走 else，不要弄反。</p></li><li><p>科目B 里这种题最稳的做法就是如上画变量表，每行一次循环，写清 i、分支、s。心算容易在负数那一步出错。</p></li></ul>
+<p class="top"><a href="../index.html">← 目录</a> · <a href="../quiz/2026-11-25.html">去做题（闪卡 / 小测）</a></p>
+</body></html>

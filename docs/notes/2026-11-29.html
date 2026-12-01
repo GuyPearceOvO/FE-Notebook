@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FE 11/29 知识点详解：仮想記憶・ファイル管理・マルチメディア・UD</title>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--muted:#666;--bd:#ccc;--code:#f4f4f4;--acc:#2b6cb0;
+--cds-text-primary:#1a1a1a;--cds-text-secondary:#666;--cds-chart-axis:#777;--cds-chart-grid:#e2e2e2;--cds-chart-categorical-1:#2b6cb0;--cds-chart-categorical-2:#c05621;--cds-chart-categorical-3:#2f855a;--cds-chart-status-critical:#c53030;--cds-chart-reference-tint:#f2f4f7}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1b1b;--fg:#eee;--muted:#aaa;--bd:#555;--code:#262626;--acc:#63b3ed;
+--cds-text-primary:#eee;--cds-text-secondary:#aaa;--cds-chart-axis:#999;--cds-chart-grid:#3a3a3a;--cds-chart-categorical-1:#63b3ed;--cds-chart-categorical-2:#f6ad55;--cds-chart-categorical-3:#68d391;--cds-chart-status-critical:#fc8181;--cds-chart-reference-tint:#252a31}}
+html{background:var(--bg)}body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans CJK SC",sans-serif;max-width:780px;margin:0 auto;padding:16px;line-height:1.7;color:var(--fg);background:var(--bg)}
+a{color:var(--acc)}h1{font-size:1.5em;line-height:1.35}h2{margin-top:1.8em;border-bottom:1px solid var(--bd);padding-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:10px 0;display:block;overflow-x:auto}td,th{border:1px solid var(--bd);padding:6px 8px;text-align:left;font-size:14px;vertical-align:top}th{background:var(--code)}
+pre{background:var(--code);padding:10px;border-radius:8px;overflow:auto;font-size:13px}code{font-family:ui-monospace,Menlo,Consolas,monospace}
+figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{font-size:12px;color:var(--muted);text-align:center}
+.top{font-size:13px;color:var(--muted)}.math{overflow-x:auto;padding:6px 0}
+</style></head><body>
+<p class="top"><a href="../index.html">← 目录</a> · <a href="../quiz/2026-11-29.html">去做题（闪卡 / 小测）</a></p>
+<h1 id="fe-1129-知识点详解仮想記憶ファイル管理マルチメディアud">FE 11/29 知识点详解：仮想記憶・ファイル管理・マルチメディア・UD</h1>
+<h2 id="1-仮想記憶の仕組み虚拟内存原理">1. 仮想記憶の仕組み（虚拟内存原理）</h2>
+<p>虚拟内存把辅存当成主存的延伸：程序看到的是连续的大地址空间（論理アドレス），实际只把正在用的部分放进主存（物理アドレス）。FE 考术语辨析和地址拆分计算。</p>
+<table><thead><tr><th>日语</th><th>中文</th><th>含义</th></tr></thead><tbody><tr><td>論理アドレス / 物理アドレス</td><td>逻辑 / 物理地址</td><td>程序用的地址 / 主存实际地址</td></tr><tr><td>ページング方式</td><td>分页</td><td>按<strong>固定长</strong>的ページ切分</td></tr><tr><td>セグメント方式</td><td>分段</td><td>按程序、数据等<strong>可变长</strong>的逻辑单位切分</td></tr><tr><td>ページ枞（ページフレーム）</td><td>页框</td><td>主存中放一页的位置</td></tr><tr><td>ページテーブル</td><td>页表</td><td>ページ番号 → ページ枞番号的对照表，含「是否在主存」的标志</td></tr><tr><td>MMU（メモリ管理ユニット）</td><td>内存管理单元</td><td>硬件完成地址变换（動的アドレス変換）</td></tr><tr><td>TLB</td><td>快表</td><td>页表项的高速缓存（アドレス変換バッファ）</td></tr><tr><td>ページフォールト</td><td>缺页</td><td>要访问的页不在主存，发生内部割込み</td></tr><tr><td>ページイン / ページアウト</td><td>调入 / 调出</td><td>辅存 → 主存 / 主存 → 辅存</td></tr><tr><td>スワッピング</td><td>交换</td><td>以<strong>整个程序</strong>为单位换入换出（ページング是以页为单位）</td></tr><tr><td>スラッシング</td><td>颓簸</td><td>主存不够，缺页频发，大部分时间在换页，吞吐量骤降</td></tr></tbody></table>
+<p><strong>地址变换计算</strong>：页大小 2^k 字节 → 逻辑地址低 k 位是页内偏移（オフセット），其余高位是ページ番号。变换时只换页号，偏移不变。</p>
+<pre><code>ページサイズ 4Kバイト = 2^12 → 低 12 位 = 16進的低 3 位
+
+論理アドレス 0x3A7C
+            │ └┬┘
+            │  └─ オフセット A7C
+            └──── ページ番号 3
+
+ページテーブル：ページ 3 → ページ枞 7
+物理アドレス = 0x7A7C</code></pre>
+<p>若页表中页 3 的「在主存」标志为 0 → ページフォールト → OS 从辅存把页 3 调入（满了就先按置换算法调出一页）→ 更新页表 → 重新执行该命令。</p>
+<p><strong>主記憶管理的其他词</strong>：</p>
+<ul><li><p>フラグメンテーション（碎片化）：可变长分配反复进行后，空闲区被切成小块。对策是コンパクション（把使用中的区域挪到一起）。ページング因为定长，不会产生外部碎片。</p></li><li><p>ガーベッジコレクション：自动回收不再使用的内存。</p></li><li><p>メモリリーク：申请的内存没有释放，可用内存慢慢变少。</p></li></ul>
+<p><strong>易错</strong>：スラッシング的对策是「增加主存」或「减少同时运行的程序数（多重度）」，不是增加辅存。</p>
+<h2 id="2-ページ置換アルゴリズム页面置换">2. ページ置換アルゴリズム（页面置换）</h2>
+<p>缺页且页框已满时，要选一页换出。FE 每次都给「页框数 + 参照列」让你数缺页次数，只要按规则列表就不会错。</p>
+<table><thead><tr><th>方式</th><th>换出哪一页</th><th>命中时</th><th>记法</th></tr></thead><tbody><tr><td>FIFO（First In First Out）</td><td>最早<strong>调入</strong>的</td><td>不更新</td><td>排队，先来先走</td></tr><tr><td>LRU（Least Recently Used）</td><td>最久<strong>未被使用</strong>的</td><td>刷新为「刚用过」</td><td>看最后一次使用时间</td></tr><tr><td>LFU（Least Frequently Used）</td><td>使用<strong>次数</strong>最少的</td><td>次数 +1</td><td>看累计次数</td></tr><tr><td>OPT（最適置換）</td><td>将来最久不会用的</td><td>—</td><td>理论最优，需要预知未来，无法实现</td></tr></tbody></table>
+<p><strong>例</strong>：页框 3 个，参照列 1, 2, 3, 1, 4, 2, 5, 1（F = ページフォールト）</p>
+<p><strong>FIFO</strong>（主存中的页按调入顺序从旧到新写）：</p>
+<table><thead><tr><th>参照</th><th>1</th><th>2</th><th>3</th><th>1</th><th>4</th><th>2</th><th>5</th><th>1</th></tr></thead><tbody><tr><td>主存（旧→新）</td><td>1</td><td>1 2</td><td>1 2 3</td><td>1 2 3</td><td>2 3 4</td><td>2 3 4</td><td>3 4 5</td><td>4 5 1</td></tr><tr><td>换出</td><td></td><td></td><td></td><td></td><td>1</td><td></td><td>2</td><td>3</td></tr><tr><td>F</td><td>F</td><td>F</td><td>F</td><td></td><td>F</td><td></td><td>F</td><td>F</td></tr></tbody></table>
+<p>FIFO 共 <strong>6 次</strong>。第 4 个参照「1」命中，但 FIFO 不关心，1 依然是最旧的，参照 4 时被换出。</p>
+<p><strong>LRU</strong>（主存中的页按最后使用时间从久到近写）：</p>
+<table><thead><tr><th>参照</th><th>1</th><th>2</th><th>3</th><th>1</th><th>4</th><th>2</th><th>5</th><th>1</th></tr></thead><tbody><tr><td>主存（久→近）</td><td>1</td><td>1 2</td><td>1 2 3</td><td>2 3 1</td><td>3 1 4</td><td>1 4 2</td><td>4 2 5</td><td>2 5 1</td></tr><tr><td>换出</td><td></td><td></td><td></td><td></td><td>2</td><td>3</td><td>1</td><td>4</td></tr><tr><td>F</td><td>F</td><td>F</td><td>F</td><td></td><td>F</td><td>F</td><td>F</td><td>F</td></tr></tbody></table>
+<p>LRU 共 <strong>7 次</strong>。参照「1」命中后 1 变成最新，参照 4 时换出的是 2；结果后面又要用 2，反而多缺了一次。所以 LRU 不是每种参照列都比 FIFO 好，考题就是要你实际列表。</p>
+<p><strong>解题步骤</strong>：</p>
+<ol><li><p>画一行「主存内容」，按 FIFO 的调入顺序或 LRU 的使用顺序排好，最左边就是下一个要被换出的。</p></li><li><p>命中：FIFO 不动；LRU 把该页挪到最右。</p></li><li><p>缺页：满了就删最左，新页加在最右，记一个 F。</p></li><li><p>初始页框为空时，最初几次也算缺页（题干若说初始已装入则另算）。</p></li></ol>
+<p><strong>ビレディの異常（Belady 异常）</strong>：FIFO 下增加页框数，缺页次数反而可能增加。LRU 和 OPT 不会出现。</p>
+<h2 id="3-ファイル管理とバックアップ">3. ファイル管理とバックアップ</h2>
+<p>两个固定题型：给目录树写路径，给备份计划问恢复需要哪些备份。</p>
+<table><thead><tr><th>日语</th><th>中文</th><th>含义</th></tr></thead><tbody><tr><td>ルートディレクトリ</td><td>根目录</td><td>最顶层，写作 /</td></tr><tr><td>カレントディレクトリ</td><td>当前目录</td><td>现在所在的目录，写作 .</td></tr><tr><td>親ディレクトリ</td><td>上级目录</td><td>写作 ..</td></tr><tr><td>絶対パス</td><td>绝对路径</td><td>从根开始写</td></tr><tr><td>相対パス</td><td>相对路径</td><td>从当前目录开始写</td></tr></tbody></table>
+<p><strong>路径例</strong>：</p>
+<pre><code>/
+├─ usr
+│  ├─ bin
+│  │  └─ a.txt
+│  └─ home      ← カレント
+│     └─ memo.txt
+└─ etc</code></pre>
+<ul><li><p>a.txt 的絶対パス：/usr/bin/a.txt</p></li><li><p>从 /usr/home 出发的相対パス：../bin/a.txt（.. 回到 /usr，再进 bin）</p></li><li><p>memo.txt：./memo.txt 或直接 memo.txt</p></li><li><p>/etc：../../etc</p></li></ul>
+<p><strong>三种备份</strong>：</p>
+<table><thead><tr><th>日语</th><th>备份内容</th><th>备份时间</th><th>恢复需要</th></tr></thead><tbody><tr><td>フルバックアップ</td><td>全部</td><td>最长</td><td>只要最近一次全量</td></tr><tr><td>差分バックアップ</td><td>上次<strong>全量</strong>以来的所有变更（一天比一天多）</td><td>中</td><td>全量 + <strong>最新一次</strong>差分</td></tr><tr><td>増分バックアップ</td><td>上次<strong>任意备份</strong>以来的变更（只有当天的）</td><td>最短</td><td>全量 + 之后<strong>所有</strong>増分（按顺序）</td></tr></tbody></table>
+<p><strong>例</strong>：周日全量，周一〜周六每天一次。周四早上故障，要恢复到周三晚。</p>
+<table><thead><tr><th>周一〜周六用</th><th>周三的备份里有</th><th>恢复需要</th></tr></thead><tbody><tr><td>差分</td><td>周一+周二+周三的变更</td><td>周日全量 + 周三差分（2 个）</td></tr><tr><td>増分</td><td>只有周三的变更</td><td>周日全量 + 周一 + 周二 + 周三（4 个，按顺序）</td></tr></tbody></table>
+<p><strong>其他词</strong>：</p>
+<ul><li><p>世代管理（代管理）：保留若干代备份（祖父–父–子），最新的坏了还能用上一代。</p></li><li><p>フラグメンテーション：磁盘上文件被分散存放，读取变慢；整理叫デフラグ。</p></li><li><p>アクセス権（读、写、执行）：按所有者、组、其他用户分别设定。</p></li></ul>
+<p><strong>易错</strong>：差分和増分的中文直译很像。记「差分 = 和全量比的差」，「増分 = 每次新增的部分」。</p>
+<h2 id="4-マルチメディア多媒体">4. マルチメディア（多媒体）</h2>
+<p>这节考两类：格式的特点（可逆还是非可逆、用在哪），以及数据量计算。计算题最常见的坑是位和字节没换算。</p>
+<p><strong>格式</strong>：</p>
+<table><thead><tr><th>格式</th><th>对象</th><th>压缩</th><th>特点</th></tr></thead><tbody><tr><td>JPEG</td><td>静止画（照片）</td><td>非可逆</td><td>全彩、压缩率可调</td></tr><tr><td>PNG</td><td>静止画</td><td>可逆</td><td>全彩、支持透明、替代 GIF</td></tr><tr><td>GIF</td><td>静止画・简单动画</td><td>可逆</td><td>最多 256 色</td></tr><tr><td>BMP</td><td>静止画</td><td>通常不压缩</td><td>Windows 标准位图</td></tr><tr><td>SVG</td><td>矢量图</td><td>—</td><td>XML 描述，放大不失真</td></tr><tr><td>MPEG-1 / 2 / 4</td><td>动画</td><td>非可逆</td><td>1：Video CD；2：DVD・数字电视；4：网络・手机</td></tr><tr><td>H.264 / H.265</td><td>动画</td><td>非可逆</td><td>高压缩，蓝光、4K 等</td></tr><tr><td>MP3 / AAC</td><td>音声</td><td>非可逆</td><td>去掉人耳不敏感的部分</td></tr><tr><td>MIDI</td><td>音乐</td><td>—</td><td>不存声音波形，存「乐器、音高、时长」等演奏信息</td></tr></tbody></table>
+<p><strong>PCM（パルス符号変調）的三步</strong>：标本化（采样，按固定时间间隔取值）→ 量子化（把取到的值近似成整数级别）→ 符号化（写成二进制）。</p>
+<div class="math"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord cjk_fallback">音声データ量</span><span class="mord"> (</span><span class="mord cjk_fallback">ビット</span><span class="mord">)</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord cjk_fallback">標本化周波数</span><span class="mord"> (Hz)</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord text"><span class="mord cjk_fallback">量子化ビット数</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord text"><span class="mord cjk_fallback">チャネル数</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">秒数</span></span></span></span></span></span></div>
+<p>例（CD 音质）：44.1kHz × 16bit × 2ch = 1,411,200 ビット/秒 ÷ 8 ≈ 176KB/秒，1 分钟约 10.6MB。</p>
+<div class="math"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord cjk_fallback">画像データ量</span><span class="mord"> (</span><span class="mord cjk_fallback">バイト</span><span class="mord">)</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0463em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">8</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">横</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord text"><span class="mord cjk_fallback">縦</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord text"><span class="mord">1</span><span class="mord cjk_fallback">画素のビット数</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:2em;"></span><span class="mord text"><span class="mord cjk_fallback">動画</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord text"><span class="mord cjk_fallback">画像</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord text"><span class="mord">fps</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">秒数</span></span></span></span></span></span></div>
+<p>例：1920×1080，24 位色 → 1920×1080×3 ≈ 6.2MB/帧；30fps 的 1 秒 ≈ 187MB。所以视频必须压缩。</p>
+<p><strong>色彩</strong>：</p>
+<table><thead><tr><th>日语</th><th>三原色</th><th>混合后</th><th>用在</th></tr></thead><tbody><tr><td>加法混色</td><td>RGB（红绿蓝）</td><td>变白</td><td>显示器（发光）</td></tr><tr><td>減法混色</td><td>CMY（青、品红、黄）+ K（黑）</td><td>变黑</td><td>打印（反射光）</td></tr></tbody></table>
+<p><strong>其他词</strong>：ラスタデータ（位图，画素点阵，放大会模糊）/ ベクタデータ（矢量，坐标和数式）；VR 仮想現実（完全虚拟）/ AR 拡張現実（在现实上叠加）/ MR 複合現実；CG 的レンダリング（渲染）、テクスチャマッピング（贴图）。</p>
+<p><strong>易错</strong>：</p>
+<ul><li><p>最后是否除以 8：题目问バイト就要除，问ビット就不除。选项里常放差 8 倍的干扰项。</p></li><li><p>GIF 是可逆压缩，只是色数有限；不要因为画质差就当成非可逆。</p></li></ul>
+<h2 id="5-ヒューマンインタフェースとユニバーサルデザイン">5. ヒューマンインタフェースとユニバーサルデザイン</h2>
+<p>这部分不在你的笔记里，是 IPA 大纲的补充。题型是「这个场景用哪个界面部件」和「哪个说明符合这个概念」，靠常识就能拿分，关键是认得片假名。</p>
+<p><strong>GUI 部件</strong>：</p>
+<table><thead><tr><th>日语</th><th>中文</th><th>什么时候用</th></tr></thead><tbody><tr><td>ラジオボタン</td><td>单选按钮</td><td>几个选项中<strong>只选一个</strong>（性别、支付方式）</td></tr><tr><td>チェックボックス</td><td>复选框</td><td>可以<strong>选多个</strong>（兴趣爱好），或单独的是/否</td></tr><tr><td>プルダウンメニュー</td><td>下拉菜单</td><td>选项多、想省画面空间（都道府县、年份）</td></tr><tr><td>リストボックス</td><td>列表框</td><td>一直显示若干项供选择</td></tr><tr><td>テキストボックス</td><td>文本框</td><td>无法预先列举的自由输入（姓名、备注）</td></tr><tr><td>ダイアログボックス</td><td>对话框</td><td>确认、警告等需要用户回应的提示</td></tr></tbody></table>
+<p>设计原则：能选就不让输（减少输入错误）；常用的设为默认值（初期値）；同类操作在各画面保持一致。</p>
+<p><strong>概念</strong>：</p>
+<table><thead><tr><th>日语</th><th>中文</th><th>含义</th></tr></thead><tbody><tr><td>ユーザビリティ</td><td>可用性（易用性）</td><td>特定用户在特定场景下的有効さ・効率・満足度（JIS Z 8521 / ISO 9241-11）</td></tr><tr><td>アクセシビリティ</td><td>可访问性</td><td>不论年龄、障碍、环境都能使用和获取信息（例：图片加代替テキスト、可用屏幕阅读器）</td></tr><tr><td>ユニバーサルデザイン</td><td>通用设计</td><td><strong>一开始</strong>就设计成所有人都好用</td></tr><tr><td>バリアフリー</td><td>无障碍</td><td><strong>事后</strong>为特定人群去除障碍（加坡道、扶手）</td></tr><tr><td>ヒューリスティック評価</td><td>启发式评估</td><td>专家按经验法则检查界面，不需要真实用户</td></tr><tr><td>ユーザテスト（思考発話法）</td><td>用户测试（出声思考法）</td><td>让真实用户操作，边做边说出想法，观察问题</td></tr><tr><td>ペルソナ</td><td>用户画像</td><td>虚构一个典型用户形象来指导设计</td></tr></tbody></table>
+<p><strong>易错</strong>：ユニバーサルデザイン vs バリアフリー 是必考对比。题干里出现「最初から」「すべての人」就是 UD；「障壁を取り除く」「特定の人」就是バリアフリー。</p>
+<h2 id="6-易混点速查">6. 易混点速查</h2>
+<table><thead><tr><th>容易混的两个</th><th>区别</th></tr></thead><tbody><tr><td>ページング vs セグメント</td><td>固定长 vs 可变长（逻辑单位）</td></tr><tr><td>ページング vs スワッピング</td><td>以页为单位 vs 以整个程序为单位换入换出</td></tr><tr><td>ページフォールト vs スラッシング</td><td>一次缺页（正常现象）vs 缺页频发导致性能崩溃</td></tr><tr><td>FIFO vs LRU</td><td>换出最早调入的 vs 最久未使用的；区别只在命中时是否刷新</td></tr><tr><td>LRU vs LFU</td><td>看最后使用时间 vs 看使用次数</td></tr><tr><td>TLB vs キャッシュ</td><td>缓存页表项（地址变换用）vs 缓存数据本身</td></tr><tr><td>差分 vs 増分バックアップ</td><td>自上次全量（恢复：全量 + 最新差分）vs 自上次任意备份（恢复：全量 + 所有増分）</td></tr><tr><td>絶対パス vs 相対パス</td><td>从 / 开始 vs 从カレント开始（.. = 上一级）</td></tr><tr><td>JPEG vs PNG vs GIF</td><td>非可逆照片 vs 可逆全彩透明 vs 可逆 256 色动画</td></tr><tr><td>加法混色 vs 減法混色</td><td>RGB、变白、显示器 vs CMY、变黑、打印</td></tr><tr><td>ラジオボタン vs チェックボックス</td><td>只能选一 vs 可选多个</td></tr><tr><td>ユニバーサルデザイン vs バリアフリー</td><td>一开始为所有人 vs 事后为特定人去障碍</td></tr><tr><td>ユーザビリティ vs アクセシビリティ</td><td>好不好用 vs 能不能用</td></tr></tbody></table>
+<p>必背三条：页大小 2^k → 低 k 位是オフセット；音声 = 采样频率 × 量化位数 × 声道 × 秒；画像 = 横 × 纵 × 位数 ÷ 8。</p>
+<p class="top"><a href="../index.html">← 目录</a> · <a href="../quiz/2026-11-29.html">去做题（闪卡 / 小测）</a></p>
+</body></html>
