@@ -27,6 +27,15 @@
 | [第十章](10_FE-ProjectManagement/ProjectManagement.md) | **项目管理与工程** (プロジェクトマネジメント) | ✅ 已完成 |
 | [第十一章](11_FE-Strategic/Strategic.md) | **经营战略与商业模式** (経営戦略とビジネスモデル) | ✅ 已完成 |
 
+
+## 🗓️ 每日复习页（docs/）
+
+[`docs/`](docs/) 里是每天的**知识点详解**和**闪卡 / 小测**，都是独立 HTML，不需要登录任何服务：
+
+- 在线：开启 GitHub Pages（Settings → Pages → Branch 选 `main`，文件夹选 `/docs`）后访问 `https://guypearceovo.github.io/FE-Notebook/`
+- 本地：下载整个 `docs/` 文件夹，双击 `docs/index.html`
+- 答错的题和闪卡「不记得」的术语自动记在浏览器 localStorage 里，可在 [全部错题记录](docs/mistakes.html) 页查看、导出 Markdown / JSON
+
 ---
 
 <p align="center">

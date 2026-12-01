@@ -1,0 +1,148 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FE 11/29 仮想記憶</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:720px;margin:0 auto;padding:16px;line-height:1.6;color:#eee;background:#1b1b1b;color-scheme:dark}
+html{background:#1b1b1b}
+nav{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+button{padding:8px 14px;border:1px solid #666;border-radius:8px;background:#333;color:#eee;cursor:pointer;font-size:15px}
+button.on{background:#2b6cb0;color:#fff;border-color:#2b6cb0}
+table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid #555;padding:6px;text-align:left;font-size:14px}
+.tw{overflow-x:auto}
+.sim td,.sim th{text-align:center;padding:4px 6px}.sim .f{color:#fc8181;font-weight:bold}
+.card{border:1px solid #555;background:#262626;border-radius:12px;padding:30px 16px;text-align:center;font-size:22px;min-height:80px;cursor:pointer}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.ok{background:#c6f6d5!important;color:#111!important}.ng{background:#fed7d7!important;color:#111!important}
+.exp{padding:8px;border-left:4px solid #63b3ed;margin:8px 0}
+.good{color:#68d391}
+#timer{font-size:13px;color:#aaa}
+.v{display:none}.v.show{display:block}
+#logst{font-size:12px;color:#999;margin:-4px 0 8px}
+</style><link rel="stylesheet" href="../assets/felog.css">
+<script src="../assets/felog.js"></script>
+<style>.top{font-size:13px;margin:-6px 0 8px}.top a{color:#63b3ed}</style>
+</head><body>
+<h2>11/29 仮想記憶・ファイル管理・マルチメディア ＋ 周测</h2>
+<p class="top"><a href="../index.html">← 目录</a> · <a href="../notes/2026-11-29.html">知识点详解</a> · <a href="../mistakes.html">全部错题</a></p>
+<p id="logst"></p>
+<nav id="nav"></nav>
+
+<div id="p0" class="v show">
+<h3>1. 仮想記憶（かそうきおく，虚拟内存）</h3>
+<table><tr><th>术语</th><th>要点</th></tr>
+<tr><td>ページング方式</td><td>按固定长度的ページ（页）划分。对比：セグメント方式按可变长度的逻辑单位划分</td></tr>
+<tr><td>ページテーブル / MMU</td><td>页表记录 ページ番号→ページ枠（页框）；地址变换由 MMU（メモリ管理ユニット）硬件完成</td></tr>
+<tr><td>TLB</td><td>页表项的高速缓存（アドレス変換バッファ）</td></tr>
+<tr><td>ページフォールト</td><td>缺页中断：访问的页不在主存，需要ページイン（从辅存调入）；腾空间时把页写回辅存叫ページアウト</td></tr>
+<tr><td>スラッシング</td><td>主存不足导致缺页频繁、ページイン/アウト反复，CPU 几乎在空等，吞吐量骤降</td></tr>
+<tr><td>地址计算</td><td>ページサイズ 4KB=2<sup>12</sup> → 论理地址低 12 位是オフセット，其余是ページ番号。例：0x5123 → ページ番号 5，オフセット 0x123</td></tr>
+</table>
+
+<h3>2. ページ置換アルゴリズム（页面置换）</h3>
+<table><tr><th>方式</th><th>换出哪一页</th></tr>
+<tr><td>FIFO</td><td>最早<b>调入</b>的页（命中不改变顺序）</td></tr>
+<tr><td>LRU（Least Recently Used）</td><td>最久<b>未被使用</b>的页（命中会刷新“最近使用”时间）</td></tr>
+<tr><td>LFU（Least Frequently Used）</td><td>使用<b>次数</b>最少的页</td></tr>
+<tr><td>最適（OPT）</td><td>将来最久不会用到的页，理论最优，无法实现</td></tr></table>
+<p>易错点：FIFO 与 LRU 的区别只在于<b>命中时</b>是否更新顺序。FIFO 还有ビレディの異常（Belady 异常）：增加页框反而缺页增多。</p>
+<p>例：页框 3 个，参照列 7,0,1,2,0,3,0,4（红色=ページフォールト，列内从上到下为页框内容）</p>
+<div class="tw" id="simbox"></div>
+
+<h3>3. ファイル管理</h3>
+<table><tr><th>术语</th><th>要点</th></tr>
+<tr><td>絶対パス / 相対パス</td><td>绝对路径从ルートディレクトリ「/」开始；相对路径从カレントディレクトリ开始，「.」=当前，「..」=上一级（親ディレクトリ）。例：カレント /usr/home 下 ../bin/a.txt = /usr/bin/a.txt</td></tr>
+<tr><td>フルバックアップ</td><td>全量备份</td></tr>
+<tr><td>差分バックアップ</td><td>备份自<b>上次全量</b>以来的变更。恢复 = 全量 + <b>最新一次</b>差分</td></tr>
+<tr><td>増分バックアップ</td><td>备份自<b>上次任意备份</b>以来的变更。恢复 = 全量 + 之后<b>所有</b>増分（按顺序）。备份快、恢复慢</td></tr>
+<tr><td>フラグメンテーション</td><td>碎片化，连续空间被打散；整理叫デフラグメンテーション</td></tr>
+</table>
+
+<h3>4. マルチメディア</h3>
+<table><tr><th>术语</th><th>要点</th></tr>
+<tr><td>JPEG / PNG / GIF</td><td>JPEG：照片用，<b>非可逆</b>压缩。PNG：<b>可逆</b>，支持全彩和透明。GIF：可逆，最多 256 色，可做简单动画</td></tr>
+<tr><td>MPEG / MP3</td><td>MPEG：动画压缩规格（MPEG-2 用于 DVD/数字电视，MPEG-4 用于网络/手机）。MP3：音频非可逆压缩</td></tr>
+<tr><td>PCM</td><td>音频数字化：標本化（采样）→ 量子化 → 符号化。数据量 = 采样频率×量化位数×声道×秒</td></tr>
+<tr><td>加法混色 / 減法混色</td><td>RGB（光，混合变白，显示器）/ CMY(K)（颜料，混合变黑，打印）</td></tr>
+<tr><td>ラスタ / ベクタ</td><td>位图（画素点）/ 矢量图（坐标和数式，放大不失真）</td></tr>
+<tr><td>VR / AR</td><td>VR 仮想現実：完全虚拟空间；AR 拡張現実：在现实影像上叠加信息</td></tr>
+<tr><td>数据量计算</td><td>图像 = 横×纵×每画素位数÷8（字节）；视频再 ×帧率×秒</td></tr>
+</table>
+
+<h3>5. ヒューマンインタフェース・ユニバーサルデザイン（官方考点补充）</h3>
+<table><tr><th>术语</th><th>要点</th></tr>
+<tr><td>ラジオボタン / チェックボックス</td><td>多选一（单选）/ 可多选。易混，考题常问“哪个部件适合”</td></tr>
+<tr><td>プルダウンメニュー / リストボックス</td><td>从预设项中选，防止输入错误；项目多时用</td></tr>
+<tr><td>ユーザビリティ</td><td>好用程度（有効さ・効率・満足度，ISO 9241-11）</td></tr>
+<tr><td>アクセシビリティ</td><td>无论年龄、障碍都能获取信息和使用（例：Web 图片加代替テキスト）</td></tr>
+<tr><td>ユニバーサルデザイン</td><td><b>从一开始</b>就设计成所有人都好用。对比 バリアフリー：<b>事后</b>去除对特定人群的障碍</td></tr>
+<tr><td>ヒューリスティック評価</td><td>专家按经验法则（原則）检查界面问题，无需真实用户</td></tr>
+</table>
+</div>
+
+<div id="p1" class="v"><div class="card" id="fc"></div><p id="fcn" style="text-align:center"></p>
+<div style="text-align:center"><button id="fk">记得</button> <button id="fn">不记得（进错题本）</button></div><p id="fcs"></p></div>
+
+<div id="p2" class="v"><p id="timer"></p><div id="q"></div></div>
+
+<div id="p3" class="v"><div id="fl"></div></div>
+<script>
+const LOG_DAY="2026-11-29";const _st=()=>document.getElementById("logst");
+if(_st())_st().textContent=(window.FELog&&FELog.ok())?"✓ 答题记录保存在本浏览器，可在「错题记录」标签查看、导出":"⚠ 本浏览器禁用了本地存储，答题记录不会保存";
+function logRec(r){r.date=LOG_DAY;r.at=new Date().toISOString();if(!(window.FELog&&FELog.add(r))&&_st())_st().textContent="⚠ 有一条记录没保存上（本地存储不可用）"}
+const KANA=["ア","イ","ウ","エ"];
+
+const tabs=["要点","闪卡","周测（20题）","错题记录"];
+const nav=document.getElementById("nav");
+tabs.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>show(i);nav.appendChild(b)});
+function show(i){tabs.forEach((_,j)=>{document.getElementById("p"+j).classList.toggle("show",i==j);nav.children[j].classList.toggle("on",i==j)});if(i==2)startTimer()}
+show(0);
+
+/* 页面置换示例：用模拟计算生成表格 */
+function simTable(refs,n,alg){let f=[],t=[],cols=[];refs.forEach((p,i)=>{const k=f.indexOf(p);let fault=false;if(k>=0){if(alg=="LRU")t[k]=i}else{fault=true;if(f.length<n){f.push(p);t.push(i)}else{let v=0;for(let j=1;j<n;j++)if(t[j]<t[v])v=j;f[v]=p;t[v]=i}}cols.push({p,fr:f.slice(),fault})});
+const cnt=cols.filter(c=>c.fault).length;let h="<b>"+alg+"</b>（缺页 "+cnt+" 次）<table class='sim'><tr><th>参照</th>"+cols.map(c=>"<th>"+c.p+"</th>").join("")+"</tr>";
+for(let r=0;r<n;r++)h+="<tr><td>枠"+(r+1)+"</td>"+cols.map(c=>"<td>"+(c.fr[r]??"")+"</td>").join("")+"</tr>";
+h+="<tr><td></td>"+cols.map(c=>"<td class='f'>"+(c.fault?"F":"")+"</td>").join("")+"</tr></table>";return h}
+const EX=[7,0,1,2,0,3,0,4];
+document.getElementById("simbox").innerHTML=simTable(EX,3,"FIFO")+simTable(EX,3,"LRU")+"<p>区别出现在第 5 个参照「0」命中之后：LRU 把 0 刷新为最近使用，所以参照 3 时换出的是 1 而不是 0，后面再用 0 就命中了。</p>";
+
+const cards=[["仮想記憶","虚拟内存"],["ページング方式","分页方式（固定长度）"],["セグメント方式","分段方式（可变长度）"],["ページテーブル","页表"],["ページフォールト","缺页中断"],["ページイン / ページアウト","调入主存 / 写回辅存"],["スラッシング","颠簸（缺页频发，性能骤降）"],["LRU","换出最久未使用的页"],["FIFO（ページ置換）","换出最早调入的页"],["LFU","换出使用次数最少的页"],["カレントディレクトリ","当前目录"],["親ディレクトリ（..）","上一级目录"],["差分バックアップ","上次全量以来的变更；恢复=全量+最新差分"],["増分バックアップ","上次备份以来的变更；恢复=全量+所有増分"],["非可逆圧縮","有损压缩（JPEG、MP3）"],["標本化 / 量子化","采样 / 量化"],["減法混色","CMY 减色法（颜料，打印）"],["拡張現実（AR）","增强现实"],["ラジオボタン","单选按钮（多选一）"],["ユニバーサルデザイン","一开始就为所有人设计（≠事后的バリアフリー）"],["アクセシビリティ","可访问性"]];
+let ci=0,sh=false,known=0,miss=[];
+function rc(){const c=document.getElementById("fc");if(ci>=cards.length){c.textContent="完成";document.getElementById("fcn").textContent="";document.getElementById("fcs").textContent="记得 "+known+" / "+cards.length+(miss.length?"；错题本："+miss.join("、"):"");return}c.textContent=sh?cards[ci][1]:cards[ci][0];document.getElementById("fcn").textContent=(ci+1)+"/"+cards.length+(sh?"":"（点卡片翻面）")}
+document.getElementById("fc").onclick=()=>{sh=!sh;rc()};
+function nx(k){if(ci>=cards.length)return;if(k)known++;else{miss.push(cards[ci][0]);logRec({kind:"card",no:ci+1,term:cards[ci][0],meaning:cards[ci][1]})}ci++;sh=false;rc()}
+document.getElementById("fk").onclick=()=>nx(1);document.getElementById("fn").onclick=()=>nx(0);rc();
+
+/* 周测：30 分钟计时（只提示，不强制交卷） */
+let t0=null,tid=null;
+function startTimer(){if(t0)return;t0=Date.now();tid=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000),r=1800-s;const el=document.getElementById("timer");if(!el)return;el.textContent=r>=0?"剩余 "+Math.floor(r/60)+":"+String(r%60).padStart(2,"0")+"（目标 30 分钟）":"已超时 "+Math.floor(-r/60)+" 分钟，正式考试平均每题 1.5 分钟"},1000)}
+
+const Q=[
+["【基数変換】2進数 1011.011 を10進数で表したものは？",["11.375","11.75","13.375","11.3"],0,"8+2+1=11，小数部 0.25+0.125=0.375。"],
+["【補数】−20 を8ビットの2の補数で表したものは？",["11101011","11101100","10010100","00010100"],1,"20=00010100 → 反転 11101011 → +1 = 11101100。ア是1的补数，ウ是符号绝对值表示。"],
+["【論理演算】8ビットデータの下位4ビットだけを反転したい。どの演算を使うか？",["00001111 との XOR","00001111 との OR","00001111 との AND","11110000 との AND"],0,"与 1 做 XOR 会反转，与 0 做 XOR 不变。OR 是置 1，AND 是取出（掩码）。"],
+["【誤差】絶対値がほぼ等しい2つの数値の減算で、有効桁数が大きく減る誤差は？",["丸め誤差","桁落ち","情報落ち","打切り誤差"],1,"桁落ち＝相近数相减。情報落ち＝大数加极小数，小数被吞掉。"],
+["【論理演算】NOT (A AND B) と等しい式は？",["NOT A AND NOT B","NOT A OR NOT B","A OR B","NOT (A OR B)"],1,"ド・モルガンの法則：¬(A∧B)=¬A∨¬B。"],
+["【確率】白玉3個、赤玉2個の袋から同時に2個取り出すとき、両方とも白である確率は？",["9/25","2/5","3/5","3/10"],3,"3C2 / 5C2 = 3/10。9/25 是有放回地取两次的结果。"],
+["【待ち行列】M/M/1 で利用率0.8、平均サービス時間2分のとき、平均待ち時間は？",["1.6分","4分","8分","10分"],2,"ρ/(1−ρ)×Ts = 0.8/0.2×2 = 8分。10分是加上服务时间后的平均応答時間。"],
+["【情報理論】アルファベット大文字26種類を固定長のビット列で区別するのに最低限必要なビット数は？",["4","5","6","26"],1,"2^4=16＜26≦32=2^5，所以 5 位。"],
+["【CPU】クロック周波数2GHz、平均CPI4のCPUの性能は何MIPSか？",["0.5","50","8000","500"],3,"2000M 时钟/秒 ÷ 4 = 500M 条命令/秒 = 500 MIPS。"],
+["【キャッシュ】キャッシュ10ns、主記憶60ns、ヒット率90%のときの実効アクセス時間は？",["35ns","54ns","70ns","15ns"],3,"0.9×10 + 0.1×60 = 9 + 6 = 15ns。"],
+["【RAID】1Tバイトのディスク4台で RAID5 を構成したときの実効容量は？",["1Tバイト","2Tバイト","3Tバイト","4Tバイト"],2,"RAID5 相当于 1 台的容量用于パリティ：(4−1)×1 = 3T。"],
+["【UD】ユニバーサルデザインの考え方として適切なものは？",["障害者専用の設備を別に用意する","年齢や能力にかかわらず、最初から誰もが使いやすいように設計する","既存の製品から特定の人にとっての障壁を後から取り除く","特定のユーザ向けに機能をカスタマイズする"],1,"ウ是バリアフリー（事后去除障碍）。UD 从一开始就面向所有人。"],
+["【タスク管理】実行可能状態のタスクに CPU が割り当てられ、実行状態になることを何というか？",["プリエンプション","スプーリング","ページング","ディスパッチ"],3,"ディスパッチ=分派。プリエンプション是反方向：运行中的任务被强制夺走 CPU。"],
+["【スケジューリング】一定時間（タイムクウォンタム）ごとに実行タスクを切り替える方式は？",["到着順（FCFS）","優先度順","ラウンドロビン","処理時間順（SJF）"],2,"ラウンドロビン=时间片轮转。"],
+["【仮想記憶】主記憶が不足してページフォールトが多発し、処理効率が極端に低下する現象は？",["スワッピング","フラグメンテーション","デッドロック","スラッシング"],3,"スラッシング。スワッピング是以进程为单位整体换入换出。"],
+["【ページ置換】ページ枠3、参照列 1,2,3,1,4,2,5,1 を FIFO で処理したとき、ページフォールトは何回？",["5回","6回","7回","8回"],1,"1F 2F 3F [1,2,3] → 1命中 → 4F 换出1 [2,3,4] → 2命中 → 5F 换出2 [3,4,5] → 1F 换出3 [4,5,1]。共 6 回。"],
+["【ページ置換】同じ条件（ページ枠3、参照列 1,2,3,1,4,2,5,1）を LRU で処理したとき、ページフォールトは何回？",["5回","6回","7回","8回"],2,"1F 2F 3F → 1命中（最久未用变成2）→ 4F 换出2 {1,3,4} → 2F 换出3 {1,4,2} → 5F 换出1 {4,2,5} → 1F 换出4 {2,5,1}。共 7 回。这个参照列 LRU 反而比 FIFO 多，不是所有情况都 LRU 更好。"],
+["【アドレス変換】ページサイズ 4Kバイトのとき、論理アドレス 16進 3A7C のページ番号は？",["3A","7","3","A7C"],2,"4KB=2^12，低 12 位（3 个十六进制位 A7C）是オフセット，剩下的 3 是ページ番号。"],
+["【バックアップ】日曜にフルバックアップ、月〜土に毎日差分バックアップを取る。木曜の朝に障害が起き、水曜終了時点まで復旧するのに必要なものは？",["日曜のフルのみ","日曜のフル＋水曜の差分","日曜のフル＋月・火・水の差分すべて","水曜の差分のみ"],1,"差分是“自上次全量起”的累计变更，所以只要最新一次差分。ウ是増分バックアップ的做法。"],
+["【マルチメディア】1920×1080画素、1画素24ビット、30フレーム/秒の非圧縮動画1秒分のデータ量は約いくらか？",["約6.2Mバイト","約62Mバイト","約1.5Gバイト","約187Mバイト"],3,"1920×1080×3バイト ≈ 6.2MB/帧，×30 ≈ 187MB。ア只是1帧；ウ是按位而不是字节算的结果。"]];
+let qi=0,sc=0,wr=[];
+function rq(){const d=document.getElementById("q");if(qi>=Q.length){clearInterval(tid);const s=t0?Math.round((Date.now()-t0)/60000):0;
+let h="<h3>得分 "+sc+" / "+Q.length+"（用时约 "+s+" 分钟）</h3>";if(!wr.length)h+="<p class='good'>全对</p>";else{h+="<p>错题讲解：</p>";wr.forEach(n=>{const x=Q[n-1];h+="<div class='exp'><b>第 "+n+" 题</b> "+x[0]+"<br>正确答案："+KANA[x[2]]+". "+x[1][x[2]]+"<br>"+x[3]+"</div>"})}d.innerHTML=h;return}
+const x=Q[qi];d.innerHTML="<p><b>第 "+(qi+1)+" / "+Q.length+" 题：</b>"+x[0]+"</p>";
+x[1].forEach((o,i)=>{const b=document.createElement("button");b.className="opt";b.textContent=KANA[i]+". "+o;b.onclick=()=>{if(d.dataset.done==qi)return;d.dataset.done=qi;const bs=d.querySelectorAll(".opt");bs[x[2]].classList.add("ok");const ok=i==x[2];if(ok)sc++;else{b.classList.add("ng");wr.push(qi+1)}
+logRec({kind:"quiz",no:qi+1,stem:x[0],options:x[1].map((t,k)=>KANA[k]+". "+t),chosen:KANA[i]+". "+o,answer:KANA[x[2]]+". "+x[1][x[2]],explanation:x[3],correct:ok});
+d.insertAdjacentHTML("beforeend",ok?"<p class='good'>✓ 正确</p>":"<div class='exp'>"+x[3]+"</div>");const n=document.createElement("button");n.textContent=qi+1<Q.length?"下一题":"看结果";n.onclick=()=>{qi++;rq()};d.appendChild(n)};d.appendChild(b)})}
+rq();
+</script></body></html>
+<script>(function(){var n=document.getElementById("nav"),b=n.children[n.children.length-1];b.addEventListener("click",function(){FELog.render(document.getElementById("fl"),LOG_DAY)})})();</script>
+</body></html>

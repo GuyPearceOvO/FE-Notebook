@@ -1,0 +1,109 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FE 11/26 情報理論</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:720px;margin:0 auto;padding:16px;line-height:1.6;color:#eee;background:#1b1b1b;color-scheme:dark}
+html{background:#1b1b1b}
+nav{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+button{padding:8px 14px;border:1px solid #666;border-radius:8px;background:#333;color:#eee;cursor:pointer;font-size:15px}
+button.on{background:#2b6cb0;color:#fff;border-color:#2b6cb0}
+table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid #555;padding:6px;text-align:left;font-size:14px;vertical-align:top}
+.card{border:1px solid #555;background:#262626;border-radius:12px;padding:30px 16px;text-align:center;font-size:22px;min-height:80px;cursor:pointer}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.ok{background:#c6f6d5!important;color:#111!important}.ng{background:#fed7d7!important;color:#111!important}
+.exp{padding:8px;border-left:4px solid #63b3ed;margin:8px 0}
+pre{background:#262626;color:#eee;padding:10px;border-radius:8px;overflow:auto}
+.v{display:none}.v.show{display:block}
+.warn{border-left:4px solid #ed8936;padding:4px 8px;margin:8px 0}
+#logst{font-size:12px;color:#999;margin:-4px 0 8px}
+</style><link rel="stylesheet" href="../assets/felog.css">
+<script src="../assets/felog.js"></script>
+<style>.top{font-size:13px;margin:-6px 0 8px}.top a{color:#63b3ed}</style>
+</head><body>
+<h2>11/26 情報理論・言語理論</h2>
+<p class="top"><a href="../index.html">← 目录</a> · <a href="../notes/2026-11-26.html">知识点详解</a> · <a href="../mistakes.html">全部错题</a></p>
+<p id="logst"></p>
+<nav id="nav"></nav>
+<div id="p0" class="v show">
+<p>你的笔记没有这一章，以下按 IPA シラバス Ver.9.2 整理，只列 FE 的考法和陷阱。</p>
+<h3>① 情報量と符号化</h3>
+<table><tr><th>术语</th><th>要点</th></tr>
+<tr><td>情報量（じょうほうりょう）</td><td>概率 P 的事件的信息量 = −log₂P ビット。P=1/8 → 3ビット。N 种等概率状态 → log₂N ビット</td></tr>
+<tr><td>必要ビット数</td><td>表示 N 种东西至少需要 ⌈log₂N⌉ ビット（26 个字母 → 5ビット）</td></tr>
+<tr><td>ハフマン符号</td><td>出现频率高的字符分配短码，可变长、前缀码（どの符号も他の符号の先頭にならない）。题型：给出现概率和码表，算<b>平均符号長</b> = Σ(概率×码长)</td></tr>
+<tr><td>ランレングス符号</td><td>把连续相同的数据换成「字符+重复次数」，适合同一值连续很多的数据</td></tr>
+</table>
+<h3>② 誤り検出・訂正（必考）</h3>
+<table><tr><th>方式</th><th>检测</th><th>纠正</th><th>要点</th></tr>
+<tr><td>パリティチェック（奇偶校验）</td><td>奇数个比特错误</td><td>✕</td><td>偶数パリティ：让 1 的个数为偶数。<b>2 个比特同时错就查不出来</b></td></tr>
+<tr><td>水平垂直パリティ</td><td>1 比特</td><td><b>1 比特可纠正</b></td><td>行和列各加一个校验位，交叉点定位错误比特</td></tr>
+<tr><td>CRC（巡回冗長検査）</td><td>擅长<b>バースト誤り</b>（连续多比特错误）</td><td>✕</td><td>用<b>生成多項式</b>去除数据，把余数作为校验码附加</td></tr>
+<tr><td>ハミング符号</td><td>2 比特</td><td><b>1 比特可纠正</b></td><td>检査ビット数 r 满足 2<sup>r</sup> ≥ m + r + 1（m=数据位）。(7,4)ハミング：数据 4 位 + 检査 3 位</td></tr>
+</table>
+<p class="warn">易混：「检测」=検出、「纠正」=訂正。题目问「訂正できる」时只有 ハミング符号 和 水平垂直パリティ；CRC 和普通パリティ只能検出。</p>
+<h3>③ 言語理論</h3>
+<table><tr><th>术语</th><th>要点</th></tr>
+<tr><td>BNF（バッカス・ナウア記法）</td><td>用 <code>&lt;非終端記号&gt; ::= 定義</code> 描述语法，<code>|</code> 表示「或」。递归定义（如 <code>&lt;数&gt; ::= &lt;数字&gt; | &lt;数&gt;&lt;数字&gt;</code>）表示重复。题型：判断某字符串能否被生成</td></tr>
+<tr><td>中置記法 / 前置記法 / 後置記法</td><td>A+B / +AB（ポーランド記法）/ AB+（<b>逆ポーランド記法</b>）</td></tr>
+<tr><td>逆ポーランド記法の計算</td><td>用<b>スタック</b>：遇到数字就 push，遇到运算符就 pop 两个，<b>先 pop 的是右操作数</b>，算完再 push。转换技巧：按优先级给每个运算加括号，再把运算符移到对应括号后面</td></tr>
+<tr><td>有限オートマトン</td><td>有限个状态 + 输入引起的状态迁移（状態遷移表/状態遷移図）。输入串读完时停在<b>受理状態</b>（二重丸）就「受理」</td></tr>
+<tr><td>正規表現</td><td>* = 前一个字符 0 次以上，+ = 1 次以上，[ ] = 其中任一字符。能用正規表現描述的语言 = 有限オートマトンで受理できる言語</td></tr>
+</table>
+<p>例：(A+B)×(C−D) → ((A+B)×(C−D)) → 逆ポーランド <b>AB+CD−×</b></p>
+</div>
+<div id="p1" class="v"><div class="card" id="fc"></div><p id="fcn" style="text-align:center"></p>
+<div style="text-align:center"><button id="fk">记得</button> <button id="fn">不记得（进错题本）</button></div><p id="fcs"></p></div>
+<div id="p2" class="v"><div id="q"></div></div>
+<div id="p3" class="v">
+<h3>科目B：循环のトレース</h3>
+<p>次のプログラムを実行したとき、最後の s の値は？（建议在草稿纸上画 i, j, s 的变量表）</p>
+<pre>整数型: i, j, s
+s ← 0
+for (i を 1 から 3 まで 1 ずつ増やす)
+  for (j を 1 から i まで 1 ずつ増やす)
+    s ← s + i × j
+  endfor
+endfor</pre>
+<div id="b"></div></div>
+<div id="p4" class="v"><div id="fl"></div></div>
+<script>
+const LOG_DAY="2026-11-26";const _st=()=>document.getElementById("logst");
+if(_st())_st().textContent=(window.FELog&&FELog.ok())?"✓ 答题记录保存在本浏览器，可在「错题记录」标签查看、导出":"⚠ 本浏览器禁用了本地存储，答题记录不会保存";
+function logRec(r){r.date=LOG_DAY;r.at=new Date().toISOString();if(!(window.FELog&&FELog.add(r))&&_st())_st().textContent="⚠ 有一条记录没保存上（本地存储不可用）"}
+const KANA=["ア","イ","ウ","エ"];
+
+const tabs=["要点","闪卡","科目A 小测","科目B","错题记录"];
+const nav=document.getElementById("nav");
+tabs.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>show(i);nav.appendChild(b)});
+function show(i){tabs.forEach((_,j)=>{document.getElementById("p"+j).classList.toggle("show",i==j);nav.children[j].classList.toggle("on",i==j)})}
+show(0);
+const cards=[["情報量","信息量，−log₂P ビット"],["ハフマン符号","霍夫曼编码（高频短码、可变长）"],["平均符号長","平均码长 Σ概率×码长"],["ランレングス符号","游程编码（字符+连续次数）"],["パリティチェック","奇偶校验（只能检测奇数个比特错误）"],["偶数パリティ","偶校验（让 1 的个数为偶数）"],["水平垂直パリティ","二维奇偶校验（可纠正 1 比特）"],["CRC（巡回冗長検査）","循环冗余校验，擅长突发错误"],["生成多項式","生成多项式（CRC 用来做除法）"],["バースト誤り","突发错误（连续多比特出错）"],["ハミング符号","汉明码（1 比特纠正・2 比特检测）"],["誤り訂正","纠错（訂正 ていせい）"],["BNF（バッカス・ナウア記法）","巴科斯范式，::= 和 | 描述语法"],["非終端記号","非终结符（&lt;…&gt; 里的符号）"],["逆ポーランド記法","逆波兰表示法 = 後置記法（后缀表达式）"],["中置記法","中缀表示法 A+B"],["有限オートマトン","有限自动机"],["状態遷移表","状态转移表"],["受理状態","接受状态（二重丸）"],["正規表現","正则表达式"]];
+let ci=0,sh=false,known=0,miss=[];
+function rc(){const c=document.getElementById("fc");if(ci>=cards.length){c.textContent="完成";document.getElementById("fcn").textContent="";document.getElementById("fcs").textContent="记得 "+known+" / "+cards.length+(miss.length?"；错题本："+miss.join("、"):"");return}c.innerHTML=sh?cards[ci][1]:cards[ci][0];document.getElementById("fcn").textContent=(ci+1)+"/"+cards.length+(sh?"":"（点卡片翻面）")}
+document.getElementById("fc").onclick=()=>{sh=!sh;rc()};
+function nx(k){if(ci>=cards.length)return;if(k)known++;else{miss.push(cards[ci][0]);logRec({kind:"card",no:ci+1,term:cards[ci][0],meaning:cards[ci][1].replace(/&lt;/g,"<").replace(/&gt;/g,">")})}ci++;sh=false;rc()}
+document.getElementById("fk").onclick=()=>nx(1);document.getElementById("fn").onclick=()=>nx(0);rc();
+const Q=[
+["ある事象が起こる確率が 1/8 のとき、その事象が起きたことを知らせる情報量は何ビットか。",["1","2","3","8"],2,"情報量 = −log₂(1/8) = log₂8 = 3 ビット。"],
+["文字 A, B, C, D の出現確率がそれぞれ 0.5, 0.25, 0.125, 0.125 で、符号を A=0, B=10, C=110, D=111 としたとき、1文字あたりの平均符号長は何ビットか。",["1.5","1.75","2","2.25"],1,"0.5×1 + 0.25×2 + 0.125×3 + 0.125×3 = 0.5+0.5+0.375+0.375 = 1.75。固定长需要 2 ビット，ハフマン符号压缩到 1.75。"],
+["偶数パリティを付加した 8 ビットの受信データのうち、誤りが検出されるものはどれか。",["10110010","01101100","11100001","10011101"],3,"数 1 的个数：ア 4、イ 4、ウ 4、エ 5。偶数パリティ要求 1 的个数为偶数，只有エ是奇数 → 检出错误。"],
+["CRC（巡回冗長検査）の説明として、適切なものはどれか。",["データを生成多項式で割った余りを検査用データとして付加する。バースト誤りの検出に優れる","データ中の 1 の個数が偶数（または奇数）になるように 1 ビットを付加する","検査ビットを用いて 1 ビットの誤りを訂正できる","同じデータを 2 回送信し、両者を比較して誤りを検出する"],0,"イ是パリティチェック，ウ是ハミング符号。CRC 只能检测（不能纠正），但能有效检测连续多比特的バースト誤り。"],
+["水平垂直パリティチェックでできることとして、適切なものはどれか。",["2 ビットの誤りを訂正できる","1 ビットの誤りを検出できるが、訂正はできない","1 ビットの誤りの位置を特定し、訂正できる","誤りの検出はできない"],2,"行（水平）和列（垂直）各有校验位，1 比特出错时行和列的校验同时不一致，交叉点就是出错位置，所以能纠正。イ描述的是普通（一维）パリティ。"],
+["次の BNF で定義される &lt;識別子&gt; として、生成できないものはどれか。<br><code>&lt;英字&gt; ::= a | b<br>&lt;数字&gt; ::= 0 | 1<br>&lt;識別子&gt; ::= &lt;英字&gt; | &lt;識別子&gt;&lt;英字&gt; | &lt;識別子&gt;&lt;数字&gt;</code>",["a","ab01","b1a","1ab"],3,"&lt;識別子&gt; 必须从一个 &lt;英字&gt; 开始，之后可以接英字或数字。1ab 以数字开头，无法生成。ab01：a→ab→ab0→ab01。"],
+["中置記法の式 (A＋B)×(C－D) を逆ポーランド記法で表したものはどれか。",["＋AB－CD×","AB＋CD－×","AB＋C×D－","ABCD＋－×"],1,"先给每个运算加括号：((A＋B)×(C－D))，把运算符移到对应括号后面：AB＋ 、CD－，再整体 ×。ア是前置记法（还不完整），ウ的计算顺序错了。"],
+["逆ポーランド記法で表された式 5 3 2 × ＋ 4 － の値はどれか。",["12","15","7","3"],2,"スタック：push 5,3,2 → × 取 3,2 得 6 → ＋ 取 5,6 得 11 → push 4 → － 取 11,4 得 11−4 = 7。注意先 pop 的是右操作数。"],
+["初期状態かつ唯一の受理状態が A の有限オートマトンがある。状態 A で 0 を読むと A、1 を読むと B へ遷移し、状態 B で 0 を読むと B、1 を読むと A へ遷移する。受理される入力列はどれか。",["1011","0110","111","1000"],1,"这个自动机只在 1 的个数为偶数时停在 A。ア 三个 1、ウ 三个 1、エ 一个 1 都停在 B；イ 0110 有两个 1：A→A→B→A→A，受理。"],
+["4 ビットのデータに対して、1 ビットの誤りを訂正できるハミング符号を構成する。必要な検査ビット数の最小値はどれか。",["3","2","4","7"],0,"满足 2^r ≥ m + r + 1（m=4）：r=2 时 4 ≥ 7 不成立；r=3 时 8 ≥ 8 成立。所以 3 位，即 (7,4) ハミング符号。"]];
+const plain=s=>s.replace(/<br>/g," / ").replace(/<[^>]+>/g,"").replace(/&lt;/g,"<").replace(/&gt;/g,">");
+let qi=0,sc=0,wr=[];
+function rq(){const d=document.getElementById("q");if(qi>=Q.length){d.innerHTML="<h3>得分 "+sc+" / "+Q.length+"</h3>"+(wr.length?"<p>错题：第 "+wr.join("、")+" 题</p>":"<p>全对</p>");return}
+const x=Q[qi];d.innerHTML="<p><b>第 "+(qi+1)+" 题：</b>"+x[0]+"</p>";
+x[1].forEach((o,i)=>{const b=document.createElement("button");b.className="opt";b.textContent=KANA[i]+". "+o;b.onclick=()=>{if(d.dataset.done==qi)return;d.dataset.done=qi;const bs=d.querySelectorAll(".opt");bs[x[2]].classList.add("ok");if(i==x[2])sc++;else{b.classList.add("ng");wr.push(qi+1)}
+logRec({kind:"quiz",no:qi+1,stem:plain(x[0]),options:x[1].map((t,k)=>KANA[k]+". "+t),chosen:KANA[i]+". "+o,answer:KANA[x[2]]+". "+x[1][x[2]],explanation:plain(x[3]),correct:i==x[2]});
+d.insertAdjacentHTML("beforeend","<div class='exp'>"+(i==x[2]?"✓ 正确。":"✗ 正确答案是 "+KANA[x[2]]+"。")+x[3]+"</div>");const n=document.createElement("button");n.textContent="下一题";n.onclick=()=>{qi++;rq()};d.appendChild(n)};d.appendChild(b)})}
+rq();
+const bd=document.getElementById("b");const BO=["14","25","36","18"];let bDone=false;
+BO.forEach((o,i)=>{const b=document.createElement("button");b.className="opt";b.textContent=KANA[i]+". "+o;b.onclick=()=>{if(bDone)return;bDone=true;bd.querySelectorAll(".opt")[1].classList.add("ok");if(i!=1)b.classList.add("ng");
+logRec({kind:"quiz",no:"B1",stem:"科目B 二重ループのトレース：s←0、i を 1〜3、内側 j を 1〜i で s←s+i×j。最後の s は？",options:BO.map((t,k)=>KANA[k]+". "+t),chosen:KANA[i]+". "+o,answer:"イ. 25",explanation:"内层上限是 i：1 + (2+4) + (3+6+9) = 25。",correct:i==1});
+bd.insertAdjacentHTML("beforeend","<div class='exp'>答案 25。内层循环的上限是 <b>i</b>，不是 3，所以内层一共只执行 1+2+3 = 6 次。<table><tr><th>i</th><th>j</th><th>i×j</th><th>s</th></tr><tr><td>1</td><td>1</td><td>1</td><td>1</td></tr><tr><td>2</td><td>1</td><td>2</td><td>3</td></tr><tr><td>2</td><td>2</td><td>4</td><td>7</td></tr><tr><td>3</td><td>1</td><td>3</td><td>10</td></tr><tr><td>3</td><td>2</td><td>6</td><td>16</td></tr><tr><td>3</td><td>3</td><td>9</td><td>25</td></tr></table>干扰项：36 是把内层当成 1〜3 全跑（(1+2+3)²）；14 是只加了 i×i（1+4+9）。</div>")};bd.appendChild(b)});
+</script></body></html>
+<script>(function(){var n=document.getElementById("nav"),b=n.children[n.children.length-1];b.addEventListener("click",function(){FELog.render(document.getElementById("fl"),LOG_DAY)})})();</script>
+</body></html>

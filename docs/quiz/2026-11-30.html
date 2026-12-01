@@ -1,0 +1,158 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FE 11/30 システム構成</title>
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--card:#f4f4f4;--bd:#bbb;--btn:#eee;--muted:#777;--acc:#2b6cb0;--key:#ebf4ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1b1b;--fg:#eee;--card:#262626;--bd:#555;--btn:#333;--muted:#999;--acc:#2b6cb0;--key:#1e2a3a}}
+:root[data-theme="dark"]{--bg:#1b1b1b;--fg:#eee;--card:#262626;--bd:#555;--btn:#333;--muted:#999;--acc:#2b6cb0;--key:#1e2a3a}
+html{background:var(--bg)}
+body{font-family:system-ui,sans-serif;max-width:720px;margin:0 auto;padding:16px;line-height:1.6;color:var(--fg);background:var(--bg)}
+nav{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+button{padding:8px 14px;border:1px solid var(--bd);border-radius:8px;background:var(--btn);color:var(--fg);cursor:pointer;font-size:15px}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid var(--bd);padding:6px;text-align:left;font-size:14px}
+.card{border:1px solid var(--bd);background:var(--card);border-radius:12px;padding:30px 16px;text-align:center;font-size:22px;min-height:80px;cursor:pointer}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.ok{background:#c6f6d5!important;color:#111!important}.ng{background:#fed7d7!important;color:#111!important}
+.exp{padding:8px;border-left:4px solid #63b3ed;margin:8px 0}
+pre{background:var(--card);color:var(--fg);padding:10px;border-radius:8px;overflow:auto;font-size:13px}
+.v{display:none}.v.show{display:block}
+#logst{font-size:12px;color:#999;margin:-4px 0 8px}
+.key{background:var(--key);border-radius:10px;padding:10px 14px;margin:8px 0}
+.key ul{margin:4px 0;padding-left:20px}
+a{color:var(--acc)}
+</style><link rel="stylesheet" href="../assets/felog.css">
+<script src="../assets/felog.js"></script>
+<style>.top{font-size:13px;margin:-6px 0 8px}.top a{color:#63b3ed}</style>
+</head><body>
+<h2>11/30 処理形態・クライアントサーバ・冗長化・仮想化</h2>
+<p class="top"><a href="../index.html">← 目录</a> · <a href="../notes/2026-11-30.html">知识点详解</a> · <a href="../mistakes.html">全部错题</a></p>
+<p id="logst"></p>
+<nav id="nav"></nav>
+
+<div id="p0" class="v show">
+<p>先看 <a href="../notes/2026-11-30.html">11/30 知识点详解</a>（带图），这里是浓缩版。</p>
+<div class="key"><b>核心记忆</b><ul>
+<li>直列 A₁×A₂；並列 1−(1−A₁)(1−A₂)</li>
+<li>線形探索 平均 n/2；二分探索 最大 ⌊log₂n⌋+1（1000件→10回）</li>
+<li>「照合」→ デュアル；「待機・切替」→ デュプレックス</li>
+<li>OS は事業者が用意 → PaaS；ゲストOSなし → コンテナ型</li>
+</ul></div>
+
+<h3>1. 処理形態</h3>
+<div class="tw"><table><tr><th>日语</th><th>要点</th></tr>
+<tr><td>集中処理 / 分散処理</td><td>一台主机全包 / 多台分担（水平分散=对等，垂直分散=分层）</td></tr>
+<tr><td>バッチ処理</td><td>攒起来一次处理（月末集计）</td></tr>
+<tr><td>オンライントランザクション処理</td><td>每发生一笔就立刻处理（ATM、预订）</td></tr>
+<tr><td>リアルタイム処理</td><td>必须在期限内响应（控制系统）</td></tr></table></div>
+
+<h3>2. 3層クライアントサーバ</h3>
+<div class="tw"><table><tr><th>層</th><th>负责</th><th>放在哪</th></tr>
+<tr><td>プレゼンテーション層</td><td>画面表示・入力チェック</td><td>クライアント</td></tr>
+<tr><td><b>ファンクション層</b></td><td><b>業務ロジック（データ加工）</b></td><td>アプリケーションサーバ</td></tr>
+<tr><td>データ層</td><td>DB アクセス</td><td>DB サーバ</td></tr></table></div>
+<p>シンクライアント：端末不存数据 → 防泄漏。ストアドプロシージャ：处理预先登记在 DB 服务器 → 减少通信量。</p>
+
+<h3>3. 冗長化</h3>
+<div class="tw"><table><tr><th>方式</th><th>要点</th></tr>
+<tr><td>デュアルシステム</td><td>两套同时做同样处理，<b>照合</b>结果</td></tr>
+<tr><td>デュプレックスシステム</td><td>主系处理，従系<b>待機</b>，故障时切换</td></tr>
+<tr><td>ホットスタンバイ</td><td>待机系 OS + 业务程序已启动 → 切换最快</td></tr>
+<tr><td>コールドスタンバイ</td><td>待机系切换时才启动（平时可跑バッチ）→ 最慢</td></tr>
+<tr><td>クラスタ / フェールオーバ</td><td>多台当一台用 / 故障时自动切到另一台</td></tr></table></div>
+<p><b>例：</b>0.9 的服务器两台并联 → 1−0.1² = 0.99；再串联 0.95 → 0.99×0.95 = 0.9405。</p>
+
+<h3>4. 仮想化・クラウド</h3>
+<div class="tw"><table><tr><th>方式</th><th>结构</th></tr>
+<tr><td>ホスト型</td><td>HW → ホストOS → 仮想化ソフト → ゲストOS</td></tr>
+<tr><td>ハイパーバイザ型</td><td>HW → ハイパーバイザ → ゲストOS（无ホストOS）</td></tr>
+<tr><td>コンテナ型</td><td>HW → ホストOS → コンテナ（共享内核，无ゲストOS）</td></tr></table></div>
+<div class="tw"><table><tr><th></th><th>IaaS</th><th>PaaS</th><th>SaaS</th></tr>
+<tr><td>アプリ</td><td>利用者</td><td>利用者</td><td>事業者</td></tr>
+<tr><td>OS・ミドルウェア</td><td>利用者</td><td>事業者</td><td>事業者</td></tr>
+<tr><td>HW・NW</td><td>事業者</td><td>事業者</td><td>事業者</td></tr></table></div>
+<p>ライブマイグレーション：VM 不停机迁到别的物理服务器。スケールアウト = 加台数，スケールアップ = 提单机性能。</p>
+
+<h3>5. 科目B 前置：探索</h3>
+<pre>low ← 1, high ← 要素数
+while (low ≦ high)
+  mid ← (low + high) ÷ 2 の商
+  data[mid] ＝ target → return mid
+  data[mid] ＜ target → low ← mid + 1
+  それ以外            → high ← mid − 1
+endwhile
+return −1</pre>
+<p>二分探索前提：<b>已排序</b>。番兵法：把 target 放到 data[n+1]，循环里省掉边界判断。</p>
+</div>
+
+<div id="p1" class="v"><div class="card" id="fc"></div><p id="fcn" style="text-align:center"></p>
+<div style="text-align:center"><button id="fk">记得</button> <button id="fn">不记得（进错题本）</button></div><p id="fcs"></p></div>
+
+<div id="p2" class="v"><div id="q"></div></div>
+
+<div id="p3" class="v">
+<h3>科目B：二分探索（トレース）</h3>
+<p>配列 data の要素は昇順に整列済みで、要素番号は 1 から始まる。<br>data = {2, 5, 9, 12, 17, 23, 31, 40, 48, 56} に対して binSearch(data, 56) を呼び出したとき、while の繰返し処理を実行した回数と戻り値の組合せはどれか。</p>
+<pre>○整数型: binSearch(整数型の配列: data, 整数型: target)
+  整数型: low ← 1
+  整数型: high ← dataの要素数
+  整数型: mid
+  while (low ≦ high)
+    mid ← (low + high) ÷ 2 の商
+    if (data[mid] ＝ target)
+      return mid
+    elseif (data[mid] ＜ target)
+      low ← mid + 1
+    else
+      high ← mid − 1
+    endif
+  endwhile
+  return −1</pre>
+<p style="color:var(--muted);font-size:13px">提示：在草稿纸上画 low / high / mid / data[mid] 四列的表。</p>
+<div id="b"></div></div>
+
+<div id="p4" class="v"><div id="fl"></div></div>
+<script>
+const LOG_DAY="2026-11-30";const _st=()=>document.getElementById("logst");
+if(_st())_st().textContent=(window.FELog&&FELog.ok())?"✓ 答题记录保存在本浏览器，可在「错题记录」标签查看、导出":"⚠ 本浏览器禁用了本地存储，答题记录不会保存";
+function logRec(r){r.date=LOG_DAY;r.at=new Date().toISOString();if(!(window.FELog&&FELog.add(r))&&_st())_st().textContent="⚠ 有一条记录没保存上（本地存储不可用）"}
+const KANA=["ア","イ","ウ","エ"];
+
+const tabs=["要点","闪卡","科目A 小测","科目B","错题记录"];
+const nav=document.getElementById("nav");
+tabs.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>show(i);nav.appendChild(b)});
+function show(i){tabs.forEach((_,j)=>{document.getElementById("p"+j).classList.toggle("show",i==j);nav.children[j].classList.toggle("on",i==j)})}
+show(0);
+
+const cards=[["集中処理","集中处理：一台主机处理全部业务"],["分散処理","分布式处理：多台计算机分担处理"],["バッチ処理","批处理：攒一段时间一次性处理"],["オンライントランザクション処理","联机事务处理 OLTP：每发生一笔立即处理"],["リアルタイム処理","实时处理：保证在期限内响应"],["プレゼンテーション層","表示层：画面显示・输入检查（客户端）"],["ファンクション層","功能层：业务逻辑・数据加工（应用服务器）"],["シンクライアント","瘦客户端：端末只做显示输入，数据在服务器"],["ストアドプロシージャ","存储过程：处理预先登记在DB服务器，减少通信量"],["デュアルシステム","双机并行：两套同时做同样处理并照合结果"],["デュプレックスシステム","双机主备：主系处理、従系待機"],["照合（しょうごう）","核对、比对"],["ホットスタンバイ","热备：待机系已启动业务程序，切换最快"],["コールドスタンバイ","冷备：切换时才启动，平时可跑批处理"],["フェールオーバ","故障转移：故障时自动切到另一台"],["ハイパーバイザ型","HW上直接运行，不需要宿主OS"],["コンテナ型","共享宿主OS内核，没有客户OS，轻量"],["ライブマイグレーション","在线迁移：VM不停机迁到别的物理服务器"],["PaaS","提供到OS・中间件，应用由利用者开发"],["スケールアウト","横向扩展：增加服务器台数"],["番兵（ばんぺい）","哨兵：把要找的值放在末尾，省边界判断"]];
+let ci=0,sh=false,known=0,miss=[];
+function rc(){const c=document.getElementById("fc");if(ci>=cards.length){c.textContent="完成";document.getElementById("fcn").textContent="";document.getElementById("fcs").textContent="记得 "+known+" / "+cards.length+(miss.length?"；错题本："+miss.join("、"):"");return}c.textContent=sh?cards[ci][1]:cards[ci][0];document.getElementById("fcn").textContent=(ci+1)+"/"+cards.length+(sh?"":"（点卡片翻面）")}
+document.getElementById("fc").onclick=()=>{sh=!sh;rc()};
+function nx(k){if(ci>=cards.length)return;if(k)known++;else{miss.push(cards[ci][0]);logRec({kind:"card",no:ci+1,term:cards[ci][0],meaning:cards[ci][1]})}ci++;sh=false;rc()}
+document.getElementById("fk").onclick=()=>nx(1);document.getElementById("fn").onclick=()=>nx(0);rc();
+
+const Q=[
+["3層クライアントサーバシステムにおいて、データの加工などの業務ロジックを担当する層はどれか。",["プレゼンテーション層","ファンクション層","データ層","トランスポート層"],1,"ファンクション層（アプリケーション層）= 业务逻辑，放在应用服务器。プレゼンテーション层=画面，データ层=DB 访问。トランスポート层是 OSI 网络层次，干扰项。"],
+["デュアルシステムの説明として、適切なものはどれか。",["2系統のシステムで同じ処理を同時に行い、結果を照合する","主系で処理を行い、従系は障害に備えて待機する","1系統のシステムだけで処理を行う","複数のコンピュータで処理を分担し、負荷を分散する"],0,"关键词「照合」→ デュアル。イ是デュプレックス，ウ是シンプレックス，エ是负载分散。"],
+["ホットスタンバイ方式の説明として、適切なものはどれか。",["待機系の電源を切っておき、障害発生時に起動する","2系統で同じ処理を同時に実行し、結果を照合する","待機系で別のバッチ業務を実行しておき、障害時にそれを中断して切り替える","待機系でもOSと業務プログラムを起動しておき、障害時に直ちに切り替える"],3,"ホット = 待机系的 OS 和业务程序都已启动，切换最快。ア、ウ属于コールドスタンバイ（切换时才启动），イ是デュアルシステム。"],
+["稼働率0.9のサーバ2台を並列に接続し、それに稼働率0.95のルータを直列に接続したシステムの稼働率は？（サーバは少なくとも1台動けばよい）",["0.855","0.9025","0.9405","0.99"],2,"并联：1−(1−0.9)² = 0.99；再串联：0.99 × 0.95 = 0.9405。0.855 是只用一台服务器（0.9×0.95），0.99 是忘了乘路由器。"],
+["コンテナ型の仮想化の特徴として、適切なものはどれか。",["仮想マシンごとにゲストOSが必要である","ホストOSのカーネルを共有し、ゲストOSを持たないので軽量である","ハードウェア上でハイパーバイザが直接動作し、ホストOSは不要である","稼働中の仮想マシンを停止させずに別の物理サーバへ移動する"],1,"コンテナ型：有ホストOS、没有ゲストOS、共享内核。ウ是ハイパーバイザ型，エ是ライブマイグレーション，ア是ホスト型/ハイパーバイザ型。"],
+["クラウドサービスのPaaSの説明として、適切なものはどれか。",["ハードウェアやネットワークなどの基盤だけを提供する","アプリケーションまで含めて提供する","OSやミドルウェアを含むアプリケーションの実行環境を提供する","利用者が自社内に設備を設置して運用する"],2,"PaaS = Platform：事业者提供到 OS・中间件，应用由利用者自己开发。ア IaaS，イ SaaS，エ オンプレミス。"],
+["クライアントサーバシステムでストアドプロシージャを利用する主な目的はどれか。",["クライアントとサーバ間のネットワーク通信量を削減する","クライアントに業務ロジックを配置して処理を分散する","端末にデータを残さず情報漏えいを防ぐ","障害発生時に待機系へ切り替える"],0,"ストアドプロシージャ把一组 SQL 处理预先登记在 DB 服务器上，客户端只发一次调用 → 通信次数和数据量变少。ウ是シンクライアント的目的。"],
+["毎月末に1か月分の売上データをまとめて集計する処理に適した処理形態はどれか。",["オンライントランザクション処理","リアルタイム処理","バッチ処理","対話型処理"],2,"「まとめて」「一括」→ バッチ処理。オンライン是每发生一笔就处理，リアルタイム是保证期限。"],
+["アクセス数の増加に対応するため、同じ構成のサーバの台数を増やして処理能力を高めることを何というか。",["スケールアップ","スケールイン","スケールダウン","スケールアウト"],3,"加台数 = スケールアウト（横向）。スケールアップ=提升单机性能，スケールイン=减台数，スケールダウン=降单机配置。"],
+["昇順に整列された1,000件のデータを二分探索するとき、比較回数の最大値はどれか。",["9","10","11","500"],1,"最大 ⌊log₂1000⌋+1。2⁹=512 ≦ 1000 ＜ 1024=2¹⁰，所以 ⌊log₂1000⌋=9，再 +1 = 10。500 是线性探索的平均。"]];
+let qi=0,sc=0,wr=[];
+function rq(){const d=document.getElementById("q");if(qi>=Q.length){d.innerHTML="<h3>得分 "+sc+" / "+Q.length+"</h3>"+(wr.length?"<p>错题：第 "+wr.join("、")+" 题</p>":"<p>全对</p>");return}
+const x=Q[qi];d.innerHTML="<p><b>第 "+(qi+1)+" 题：</b>"+x[0]+"</p>";
+x[1].forEach((o,i)=>{const b=document.createElement("button");b.className="opt";b.textContent=KANA[i]+". "+o;b.onclick=()=>{if(d.dataset.done==qi)return;d.dataset.done=qi;const bs=d.querySelectorAll(".opt");bs[x[2]].classList.add("ok");const ok=i==x[2];if(ok)sc++;else{b.classList.add("ng");wr.push(qi+1)}
+logRec({kind:"quiz",no:qi+1,stem:x[0],options:x[1].map((t,k)=>KANA[k]+". "+t),chosen:KANA[i]+". "+o,answer:KANA[x[2]]+". "+x[1][x[2]],explanation:x[3],correct:ok});
+if(!ok)d.insertAdjacentHTML("beforeend","<div class='exp'>"+x[3]+"</div>");else d.insertAdjacentHTML("beforeend","<div class='exp'>✓ 正确</div>");const n=document.createElement("button");n.textContent="下一题";n.onclick=()=>{qi++;rq()};d.appendChild(n)};d.appendChild(b)})}
+rq();
+
+const bd=document.getElementById("b");const BO=["3回、戻り値 10","4回、戻り値 10","4回、戻り値 −1","10回、戻り値 10"];const BA=1;let bDone=false;
+BO.forEach((o,i)=>{const b=document.createElement("button");b.className="opt";b.textContent=KANA[i]+". "+o;b.onclick=()=>{if(bDone)return;bDone=true;bd.querySelectorAll(".opt")[BA].classList.add("ok");if(i!=BA)b.classList.add("ng");
+logRec({kind:"quiz",no:"B1",stem:"科目B 二分探索：data={2,5,9,12,17,23,31,40,48,56}（要素番号1から）で binSearch(data,56) を実行したときの while 繰返し回数と戻り値は？",options:BO.map((t,k)=>KANA[k]+". "+t),chosen:KANA[i]+". "+o,answer:KANA[BA]+". "+BO[BA],explanation:"mid=5(17)→low6；mid=8(40)→low9；mid=9(48)→low10；mid=10(56)で一致、4回目で return 10。",correct:i==BA});
+bd.insertAdjacentHTML("beforeend","<div class='exp'>答案 イ（4回、戻り値 10）。<pre>回 | low high | mid | data[mid] | 判定\n 1 |  1   10  |  5  |    17     | 17＜56 → low ← 6\n 2 |  6   10  |  8  |    40     | 40＜56 → low ← 9\n 3 |  9   10  |  9  |    48     | 48＜56 → low ← 10\n 4 | 10   10  | 10  |    56     | 一致 → return 10</pre>注意 (6+10)÷2=8、(9+10)÷2=9（取商，向下取整）。10 个元素最大比较次数 ⌊log₂10⌋+1 = 4，这题正好是最坏情况。ア 是少算了 low=high 的最后一轮；エ 是线性探索的次数。</div>")};bd.appendChild(b)});
+</script></body></html>
+<script>(function(){var n=document.getElementById("nav"),b=n.children[n.children.length-1];b.addEventListener("click",function(){FELog.render(document.getElementById("fl"),LOG_DAY)})})();</script>
+</body></html>

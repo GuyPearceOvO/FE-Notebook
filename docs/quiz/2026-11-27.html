@@ -1,0 +1,98 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FE 11/27 CPU・記憶</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:720px;margin:0 auto;padding:16px;line-height:1.6;color:#eee;background:#1b1b1b;color-scheme:dark}
+html{background:#1b1b1b}
+nav{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+button{padding:8px 14px;border:1px solid #666;border-radius:8px;background:#333;color:#eee;cursor:pointer;font-size:15px}
+button.on{background:#2b6cb0;color:#fff;border-color:#2b6cb0}
+table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid #555;padding:6px;text-align:left;font-size:14px}
+.card{border:1px solid #555;background:#262626;border-radius:12px;padding:30px 16px;text-align:center;font-size:22px;min-height:80px;cursor:pointer}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.ok{background:#c6f6d5!important;color:#111!important}.ng{background:#fed7d7!important;color:#111!important}
+.exp{padding:8px;border-left:4px solid #63b3ed;margin:8px 0}
+pre{background:#262626;color:#eee;padding:10px;border-radius:8px;overflow:auto}
+.v{display:none}.v.show{display:block}
+#logst{font-size:12px;color:#999;margin:-4px 0 8px}
+</style><link rel="stylesheet" href="../assets/felog.css">
+<script src="../assets/felog.js"></script>
+<style>.top{font-size:13px;margin:-6px 0 8px}.top a{color:#63b3ed}</style>
+</head><body>
+<h2>11/27 CPU・記憶階層・RAID・入出力</h2>
+<p class="top"><a href="../index.html">← 目录</a> · <a href="../notes/2026-11-27.html">知识点详解</a> · <a href="../mistakes.html">全部错题</a></p>
+<p id="logst"></p>
+<nav id="nav"></nav>
+<div id="p0" class="v show">
+<h3>公式与易错点</h3>
+<table><tr><th>主题</th><th>要点</th></tr>
+<tr><td>CPU 性能</td><td>MIPS = クロック周波数 ÷ CPI ÷ 10⁶。CPI 是每条指令平均时钟数；命令ミックス时先按比例求加权平均 CPI。1 クロック時間 = 1/周波数（1GHz → 1ns）</td></tr>
+<tr><td>アドレス指定方式</td><td>即値（アドレス部=数据本身）、直接（=有效地址）、間接（アドレス部指向的单元里放有效地址）、指標（+指標レジスタ）、基底（+ベースレジスタ）、相対（+プログラムカウンタ）</td></tr>
+<tr><td>パイプライン</td><td>k 段、n 条指令、无冲突：k + (n−1) 周期。阻碍因素叫ハザード（構造・データ・制御）；分岐予測・投機実行用来缓解制御ハザード</td></tr>
+<tr><td>高速化其他</td><td>スーパスカラ（多条流水线并行）、VLIW（编译器把多操作打包成一条长指令）、マルチコア</td></tr>
+<tr><td>記憶階層</td><td>レジスタ ＞ キャッシュ ＞ 主記憶 ＞ SSD ＞ 磁気ディスク（快→慢，容量反之）</td></tr>
+<tr><td>実効アクセス時間</td><td>= ヒット率×キャッシュ時間 + (1−ヒット率)×主記憶時間。FE 用这个简化式，不再把未命中时的 cache 时间加进去</td></tr>
+<tr><td>書込み方式</td><td>ライトスルー：同时写 cache 和主存（一致性好、慢）。ライトバック：只写 cache，块被追い出す时才写回主存（快、需要管理一致性）</td></tr>
+<tr><td>メモリインタリーブ</td><td>主存分成多个バンク并行访问，提高主存访问速度（不是 cache）</td></tr>
+<tr><td>RAID</td><td>0 ストライピング（无冗余）、1 ミラーリング（容量 1/2）、5 分散パリティ（可用 = (n−1)台分，可坏 1 台）、6 双重パリティ（(n−2)台分，可坏 2 台）</td></tr>
+<tr><td>入出力</td><td>DMA：不经 CPU 在装置和主存间直接传送。割込み：内部（ゼロ除算、オーバフロー、ページフォールト）/ 外部（タイマ、入出力完了、電源異常）</td></tr>
+<tr><td>インタフェース</td><td>USB・SATA・PCI Express 都是シリアル；USB 支持ホットプラグ、バスパワー。Bluetooth・IrDA 无线</td></tr></table>
+<p>易混：「指標」是 index register，「基底」是 base register；「相対」专指加プログラムカウンタ。</p>
+</div>
+<div id="p1" class="v"><div class="card" id="fc"></div><p id="fcn" style="text-align:center"></p>
+<div style="text-align:center"><button id="fk">记得</button> <button id="fn">不记得（进错题本）</button></div><p id="fcs"></p></div>
+<div id="p2" class="v"><div id="q"></div></div>
+<div id="p3" class="v">
+<h3>科目B：配列のトレース</h3>
+<p>配列の要素番号は 1 から始まる。次のプログラムを実行した後の配列 a の内容は？</p>
+<pre>整数型の配列: a ← {3, 8, 1, 6, 4}
+整数型: i, t
+for (i を 1 から (a の要素数 − 1) まで 1 ずつ増やす)
+  if (a[i] > a[i + 1])
+    t ← a[i]
+    a[i] ← a[i + 1]
+    a[i + 1] ← t
+  endif
+endfor</pre>
+<div id="b"></div></div>
+<div id="p4" class="v"><div id="fl"></div></div>
+<script>
+const LOG_DAY="2026-11-27";const _st=()=>document.getElementById("logst");
+if(_st())_st().textContent=(window.FELog&&FELog.ok())?"✓ 答题记录保存在本浏览器，可在「错题记录」标签查看、导出":"⚠ 本浏览器禁用了本地存储，答题记录不会保存";
+function logRec(r){r.date=LOG_DAY;r.at=new Date().toISOString();if(!(window.FELog&&FELog.add(r))&&_st())_st().textContent="⚠ 有一条记录没保存上（本地存储不可用）"}
+const KANA=["ア","イ","ウ","エ"];
+
+const tabs=["要点","闪卡","科目A 小测","科目B","错题记录"];
+const nav=document.getElementById("nav");
+tabs.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>show(i);nav.appendChild(b)});
+function show(i){tabs.forEach((_,j)=>{document.getElementById("p"+j).classList.toggle("show",i==j);nav.children[j].classList.toggle("on",i==j)})}
+show(0);
+const cards=[["クロック周波数","时钟频率（Hz）"],["CPI（Cycles Per Instruction）","每条指令平均时钟数"],["MIPS","每秒百万条指令 = 周波数÷CPI÷10⁶"],["即値アドレス指定","立即数寻址（アドレス部=数据）"],["間接アドレス指定","间接寻址"],["指標アドレス指定","变址寻址（+指標レジスタ）"],["基底アドレス指定","基址寻址（+ベースレジスタ）"],["相対アドレス指定","相对寻址（+プログラムカウンタ）"],["パイプライン","流水线 k+(n−1) 周期"],["ハザード","冒险（構造・データ・制御）"],["分岐予測","分支预测"],["スーパスカラ","超标量"],["ヒット率","命中率"],["実効アクセス時間","有效（平均）访问时间"],["ライトスルー","写直达（同时写主存）"],["ライトバック","写回（替换时才写主存）"],["メモリインタリーブ","存储器交叉（多バンク并行）"],["ストライピング","条带化（RAID0）"],["ミラーリング","镜像（RAID1）"],["パリティ","奇偶校验（RAID5 分散配置）"],["DMA（Direct Memory Access）","直接存储器访问，不经 CPU"],["割込み（内部／外部）","中断（内部：ゼロ除算等；外部：タイマ・入出力）"],["ホットプラグ","热插拔"]];
+let ci=0,sh=false,known=0,miss=[];
+function rc(){const c=document.getElementById("fc");if(ci>=cards.length){c.textContent="完成";document.getElementById("fcn").textContent="";document.getElementById("fcs").textContent="记得 "+known+" / "+cards.length+(miss.length?"；错题本："+miss.join("、"):"");return}c.textContent=sh?cards[ci][1]:cards[ci][0];document.getElementById("fcn").textContent=(ci+1)+"/"+cards.length+(sh?"":"（点卡片翻面）")}
+document.getElementById("fc").onclick=()=>{sh=!sh;rc()};
+function nx(k){if(ci>=cards.length)return;if(k)known++;else{miss.push(cards[ci][0]);logRec({kind:"card",no:ci+1,term:cards[ci][0],meaning:cards[ci][1]})}ci++;sh=false;rc()}
+document.getElementById("fk").onclick=()=>nx(1);document.getElementById("fn").onclick=()=>nx(0);rc();
+const Q=[
+["キャッシュのアクセス時間10ナノ秒、主記憶のアクセス時間60ナノ秒、ヒット率90%のときの実効アクセス時間は？",["15ナノ秒","35ナノ秒","54ナノ秒","69ナノ秒"],0,"0.9×10 + 0.1×60 = 9 + 6 = 15ns。"],
+["クロック周波数2GHz、平均CPIが4のCPUの性能は約何MIPS？",["0.5","250","500","8,000"],2,"2×10⁹ ÷ 4 = 5×10⁸ 命令/秒 = 500 MIPS。"],
+["クロック周波数1GHzのCPUで、2クロックの命令が60%、7クロックの命令が40%の割合で実行される。このCPUの性能は約何MIPS？",["4","225","250","450"],2,"平均CPI = 0.6×2 + 0.4×7 = 4。1クロック1nsなので平均命令実行時間4ns → 1÷4ns = 2.5×10⁸ = 250 MIPS。"],
+["容量2Tバイトのディスク4台でRAID5を構成したとき、データ用に使える容量は？",["2Tバイト","4Tバイト","6Tバイト","8Tバイト"],2,"RAID5 是 (n−1) 台分：(4−1)×2 = 6TB，相当于 1 台分用于パリティ。"],
+["キャッシュのアクセス時間10ナノ秒、主記憶50ナノ秒で、実効アクセス時間が18ナノ秒であった。ヒット率は？",["0.4","0.6","0.7","0.8"],3,"10h + 50(1−h) = 18 → 50 − 40h = 18 → h = 0.8。"],
+["命令のアドレス部の値に指標レジスタの値を加えたものを有効アドレスとする方式は？",["直接アドレス指定","間接アドレス指定","相対アドレス指定","指標アドレス指定"],3,"指標＝index register。加プログラムカウンタ的是相対，加ベースレジスタ的是基底。"],
+["5段のパイプラインで10命令を実行する。各ステージは1クロック、ハザードは発生しない。必要なクロック数は？",["10","14","15","50"],1,"k + (n−1) = 5 + 9 = 14。第1条指令需要5周期，之后每周期完成1条。"],
+["メモリインタリーブの説明として適切なものは？",["主記憶を複数のバンクに分け、並行してアクセスすることで高速化する","CPUと主記憶の間に高速な小容量メモリを置く","主記憶の内容を補助記憶に退避し、仮想的に大きな記憶空間を作る","主記憶へのデータ書込みを、キャッシュから追い出されるときまで遅らせる"],0,"イ是キャッシュ，ウ是仮想記憶，エ是ライトバック。"],
+["キャッシュメモリのライトバック方式の説明として適切なものは？",["書込み時にキャッシュと主記憶の両方を同時に更新する","書込み時はキャッシュだけを更新し、ブロックが追い出されるときに主記憶へ書き戻す","書込み時はキャッシュを使わず主記憶だけを更新する","読出し時にだけキャッシュを使い、書込みはすべて補助記憶へ行う"],1,"アはライトスルー。ライトバックは主記憶への書込み回数が減って速いが、キャッシュと主記憶の内容が一時的に一致しない。"],
+["DMA方式の説明として適切なものは？",["CPUが入出力命令を1語ずつ実行してデータを転送する","入出力装置と主記憶の間で、CPUを介さずに直接データを転送する","複数の入出力装置を1本のバスにデイジーチェーンで接続する","入出力の完了をCPUが定期的に問い合わせる（ポーリング）"],1,"DMA 期间 CPU 可以做别的事，传送结束用割込み通知 CPU。アはプログラム制御方式。"]];
+let qi=0,sc=0,wr=[];
+function rq(){const d=document.getElementById("q");if(qi>=Q.length){d.innerHTML="<h3>得分 "+sc+" / "+Q.length+"</h3>"+(wr.length?"<p>错题：第 "+wr.join("、")+" 题</p>":"<p>全对</p>");return}
+const x=Q[qi];d.innerHTML="<p><b>第 "+(qi+1)+" 题：</b>"+x[0]+"</p>";
+x[1].forEach((o,i)=>{const b=document.createElement("button");b.className="opt";b.textContent=KANA[i]+". "+o;b.onclick=()=>{if(d.dataset.done==qi)return;d.dataset.done=qi;const bs=d.querySelectorAll(".opt");bs[x[2]].classList.add("ok");if(i==x[2])sc++;else{b.classList.add("ng");wr.push(qi+1)}
+logRec({kind:"quiz",no:qi+1,stem:x[0],options:x[1].map((t,k)=>KANA[k]+". "+t),chosen:KANA[i]+". "+o,answer:KANA[x[2]]+". "+x[1][x[2]],explanation:x[3],correct:i==x[2]});
+if(i!=x[2])d.insertAdjacentHTML("beforeend","<div class='exp'>"+x[3]+"</div>");const n=document.createElement("button");n.textContent="下一题";n.onclick=()=>{qi++;rq()};d.appendChild(n)};d.appendChild(b)})}
+rq();
+const bd=document.getElementById("b");const BO=["{1, 3, 4, 6, 8}","{3, 1, 6, 4, 8}","{1, 3, 6, 4, 8}","{3, 1, 8, 6, 4}"];let bDone=false;
+BO.forEach((o,i)=>{const b=document.createElement("button");b.className="opt";b.textContent=KANA[i]+". "+o;b.onclick=()=>{if(bDone)return;bDone=true;bd.querySelectorAll(".opt")[1].classList.add("ok");if(i!=1)b.classList.add("ng");
+logRec({kind:"quiz",no:"B1",stem:"科目B 配列トレース：a←{3,8,1,6,4}，i を 1〜4 で a[i]>a[i+1] なら交換（バブルソート1パス）。実行後の a は？",options:BO.map((t,k)=>KANA[k]+". "+t),chosen:KANA[i]+". "+o,answer:"イ. {3, 1, 6, 4, 8}",explanation:"只走一趟冒泡：最大值8沉到末尾，其余未排好。{3,8,1,6,4}→{3,1,8,6,4}→{3,1,6,8,4}→{3,1,6,4,8}。",correct:i==1});
+bd.insertAdjacentHTML("beforeend","<div class='exp'>答案 {3, 1, 6, 4, 8}。这是冒泡排序的<b>一趟</b>（1パス），只保证最大值到末尾，ア是完全排好后的结果。<table><tr><th>i</th><th>比较</th><th>交换？</th><th>a</th></tr><tr><td>1</td><td>3 &gt; 8</td><td>否</td><td>{3,8,1,6,4}</td></tr><tr><td>2</td><td>8 &gt; 1</td><td>是</td><td>{3,1,8,6,4}</td></tr><tr><td>3</td><td>8 &gt; 6</td><td>是</td><td>{3,1,6,8,4}</td></tr><tr><td>4</td><td>8 &gt; 4</td><td>是</td><td>{3,1,6,4,8}</td></tr></table></div>")};bd.appendChild(b)});
+</script></body></html>
+<script>(function(){var n=document.getElementById("nav"),b=n.children[n.children.length-1];b.addEventListener("click",function(){FELog.render(document.getElementById("fl"),LOG_DAY)})})();</script>
+</body></html>

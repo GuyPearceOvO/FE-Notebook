@@ -1,0 +1,137 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FE 11/28 タスク管理</title>
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--card:#f4f4f4;--bd:#bbb;--btn:#eee;--muted:#777;--acc:#2b6cb0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1b1b;--fg:#eee;--card:#262626;--bd:#555;--btn:#333;--muted:#999;--acc:#2b6cb0}}
+:root[data-theme="dark"]{--bg:#1b1b1b;--fg:#eee;--card:#262626;--bd:#555;--btn:#333;--muted:#999;--acc:#2b6cb0}
+html{background:var(--bg)}
+body{font-family:system-ui,sans-serif;max-width:720px;margin:0 auto;padding:16px;line-height:1.6;color:var(--fg);background:var(--bg)}
+nav{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+button{padding:8px 14px;border:1px solid var(--bd);border-radius:8px;background:var(--btn);color:var(--fg);cursor:pointer;font-size:15px}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid var(--bd);padding:6px;text-align:left;font-size:14px}
+.card{border:1px solid var(--bd);background:var(--card);border-radius:12px;padding:30px 16px;text-align:center;font-size:22px;min-height:80px;cursor:pointer}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.ok{background:#c6f6d5!important;color:#111!important}.ng{background:#fed7d7!important;color:#111!important}
+.exp{padding:8px;border-left:4px solid #63b3ed;margin:8px 0}
+pre{background:var(--card);color:var(--fg);padding:10px;border-radius:8px;overflow:auto}
+.v{display:none}.v.show{display:block}
+#logst{font-size:12px;color:#999;margin:-4px 0 8px}
+.gantt{font-family:ui-monospace,monospace;font-size:13px}
+</style><link rel="stylesheet" href="../assets/felog.css">
+<script src="../assets/felog.js"></script>
+<style>.top{font-size:13px;margin:-6px 0 8px}.top a{color:#63b3ed}</style>
+</head><body>
+<h2>11/28 タスク管理・スケジューリング・割込み</h2>
+<p class="top"><a href="../index.html">← 目录</a> · <a href="../notes/2026-11-28.html">知识点详解</a> · <a href="../mistakes.html">全部错题</a></p>
+<p id="logst"></p>
+<nav id="nav"></nav>
+
+<div id="p0" class="v show">
+<h3>1. タスク（プロセス）の状態遷移</h3>
+<div class="tw"><table><tr><th>遷移</th><th>契机</th></tr>
+<tr><td>実行可能状態 → 実行状態</td><td>ディスパッチ（ディスパッチャが CPU を割り当てる）</td></tr>
+<tr><td>実行状態 → 実行可能状態</td><td>プリエンプション（タイムクウォンタム用完 / 更高優先度タスク到来）</td></tr>
+<tr><td>実行状態 → 待ち状態</td><td>入出力要求など、事象待ち</td></tr>
+<tr><td>待ち状態 → 実行可能状態</td><td>入出力完了（事象発生）</td></tr></table></div>
+<p><b>易错：</b>待ち状態 <b>不能直接</b>进入実行状态，必须先回到実行可能状態排队。中文“就绪”=実行可能状態，“阻塞”=待ち状態。</p>
+
+<h3>2. スケジューリング方式</h3>
+<div class="tw"><table><tr><th>方式</th><th>要点</th><th>注意</th></tr>
+<tr><td>到着順（FCFS / FIFO）</td><td>先到先执行，执行到底</td><td>非プリエンプティブ</td></tr>
+<tr><td>処理時間順（SJF / SPT）</td><td>处理时间短的优先</td><td>平均ターンアラウンドタイム最小；长任务可能一直等（スタベーション）</td></tr>
+<tr><td>優先度順</td><td>优先度高的先执行</td><td>有プリエンプティブ / 非プリエンプティブ两种，题目会写明；饥饿用エージング解决</td></tr>
+<tr><td>ラウンドロビン</td><td>每个任务执行一个タイムクウォンタム，没完就排到队尾</td><td>プリエンプティブ；适合分时系统</td></tr>
+<tr><td>多重レベルフィードバック</td><td>用完时间片就降一级队列</td><td>短任务优先 + 防饥饿</td></tr></table></div>
+<p><b>ターンアラウンドタイム</b> = 終了時刻 − 到着時刻；<b>待ち時間</b> = ターンアラウンドタイム − 処理時間；<b>応答時間</b> = 输入结束到第一个响应。</p>
+<p><b>做调度计算题的套路：</b>画时间线（ガントチャート），每到一个“到着”或“終了”时刻，重新看就绪队列里该谁。下例：ラウンドロビン，クウォンタム 1，A(2)、B(1) 都在时刻 0 到着：</p>
+<pre class="gantt">時刻 0  1  2  3
+     |A |B |A |     → B 終了 2、A 終了 3</pre>
+
+<h3>3. 割込み（わりこみ）</h3>
+<div class="tw"><table><tr><th>分類</th><th>種類</th><th>例</th></tr>
+<tr><td rowspan="2">内部割込み（程序自身引起）</td><td>プログラム割込み</td><td>ゼロ除算、オーバフロー、記憶保護例外、不正命令、ページフォールト</td></tr>
+<tr><td>SVC割込み（スーパバイザコール）</td><td>程序调用 OS 功能（系统调用）</td></tr>
+<tr><td rowspan="4">外部割込み（程序外部引起）</td><td>入出力割込み</td><td>入出力完了・エラー</td></tr>
+<tr><td>タイマ割込み</td><td>时间片到期、定时</td></tr>
+<tr><td>機械チェック割込み</td><td>ハードウェア故障、電源異常</td></tr>
+<tr><td>コンソール割込み</td><td>オペレータの操作</td></tr></table></div>
+<p><b>易错：</b>ページフォールト是<b>内部</b>割込み（执行中的命令引起）；タイマ割込み是<b>外部</b>割込み。割込み发生时 CPU 保存当前状态（PSW 等）→ 执行割込み処理ルーチン → 恢复。</p>
+
+<h3>4. 其他常考词</h3>
+<div class="tw"><table><tr><th>日语</th><th>中文 / 说明</th></tr>
+<tr><td>コンテキスト切替え</td><td>上下文切换（保存/恢复寄存器）</td></tr>
+<tr><td>マルチプログラミング</td><td>多道程序，CPU 在等待 I/O 时执行别的程序</td></tr>
+<tr><td>スプーリング</td><td>假脱机，把低速 I/O 先写入磁盘，提高 CPU 利用率</td></tr>
+<tr><td>リアルタイム OS</td><td>保证在期限内响应，常用优先度プリエンプティブ</td></tr>
+<tr><td>セマフォ（P/V 操作）</td><td>信号量，排他制御・同期</td></tr></table></div>
+</div>
+
+<div id="p1" class="v"><div class="card" id="fc"></div><p id="fcn" style="text-align:center"></p>
+<div style="text-align:center"><button id="fk">记得</button> <button id="fn">不记得（进错题本）</button></div><p id="fcs"></p></div>
+
+<div id="p2" class="v"><div id="q"></div></div>
+
+<div id="p3" class="v">
+<h3>科目B：関数・手続（トレース）</h3>
+<p>次のプログラムで、手続 main を実行したとき出力される r と cnt の値の組合せはどれか。</p>
+<pre>大域: 整数型: cnt ← 0
+
+○整数型: g(整数型: x)
+  cnt ← cnt + 1
+  if (x ≦ 2)
+    return x
+  endif
+  return g(x − 1) + g(x − 2)
+
+○main()
+  整数型: r ← g(5)
+  r と cnt を出力する</pre>
+<div id="b"></div></div>
+
+<div id="p4" class="v"><div id="fl"></div></div>
+<script>
+const LOG_DAY="2026-11-28";const _st=()=>document.getElementById("logst");
+if(_st())_st().textContent=(window.FELog&&FELog.ok())?"✓ 答题记录保存在本浏览器，可在「错题记录」标签查看、导出":"⚠ 本浏览器禁用了本地存储，答题记录不会保存";
+function logRec(r){r.date=LOG_DAY;r.at=new Date().toISOString();if(!(window.FELog&&FELog.add(r))&&_st())_st().textContent="⚠ 有一条记录没保存上（本地存储不可用）"}
+const KANA=["ア","イ","ウ","エ"];
+
+const tabs=["要点","闪卡","科目A 小测","科目B","错题记录"];
+const nav=document.getElementById("nav");
+tabs.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>show(i);nav.appendChild(b)});
+function show(i){tabs.forEach((_,j)=>{document.getElementById("p"+j).classList.toggle("show",i==j);nav.children[j].classList.toggle("on",i==j)})}
+show(0);
+
+const cards=[["実行状態","运行态（占有 CPU）"],["実行可能状態","就绪态（等 CPU）"],["待ち状態","阻塞/等待态（等 I/O 等事件）"],["ディスパッチ","调度分派：把 CPU 分给就绪任务"],["プリエンプション","抢占：中断运行中任务，切给别的任务"],["ラウンドロビン","时间片轮转"],["タイムクウォンタム","时间片（タイムスライス）"],["到着順方式","先来先服务 FCFS"],["処理時間順方式","短作业优先 SJF / SPT"],["エージング","老化：等得越久优先度越高，防饥饿"],["スタベーション","饥饿：任务一直得不到执行"],["ターンアラウンドタイム","周转时间 = 終了 − 到着"],["内部割込み","内中断：程序自身引起（ゼロ除算、SVC 等）"],["外部割込み","外中断：I/O、タイマ、機械チェック、コンソール"],["SVC割込み","系统调用引起的中断（内部）"],["機械チェック割込み","硬件故障・电源异常引起（外部）"],["コンテキスト切替え","上下文切换"],["スプーリング","假脱机"]];
+let ci=0,sh=false,known=0,miss=[];
+function rc(){const c=document.getElementById("fc");if(ci>=cards.length){c.textContent="完成";document.getElementById("fcn").textContent="";document.getElementById("fcs").textContent="记得 "+known+" / "+cards.length+(miss.length?"；错题本："+miss.join("、"):"");return}c.textContent=sh?cards[ci][1]:cards[ci][0];document.getElementById("fcn").textContent=(ci+1)+"/"+cards.length+(sh?"":"（点卡片翻面）")}
+document.getElementById("fc").onclick=()=>{sh=!sh;rc()};
+function nx(k){if(ci>=cards.length)return;if(k)known++;else{miss.push(cards[ci][0]);logRec({kind:"card",no:ci+1,term:cards[ci][0],meaning:cards[ci][1]})}ci++;sh=false;rc()}
+document.getElementById("fk").onclick=()=>nx(1);document.getElementById("fn").onclick=()=>nx(0);rc();
+
+const Q=[
+["実行状態のタスクが入出力要求を出したとき、遷移する状態は？",["実行可能状態","待ち状態","実行状態のまま","終了状態"],1,"I/O 要求 → 待ち状態。I/O 完了后先回到実行可能状態。"],
+["待ち状態のタスクの入出力が完了したとき、次に遷移する状態は？",["実行状態","実行可能状態","待ち状態のまま","終了状態"],1,"待ち状態不能直接进实行状态，先进入実行可能状態等待ディスパッチ。"],
+["内部割込みに該当するものは？",["入出力完了割込み","タイマ割込み","ゼロ除算によるプログラム割込み","電源異常による機械チェック割込み"],2,"程序自身执行引起的是内部割込み（プログラム割込み・SVC）。其余三项都是外部割込み。"],
+["SVC割込みが発生する要因は？",["プログラムが OS の機能を呼び出した","記憶保護違反が起きた","ハードウェアが故障した","タイマで設定した時間が経過した"],0,"SVC = スーパバイザコール，即系统调用。记忆保护违反是プログラム割込み。"],
+["到着順（FCFS）で処理する。A：到着0・処理3、B：到着1・処理5、C：到着2・処理2。平均ターンアラウンドタイムは？",["5","6","7","8"],1,"A 0–3（TAT 3），B 3–8（TAT 7），C 8–10（TAT 8）。(3+7+8)/3 = 6。"],
+["前問と同じタスクを処理時間順（SJF・非プリエンプティブ）で処理すると、平均ターンアラウンドタイムは？",["4","5","6","7"],1,"时刻0只有A → A 0–3（TAT 3）。时刻3时B(5)、C(2)都在等，C先：C 3–5（TAT 3），B 5–10（TAT 9）。(3+3+9)/3 = 5。"],
+["ラウンドロビン（タイムクウォンタム2）。A(処理3)、B(処理4)、C(処理2) がこの順に時刻0で到着。Bの終了時刻は？",["7","8","9","10"],2,"0–2 A(剩1) → 2–4 B(剩2) → 4–6 C 終了 → 6–7 A 終了 → 7–9 B 終了。"],
+["プリエンプティブな優先度順（数値が小さいほど高優先）。A：到着0・処理5・優先度3、B：到着1・処理2・優先度1、C：到着2・処理1・優先度2。Cの終了時刻は？",["3","4","5","8"],1,"0–1 A → 1 时 B 到着抢占，1–3 B 終了 → 时刻3 C(2) 比 A(3) 优先，3–4 C 終了 → 4–8 A。非プリエンプティブ的话 C 才是 8。"],
+["ラウンドロビン方式の説明として適切なものは？",["到着順に、各タスクを終了まで実行する","一定時間ごとに実行権を切り替え、終わらないタスクは待ち行列の末尾に戻す","処理時間の短いタスクから順に実行する","優先度の高いタスクから順に実行する"],1,"ア 到着順，ウ 処理時間順，エ 優先度順。"],
+["優先度順方式で、低優先度のタスクがいつまでも実行されない状態を防ぐ手法は？",["エージング","スラッシング","スプーリング","ページング"],0,"エージング：等待时间越长，优先度逐渐提高。スラッシング是虚拟内存页面频繁换入换出。"]];
+let qi=0,sc=0,wr=[];
+function rq(){const d=document.getElementById("q");if(qi>=Q.length){d.innerHTML="<h3>得分 "+sc+" / "+Q.length+"</h3>"+(wr.length?"<p>错题：第 "+wr.join("、")+" 题</p>":"<p>全对</p>");return}
+const x=Q[qi];d.innerHTML="<p><b>第 "+(qi+1)+" 题：</b>"+x[0]+"</p>";
+x[1].forEach((o,i)=>{const b=document.createElement("button");b.className="opt";b.textContent=KANA[i]+". "+o;b.onclick=()=>{if(d.dataset.done==qi)return;d.dataset.done=qi;const bs=d.querySelectorAll(".opt");bs[x[2]].classList.add("ok");const ok=i==x[2];if(ok)sc++;else{b.classList.add("ng");wr.push(qi+1)}
+logRec({kind:"quiz",no:qi+1,stem:x[0],options:x[1].map((t,k)=>KANA[k]+". "+t),chosen:KANA[i]+". "+o,answer:KANA[x[2]]+". "+x[1][x[2]],explanation:x[3],correct:ok});
+if(!ok)d.insertAdjacentHTML("beforeend","<div class='exp'>"+x[3]+"</div>");else d.insertAdjacentHTML("beforeend","<div class='exp'>✓ 正确</div>");const n=document.createElement("button");n.textContent="下一题";n.onclick=()=>{qi++;rq()};d.appendChild(n)};d.appendChild(b)})}
+rq();
+
+const bd=document.getElementById("b");const BO=["r = 8、cnt = 8","r = 8、cnt = 9","r = 5、cnt = 9","r = 8、cnt = 15"];const BA=1;let bDone=false;
+BO.forEach((o,i)=>{const b=document.createElement("button");b.className="opt";b.textContent=KANA[i]+". "+o;b.onclick=()=>{if(bDone)return;bDone=true;bd.querySelectorAll(".opt")[BA].classList.add("ok");if(i!=BA)b.classList.add("ng");
+logRec({kind:"quiz",no:"B1",stem:"科目B 関数：g(x) は cnt を1増やし、x≦2 なら x を返し、そうでなければ g(x−1)+g(x−2) を返す。g(5) の値 r と呼出し回数 cnt は？",options:BO.map((t,k)=>KANA[k]+". "+t),chosen:KANA[i]+". "+o,answer:KANA[BA]+". "+BO[BA],explanation:"g(3)=3, g(4)=5, g(5)=8；呼出し回数 C(5)=1+C(4)+C(3)=1+5+3=9。",correct:i==BA});
+bd.insertAdjacentHTML("beforeend","<div class='exp'>答案 イ（r = 8、cnt = 9）。<br>值：g(1)=1，g(2)=2，g(3)=g(2)+g(1)=3，g(4)=g(3)+g(2)=5，g(5)=g(4)+g(3)=8。<br>调用次数 C(x)（每次进入函数 cnt+1）：C(1)=C(2)=1，C(3)=1+C(2)+C(1)=3，C(4)=1+C(3)+C(2)=5，C(5)=1+C(4)+C(3)=9。<br><pre>g(5)\n├ g(4)\n│ ├ g(3)\n│ │ ├ g(2)\n│ │ └ g(1)\n│ └ g(2)\n└ g(3)\n  ├ g(2)\n  └ g(1)</pre>数一数节点正好 9 个。cnt 是大域変数，递归中所有调用共享同一个 cnt；cnt=8 的选项是把根调用漏掉了。</div>")};bd.appendChild(b)});
+</script></body></html>
+<script>(function(){var n=document.getElementById("nav"),b=n.children[n.children.length-1];b.addEventListener("click",function(){FELog.render(document.getElementById("fl"),LOG_DAY)})})();</script>
+</body></html>
