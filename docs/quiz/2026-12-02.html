@@ -1,0 +1,161 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FE 12/2 正規化</title>
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--card:#f4f4f4;--bd:#bbb;--btn:#eee;--muted:#777;--acc:#2b6cb0;--key:#ebf4ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1b1b;--fg:#eee;--card:#262626;--bd:#555;--btn:#333;--muted:#999;--acc:#2b6cb0;--key:#1e2a3a}}
+:root[data-theme="dark"]{--bg:#1b1b1b;--fg:#eee;--card:#262626;--bd:#555;--btn:#333;--muted:#999;--acc:#2b6cb0;--key:#1e2a3a}
+html{background:var(--bg)}
+body{font-family:system-ui,sans-serif;max-width:720px;margin:0 auto;padding:16px;line-height:1.6;color:var(--fg);background:var(--bg)}
+nav{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+button{padding:8px 14px;border:1px solid var(--bd);border-radius:8px;background:var(--btn);color:var(--fg);cursor:pointer;font-size:15px}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid var(--bd);padding:6px;text-align:left;font-size:14px}
+.card{white-space:pre-line;border:1px solid var(--bd);background:var(--card);border-radius:12px;padding:30px 16px;text-align:center;font-size:22px;min-height:80px;cursor:pointer}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.ok{background:#c6f6d5!important;color:#111!important}.ng{background:#fed7d7!important;color:#111!important}
+.exp{padding:8px;border-left:4px solid #63b3ed;margin:8px 0}
+pre{background:var(--card);color:var(--fg);padding:10px;border-radius:8px;overflow:auto;font-size:13px}
+.v{display:none}.v.show{display:block}
+#logst{font-size:12px;color:#999;margin:-4px 0 8px}
+.key{background:var(--key);border-radius:10px;padding:10px 14px;margin:8px 0}
+.key ul{margin:4px 0;padding-left:20px}
+a{color:var(--acc)}
+td small{color:var(--muted);font-size:12px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;font-size:13px}
+.flow span{border:1px solid var(--bd);border-radius:8px;padding:4px 8px;background:var(--card)}
+.flow i{font-style:normal;color:var(--muted)}
+</style><link rel="stylesheet" href="../assets/felog.css">
+<script src="../assets/felog.js"></script>
+<style>.top{font-size:13px;margin:-6px 0 8px}.top a{color:#63b3ed}</style>
+</head><body>
+<h2>12/2 関係モデル・主キー/外部キー・正規化</h2>
+<p class="top"><a href="../index.html">← 目录</a> · <a href="../notes/2026-12-02.html">知识点详解</a> · <a href="../mistakes.html">全部错题</a></p>
+<p id="logst"></p>
+<nav id="nav"></nav>
+
+<div id="p0" class="v show">
+<p>先看 <a href="../notes/2026-12-02.html">12/2 知识点详解</a>（带图），这里是浓缩版。</p>
+<div class="key"><b>核心记忆</b><ul>
+<li>主キー（primary key）＝ 一意 ＋ NULL 不可；外部キー（foreign key）只能放对方表里存在的值或 NULL</li>
+<li>1NF 去繰返し項目 → 2NF 去<b>部分</b>関数従属 → 3NF 去<b>推移</b>関数従属（非键→非键）</li>
+<li>選択＝取<b>行</b>、射影＝取<b>列</b>、結合＝按共同列拼表；次数＝列数、濃度＝行数</li>
+<li>バブル（bubble）・選択（selection）比较次数总是 n(n−1)/2；ほぼ整列済み → 挿入（insertion）最快</li>
+</ul></div>
+
+<h3>1. 関係モデルの用語</h3>
+<div class="tw"><table><tr><th>理论用语</th><th>平时叫法</th><th>中文</th></tr>
+<tr><td>関係（リレーション）<br><small>relation</small></td><td>表（テーブル）<br><small>table</small></td><td>表</td></tr>
+<tr><td>組（タプル）<br><small>tuple</small></td><td>行（レコード）<br><small>record</small></td><td>行</td></tr>
+<tr><td>属性（アトリビュート）<br><small>attribute</small></td><td>列（フィールド）<br><small>field</small></td><td>列</td></tr>
+<tr><td>定義域（ドメイン）<br><small>domain</small></td><td>—</td><td>属性能取的值的集合</td></tr>
+<tr><td>次数 / 濃度（カーディナリティ）<br><small>degree / cardinality</small></td><td>列数 / 行数</td><td>别搞反</td></tr></table></div>
+
+<h3>2. キー（key）</h3>
+<div class="tw"><table><tr><th>日语</th><th>意思</th></tr>
+<tr><td>候補キー<br><small>candidate key</small></td><td>能唯一确定一行的<b>最小</b>列组合</td></tr>
+<tr><td>主キー<br><small>primary key</small></td><td>从候补键里选一个；一意 + NULL 不可</td></tr>
+<tr><td>複合キー（連結キー）<br><small>composite key</small></td><td>多列组成，如 {受注番号, 商品番号}</td></tr>
+<tr><td>外部キー<br><small>foreign key</small></td><td>引用其他表的主键；可重复、可 NULL</td></tr></table></div>
+<p><b>参照制約</b>（referential constraint）拒绝：① 在社員表写入部門表里没有的部門コード；② 删除还被社員引用的部門。新增部門、删除社員都没问题。</p>
+
+<h3>3. 正規化（normalization）</h3>
+<div class="flow"><span>非正規形</span><i>→ 去重复组 →</i><span>1NF</span><i>→ 去部分依赖 →</i><span>2NF</span><i>→ 去推移依赖 →</i><span>3NF</span></div>
+<div class="tw"><table><tr><th>依赖</th><th>判断</th><th>例（主键 {受注番号, 商品番号}）</th></tr>
+<tr><td>部分関数従属<br><small>partial FD</small></td><td>依赖复合主键的一部分</td><td>商品番号 → 商品名</td></tr>
+<tr><td>推移関数従属<br><small>transitive FD</small></td><td>主键 → 非键 → 非键</td><td>受注番号 → 顧客番号 → 顧客名</td></tr></table></div>
+<p>主键只有一列的表，1NF 就自动是 2NF。3NF 表的个数 = 「决定者」的个数（每个决定者一张表）。目的是消除冗余、防止更新時異状（update anomaly），不是为了提速。</p>
+
+<h3>4. 関係演算</h3>
+<div class="tw"><table><tr><th>运算</th><th>做什么</th><th>SQL</th></tr>
+<tr><td>選択 <small>selection</small></td><td>取满足条件的<b>行</b></td><td>WHERE</td></tr>
+<tr><td>射影 <small>projection</small></td><td>取指定的<b>列</b></td><td>SELECT 列名</td></tr>
+<tr><td>結合 <small>join</small></td><td>按共同列连两个表</td><td>JOIN</td></tr>
+<tr><td>直積 <small>Cartesian product</small></td><td>m 行 × n 行的所有组合</td><td>CROSS JOIN</td></tr></table></div>
+<p>「積」＝交集（intersection），「直積」才是笛卡尔积。</p>
+
+<h3>5. 科目B 前置：基本整列</h3>
+<div class="tw"><table><tr><th>方法</th><th>每一趟</th><th>比较次数</th><th>安定</th></tr>
+<tr><td>バブルソート<br><small>bubble sort</small></td><td>相邻比较交换，最大值沉到末尾</td><td>n(n−1)/2</td><td>是</td></tr>
+<tr><td>選択ソート<br><small>selection sort</small></td><td>找最小值换到未整列部分开头</td><td>n(n−1)/2</td><td>否</td></tr>
+<tr><td>挿入ソート<br><small>insertion sort</small></td><td>取下一个插进已整列部分</td><td>最好 n−1，最坏 n(n−1)/2</td><td>是</td></tr></table></div>
+<pre>for (i を dataの要素数 から 2 まで 1 ずつ減らす)
+  for (j を 1 から i − 1 まで 1 ずつ増やす)
+    if (data[j] ＞ data[j + 1])
+      data[j] と data[j + 1] を入れ替える
+    endif
+  endfor
+endfor</pre>
+<p>FE 的数组下标从 1 开始。</p>
+</div>
+
+<div id="p1" class="v"><div class="card" id="fc"></div><p id="fcn" style="text-align:center"></p>
+<div style="text-align:center"><button id="fk">记得</button> <button id="fn">不记得（进错题本）</button></div><p id="fcs"></p></div>
+
+<div id="p2" class="v"><div id="q"></div></div>
+
+<div id="p3" class="v">
+<h3>科目B：選択ソート（selection sort）のトレース</h3>
+<p>次のプログラムは配列 data を昇順に整列する。要素番号は 1 から始まる。<br>data = {4, 7, 2, 9, 1} で selectionSort を実行したとき、外側の for の <b>i = 2 の処理が終わった直後</b>の data の内容はどれか。</p>
+<pre>○selectionSort(整数型の配列: data)
+  整数型: i, j, m, tmp
+  for (i を 1 から dataの要素数 − 1 まで 1 ずつ増やす)
+    m ← i
+    for (j を i + 1 から dataの要素数 まで 1 ずつ増やす)
+      if (data[j] ＜ data[m])
+        m ← j
+      endif
+    endfor
+    tmp ← data[i]
+    data[i] ← data[m]
+    data[m] ← tmp
+  endfor</pre>
+<p style="color:var(--muted);font-size:13px">提示：每一轮 i，先找出 i〜5 里最小值的位置 m，再交换 data[i] 和 data[m]。在草稿纸上逐轮写数组。</p>
+<div id="b"></div></div>
+
+<div id="p4" class="v"><div id="fl"></div></div>
+
+<script>
+const LOG_DAY="2026-12-02";const _st=()=>document.getElementById("logst");
+if(_st())_st().textContent=(window.FELog&&FELog.ok())?"✓ 答题记录保存在本浏览器，可在「错题记录」标签查看、导出":"⚠ 本浏览器禁用了本地存储，答题记录不会保存";
+function logRec(r){r.date=LOG_DAY;r.at=new Date().toISOString();if(!(window.FELog&&FELog.add(r))&&_st())_st().textContent="⚠ 有一条记录没保存上（本地存储不可用）"}
+const KANA=["ア","イ","ウ","エ"];
+
+const tabs=["要点","闪卡","科目A 小测","科目B","错题记录"];
+const nav=document.getElementById("nav");
+tabs.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>show(i);nav.appendChild(b)});
+function show(i){tabs.forEach((_,j)=>{document.getElementById("p"+j).classList.toggle("show",i==j);nav.children[j].classList.toggle("on",i==j)})}
+show(0);
+
+const cards=[["関係（かんけい）\n(relation)","关系＝表"],["組・タプル\n(tuple)","元组＝行"],["属性（ぞくせい）・アトリビュート\n(attribute)","属性＝列"],["定義域（ていぎいき）・ドメイン\n(domain)","域：属性能取的值的集合"],["次数（じすう）\n(degree)","度：列的个数"],["濃度（のうど）・カーディナリティ\n(cardinality)","基数：行的个数"],["候補キー（こうほキー）\n(candidate key)","候选键：能唯一确定行的最小列组合"],["主キー（しゅキー）\n(primary key)","主键：一意＋NULL不可"],["外部キー（がいぶキー）\n(foreign key)","外键：引用其他表主键的列，可重复、可NULL"],["複合キー・連結キー\n(composite key)","复合键：多列组成的键"],["参照制約（さんしょうせいやく）\n(referential constraint)","参照完整性约束：外键值必须在被参照表中存在"],["関数従属（かんすうじゅうぞく）\n(functional dependency)","函数依赖：A 的值决定 B 的值（A→B）"],["部分関数従属\n(partial functional dependency)","依赖复合主键的一部分；第2正規形消除"],["推移関数従属（すいい）\n(transitive functional dependency)","非键→非键的间接依赖；第3正規形消除"],["繰返し項目（くりかえしこうもく）\n(repeating group)","重复组；第1正規形消除"],["更新時異状（こうしんじいじょう）\n(update anomaly)","更新异常：同一数据多处存放导致改漏、矛盾"],["選択（せんたく）\n(selection)","选择：取出满足条件的行（WHERE）"],["射影（しゃえい）\n(projection)","投影：取出指定的列"],["結合（けつごう）\n(join)","连接：按共同列把两表连起来"],["直積（ちょくせき）\n(Cartesian product)","笛卡尔积：m行×n行的全部组合"],["バブルソート・基本交換法\n(bubble sort)","冒泡排序：相邻比较交换，最大值沉到末尾"],["選択ソート・基本選択法\n(selection sort)","选择排序：选最小值换到前面；不稳定"],["挿入ソート・基本挿入法\n(insertion sort)","插入排序：插进已整列部分；几乎有序时最快"],["安定ソート（あんてい）\n(stable sort)","稳定排序：相同值保持原先后顺序"]];
+let ci=0,sh=false,known=0,miss=[];
+function rc(){const c=document.getElementById("fc");if(ci>=cards.length){c.textContent="完成";document.getElementById("fcn").textContent="";document.getElementById("fcs").textContent="记得 "+known+" / "+cards.length+(miss.length?"；错题本："+miss.join("、"):"");return}c.textContent=sh?cards[ci][1]:cards[ci][0];document.getElementById("fcn").textContent=(ci+1)+"/"+cards.length+(sh?"":"（点卡片翻面）")}
+document.getElementById("fc").onclick=()=>{sh=!sh;rc()};
+function nx(k){if(ci>=cards.length)return;if(k)known++;else{miss.push(cards[ci][0]);logRec({kind:"card",no:ci+1,term:cards[ci][0],meaning:cards[ci][1]})}ci++;sh=false;rc()}
+document.getElementById("fk").onclick=()=>nx(1);document.getElementById("fn").onclick=()=>nx(0);rc();
+
+const Q=[
+["関係データベースの操作のうち、表から特定の列だけを取り出す操作はどれか。",["結合（join）","射影（projection）","選択（selection）","和（union）"],1,"取列＝射影。選択是取满足条件的行，結合是按共同列连两表，和是并集。行/列最容易搞反。"],
+["関係データベースの主キー（primary key）の性質として、適切なものはどれか。",["NULL を許すが、値は一意でなければならない","値の重複は許すが、NULL は許さない","値は一意であり、NULL を許さない","必ず他の表の主キーを参照する"],2,"主キー＝一意（不重复）＋NULL 不可。エ 是外部キー的说明。"],
+["社員表（社員番号, 氏名, 部門コード）と部門表（部門コード, 部門名）があり、社員表の部門コードは部門表を参照する外部キー（foreign key）である。参照制約によって拒否される操作はどれか。",["部門表に新しい部門を追加する","社員表から社員を1件削除する","社員が所属している部門を部門表から削除する","社員の氏名を変更する"],2,"删掉被引用的部門，社員表里的部門コード就指向不存在的值 → 违反参照制約。新增部門、删社員、改氏名都不影响引用关系。"],
+["受注明細表（受注番号, 商品番号, 商品名, 数量）の主キーは {受注番号, 商品番号} である。この表が第2正規形でない理由はどれか。",["繰返し項目を含んでいるから","商品名が主キーの一部である商品番号に関数従属しているから","数量が商品名に関数従属しているから","主キーが複数の列で構成されているから"],1,"商品番号 → 商品名 是依赖复合主键的一部分＝部分関数従属，违反 2NF。主键多列本身不违反任何正规形（エ）。"],
+["社員表（社員番号, 氏名, 部門コード, 部門名）の主キーは社員番号である。部門名は部門コードによって決まる。この表は第何正規形か。",["非正規形","第1正規形であるが第2正規形ではない","第2正規形であるが第3正規形ではない","第3正規形"],2,"主键只有一列 → 没有部分依赖 → 已是 2NF。但 社員番号 → 部門コード → 部門名 是推移関数従属 → 不是 3NF。"],
+["データベースの正規化の主な目的はどれか。",["検索処理の性能を向上させる","データの重複を排除し、更新時の不整合を防ぐ","表の数を減らして管理を容易にする","ディスク障害に備えてデータを二重化する"],1,"正規化是为了消除冗余、防止更新時異状。表反而变多（ウ错），查询要 JOIN 可能变慢（ア错）；为了提速不拆叫非正規化。エ 是 RAID/バックアップ。"],
+["受注表（受注番号, 受注日, 顧客番号, 顧客名, 商品番号, 商品名, 数量）がある。関数従属は 受注番号→受注日・顧客番号、顧客番号→顧客名、商品番号→商品名、{受注番号, 商品番号}→数量 である。第3正規形まで正規化すると表はいくつになるか。",["2","3","4","5"],2,"按「决定者」分表：受注（受注番号, 受注日, 顧客番号）、顧客（顧客番号, 顧客名）、商品（商品番号, 商品名）、受注明細（受注番号, 商品番号, 数量）→ 4 张。"],
+["表Aは3行、表Bは4行である。AとBの直積（Cartesian product）の行数はどれか。",["3","4","7","12"],3,"直積＝所有组合，3×4＝12 行。和（union）最多 7 行。注意日语「積」是交集，「直積」才是笛卡尔积。"],
+["6個のデータをバブルソート（bubble sort）で整列するとき、データの比較回数はどれか。",["6","15","30","36"],1,"5+4+3+2+1 ＝ n(n−1)/2 ＝ 6×5/2 ＝ 15。冒泡和选择的比较次数与数据内容无关。"],
+["ほぼ整列済みのデータに対して、比較回数が最も少なくなる整列方法はどれか。",["バブルソート（bubble sort）","選択ソート（selection sort）","挿入ソート（insertion sort）","いずれも n(n−1)/2 回で同じ"],2,"挿入ソート每个元素只和前一个比一次就停，几乎有序时接近 n−1 次。バブル（无提前结束时）和選択总是 n(n−1)/2。"]];
+let qi=0,sc=0,wr=[];
+function rq(){const d=document.getElementById("q");if(qi>=Q.length){d.innerHTML="<h3>得分 "+sc+" / "+Q.length+"</h3>"+(wr.length?"<p>错题：第 "+wr.join("、")+" 题</p>":"<p>全对</p>");return}
+const x=Q[qi];d.innerHTML="<p><b>第 "+(qi+1)+" 题：</b>"+x[0]+"</p>";
+x[1].forEach((o,i)=>{const b=document.createElement("button");b.className="opt";b.textContent=KANA[i]+". "+o;b.onclick=()=>{if(d.dataset.done==qi)return;d.dataset.done=qi;const bs=d.querySelectorAll(".opt");bs[x[2]].classList.add("ok");const ok=i==x[2];if(ok)sc++;else{b.classList.add("ng");wr.push(qi+1)}
+logRec({kind:"quiz",no:qi+1,stem:x[0],options:x[1].map((t,k)=>KANA[k]+". "+t),chosen:KANA[i]+". "+o,answer:KANA[x[2]]+". "+x[1][x[2]],explanation:x[3],correct:ok});
+if(!ok)d.insertAdjacentHTML("beforeend","<div class='exp'>"+x[3]+"</div>");else d.insertAdjacentHTML("beforeend","<div class='exp'>✓ 正确</div>");const n=document.createElement("button");n.textContent="下一题";n.onclick=()=>{qi++;rq()};d.appendChild(n)};d.appendChild(b)})}
+rq();
+
+const bd=document.getElementById("b");const BO=["{1, 7, 2, 9, 4}","{1, 2, 7, 9, 4}","{1, 2, 4, 9, 7}","{1, 2, 4, 7, 9}"];const BA=1;let bDone=false;
+BO.forEach((o,i)=>{const b=document.createElement("button");b.className="opt";b.textContent=KANA[i]+". "+o;b.onclick=()=>{if(bDone)return;bDone=true;bd.querySelectorAll(".opt")[BA].classList.add("ok");if(i!=BA)b.classList.add("ng");
+logRec({kind:"quiz",no:"B1",stem:"科目B 選択ソート：data={4,7,2,9,1}（要素番号1から）で selectionSort を実行し、外側 for の i=2 の処理が終わった直後の data は？",options:BO.map((t,k)=>KANA[k]+". "+t),chosen:KANA[i]+". "+o,answer:KANA[BA]+". "+BO[BA],explanation:"i=1：最小1(位置5)と data[1] を交換 → {1,7,2,9,4}；i=2：data[2..5] の最小2(位置3)と data[2] を交換 → {1,2,7,9,4}。",correct:i==BA});
+bd.insertAdjacentHTML("beforeend","<div class='exp'>答案 イ（{1, 2, 7, 9, 4}）。<pre> i | 找最小的范围      | m（最小值） | 交换后\n 1 | data[1..5]=4,7,2,9,1 | 5（1）    | {1, 7, 2, 9, 4}\n 2 | data[2..5]=7,2,9,4   | 3（2）    | {1, 2, 7, 9, 4}  ← 题目问这里\n 3 | data[3..5]=7,9,4     | 5（4）    | {1, 2, 4, 9, 7}\n 4 | data[4..5]=9,7       | 5（7）    | {1, 2, 4, 7, 9}</pre>ア 是 i=1 结束时，ウ 是 i=3 结束时，エ 是全部结束。选择排序每轮只交换 1 次，所以第 i 轮结束后，前 i 个一定是最小的 i 个且已就位。</div>")};bd.appendChild(b)});
+</script>
+<script>(function(){var n=document.getElementById("nav"),b=n.children[n.children.length-1];b.addEventListener("click",function(){FELog.render(document.getElementById("fl"),LOG_DAY)})})();</script>
+</body></html>
