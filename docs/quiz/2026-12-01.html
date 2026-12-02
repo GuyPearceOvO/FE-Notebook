@@ -1,0 +1,145 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FE 12/1 信頼性</title>
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--card:#f4f4f4;--bd:#bbb;--btn:#eee;--muted:#777;--acc:#2b6cb0;--key:#ebf4ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1b1b;--fg:#eee;--card:#262626;--bd:#555;--btn:#333;--muted:#999;--acc:#2b6cb0;--key:#1e2a3a}}
+:root[data-theme="dark"]{--bg:#1b1b1b;--fg:#eee;--card:#262626;--bd:#555;--btn:#333;--muted:#999;--acc:#2b6cb0;--key:#1e2a3a}
+html{background:var(--bg)}
+body{font-family:system-ui,sans-serif;max-width:720px;margin:0 auto;padding:16px;line-height:1.6;color:var(--fg);background:var(--bg)}
+nav{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+button{padding:8px 14px;border:1px solid var(--bd);border-radius:8px;background:var(--btn);color:var(--fg);cursor:pointer;font-size:15px}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid var(--bd);padding:6px;text-align:left;font-size:14px}
+.card{white-space:pre-line;border:1px solid var(--bd);background:var(--card);border-radius:12px;padding:30px 16px;text-align:center;font-size:22px;min-height:80px;cursor:pointer}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.ok{background:#c6f6d5!important;color:#111!important}.ng{background:#fed7d7!important;color:#111!important}
+.exp{padding:8px;border-left:4px solid #63b3ed;margin:8px 0}
+pre{background:var(--card);color:var(--fg);padding:10px;border-radius:8px;overflow:auto;font-size:13px}
+.v{display:none}.v.show{display:block}
+#logst{font-size:12px;color:#999;margin:-4px 0 8px}
+.key{background:var(--key);border-radius:10px;padding:10px 14px;margin:8px 0}
+.key ul{margin:4px 0;padding-left:20px}
+a{color:var(--acc)}
+td small{color:var(--muted);font-size:12px}
+</style><link rel="stylesheet" href="../assets/felog.css">
+<script src="../assets/felog.js"></script>
+<style>.top{font-size:13px;margin:-6px 0 8px}.top a{color:#63b3ed}</style>
+</head><body>
+<h2>12/1 RASIS・MTBF/MTTR・稼働率・信頼性設計</h2>
+<p class="top"><a href="../index.html">← 目录</a> · <a href="../notes/2026-12-01.html">知识点详解</a> · <a href="../mistakes.html">全部错题</a></p>
+<p id="logst"></p>
+<nav id="nav"></nav>
+
+<div id="p0" class="v show">
+<p>先看 <a href="../notes/2026-12-01.html">12/1 知识点详解</a>（带图），这里是浓缩版。</p>
+<div class="key"><b>核心记忆</b><ul>
+<li>稼働率 = MTBF ÷ (MTBF + MTTR)</li>
+<li>直列 A₁×A₂；並列 1−(1−A₁)(1−A₂)；3台中2台 A³+3A²(1−A)</li>
+<li>「安全側に停止」→ フェールセーフ（fail-safe）；「機能を縮小して継続」→ フェールソフト（fail-soft）；「誤操作を防ぐ」→ フールプルーフ（foolproof）</li>
+<li>O(n²) は n が2倍で4倍</li>
+</ul></div>
+
+<h3>1. RASIS</h3>
+<div class="tw"><table><tr><th>字母</th><th>日语</th><th>衡量</th></tr>
+<tr><td>R<br><small>Reliability</small></td><td>信頼性（不容易坏）</td><td><b>MTBF</b> 长好</td></tr>
+<tr><td>A<br><small>Availability</small></td><td>可用性（需要时能用）</td><td><b>稼働率</b></td></tr>
+<tr><td>S<br><small>Serviceability</small></td><td>保守性（坏了快修好）</td><td><b>MTTR</b> 短好</td></tr>
+<tr><td>I<br><small>Integrity</small></td><td>保全性・完全性（数据不矛盾）</td><td>定性</td></tr>
+<tr><td>S<br><small>Security</small></td><td>機密性・安全性</td><td>定性</td></tr></table></div>
+
+<h3>2. MTBF・MTTR・稼働率</h3>
+<p>MTBF（mean time between failures）= 稼働時間合計 ÷ 故障回数；MTTR（mean time to repair）= 修理時間合計 ÷ 故障回数。</p>
+<p><b>例：</b>稼働 200h・300h・400h，修理 10h・20h・30h → MTBF 300，MTTR 20 → 稼働率 300÷320 = 0.9375。</p>
+<p>MTBF ↑：予防保守（preventive maintenance）、高信頼部品。MTTR ↓：遠隔保守（remote maintenance）、予備部品、保守要員常駐。</p>
+
+<h3>3. 直列・並列</h3>
+<p>0.9 两台并联 = 0.99；三台并联 = 0.999；3台中2台 = 0.729 + 0.243 = 0.972。<br>直列 MTBF：故障率相加，MTBF 600h 两台串联 → 300h。</p>
+
+<h3>4. 信頼性設計</h3>
+<div class="tw"><table><tr><th>日语</th><th>一句话</th></tr>
+<tr><td>フォールトアボイダンス<br><small>fault avoidance</small></td><td>从源头不让坏（高品质部件）</td></tr>
+<tr><td>フォールトトレランス<br><small>fault tolerance</small></td><td>坏了也能继续（冗長化）</td></tr>
+<tr><td>フェールセーフ<br><small>fail-safe</small></td><td>坏了停在安全状态（信号全红）</td></tr>
+<tr><td>フェールソフト<br><small>fail-soft</small></td><td>坏了缩小功能继续（縮退運転）</td></tr>
+<tr><td>フールプルーフ<br><small>foolproof</small></td><td>防人的误操作（门不关不加热）</td></tr></table></div>
+<p>バスタブ曲線（bathtub curve）：初期故障期（下降）→ 偶発故障期（一定）→ 摩耗故障期（上升）。</p>
+
+<h3>5. 科目B 前置：計算量</h3>
+<div class="tw"><table><tr><th>オーダ</th><th>例</th><th>n×2 →</th></tr>
+<tr><td>O(log n)</td><td>二分探索</td><td>+1回</td></tr>
+<tr><td>O(n)</td><td>線形探索</td><td>2倍</td></tr>
+<tr><td>O(n log n)</td><td>マージソート（merge sort）、クイックソート（quick sort）平均</td><td>2倍強</td></tr>
+<tr><td>O(n²)</td><td>バブル（bubble）・選択・挿入ソート、二重ループ</td><td>4倍</td></tr></table></div>
+<pre>for (i を 1 から n まで)        ← n 回
+  for (j を i から n まで)      ← n, n−1, …, 1 回
+    c ← c + 1
+合計 n(n+1)/2 → O(n²)</pre>
+</div>
+
+<div id="p1" class="v"><div class="card" id="fc"></div><p id="fcn" style="text-align:center"></p>
+<div style="text-align:center"><button id="fk">记得</button> <button id="fn">不记得（进错题本）</button></div><p id="fcs"></p></div>
+
+<div id="p2" class="v"><div id="q"></div></div>
+
+<div id="p3" class="v">
+<h3>科目B：二重ループの実行回数と計算量</h3>
+<p>次の関数 count を count(5) として呼び出したときの戻り値と、引数 n に対する計算量（オーダ）の組合せとして、適切なものはどれか。</p>
+<pre>○整数型: count(整数型: n)
+  整数型: c ← 0
+  整数型: i, j
+  for (i を 1 から n まで 1 ずつ増やす)
+    for (j を i から n まで 1 ずつ増やす)
+      c ← c + 1
+    endfor
+  endfor
+  return c</pre>
+<p style="color:var(--muted);font-size:13px">提示：先把 i = 1, 2, 3… 时内层各跑几次列出来。</p>
+<div id="b"></div></div>
+
+<div id="p4" class="v"><div id="fl"></div></div>
+
+<script>
+const LOG_DAY="2026-12-01";const _st=()=>document.getElementById("logst");
+if(_st())_st().textContent=(window.FELog&&FELog.ok())?"✓ 答题记录保存在本浏览器，可在「错题记录」标签查看、导出":"⚠ 本浏览器禁用了本地存储，答题记录不会保存";
+function logRec(r){r.date=LOG_DAY;r.at=new Date().toISOString();if(!(window.FELog&&FELog.add(r))&&_st())_st().textContent="⚠ 有一条记录没保存上（本地存储不可用）"}
+const KANA=["ア","イ","ウ","エ"];
+
+const tabs=["要点","闪卡","科目A 小测","科目B","错题记录"];
+const nav=document.getElementById("nav");
+tabs.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>show(i);nav.appendChild(b)});
+function show(i){tabs.forEach((_,j)=>{document.getElementById("p"+j).classList.toggle("show",i==j);nav.children[j].classList.toggle("on",i==j)})}
+show(0);
+
+const cards=[["信頼性（しんらいせい）\n(reliability)","可靠性：不容易坏，用 MTBF 衡量"],["可用性（かようせい）\n(availability)","可用性：需要时能用，用稼働率衡量"],["保守性（ほしゅせい）\n(serviceability)","可维护性：坏了能快速修好，用 MTTR 衡量"],["保全性・完全性\n(integrity)","完整性：数据不出错、不矛盾"],["MTBF\n(mean time between failures)","平均故障間隔：稼働時間合計 ÷ 故障回数，越长越好"],["MTTR\n(mean time to repair)","平均修復時間：修理時間合計 ÷ 故障回数，越短越好"],["稼働率（かどうりつ）\n(availability ratio)","MTBF ÷ (MTBF + MTTR)"],["故障率（こしょうりつ）\n(failure rate)","1 ÷ MTBF；直列系统的故障率相加"],["直列 / 並列\n(series / parallel)","串联：A₁×A₂；并联：1−(1−A₁)(1−A₂)"],["フォールトアボイダンス\n(fault avoidance)","故障避免：从源头不让坏（高品质部件、充分测试）"],["フォールトトレランス\n(fault tolerance)","容错：坏了也能继续工作（冗長化）"],["フェールセーフ\n(fail-safe)","故障安全：故障时停在安全状态（信号全红）"],["フェールソフト\n(fail-soft)","故障弱化：故障时缩小功能继续运行"],["フールプルーフ\n(foolproof)","防呆：防止人的误操作（门不关不加热）"],["フォールトマスキング\n(fault masking)","故障掩蔽：把故障影响盖住（ECC、多数决）"],["縮退運転（しゅくたいうんてん）\n(degraded operation)","降级运行：切掉部分功能继续运行"],["バスタブ曲線\n(bathtub curve)","浴盆曲线：初期↓ → 偶発一定 → 摩耗↑"],["摩耗故障（まもうこしょう）\n(wear-out failure)","老化导致的故障，故障率随时间上升"],["予防保守（よぼうほしゅ）\n(preventive maintenance)","预防性维护：提前更换零件 → MTBF 变长"],["遠隔保守（えんかくほしゅ）\n(remote maintenance)","远程维护：缩短修复时间 → MTTR 变短"],["オーダ記法\n(big-O notation)","大O记法：只看最高次项，去掉系数"],["計算量（けいさんりょう）\n(computational complexity)","计算复杂度：n 增大时处理时间怎么增长"]];
+let ci=0,sh=false,known=0,miss=[];
+function rc(){const c=document.getElementById("fc");if(ci>=cards.length){c.textContent="完成";document.getElementById("fcn").textContent="";document.getElementById("fcs").textContent="记得 "+known+" / "+cards.length+(miss.length?"；错题本："+miss.join("、"):"");return}c.textContent=sh?cards[ci][1]:cards[ci][0];document.getElementById("fcn").textContent=(ci+1)+"/"+cards.length+(sh?"":"（点卡片翻面）")}
+document.getElementById("fc").onclick=()=>{sh=!sh;rc()};
+function nx(k){if(ci>=cards.length)return;if(k)known++;else{miss.push(cards[ci][0]);logRec({kind:"card",no:ci+1,term:cards[ci][0],meaning:cards[ci][1]})}ci++;sh=false;rc()}
+document.getElementById("fk").onclick=()=>nx(1);document.getElementById("fn").onclick=()=>nx(0);rc();
+
+const Q=[
+["MTBFが480時間、MTTRが20時間の装置の稼働率はどれか。",["0.04","0.92","0.96","0.98"],2,"稼働率 = MTBF ÷ (MTBF + MTTR) = 480 ÷ 500 = 0.96。0.04 是不稼働率；0.92 是把 MTTR 算了两次。"],
+["RASISのうち、保守性（Serviceability）を表す指標として用いられるものはどれか。",["MTBF","MTTR","稼働率","故障率"],1,"保守性 = 坏了能多快修好 → MTTR（平均修復時間）。MTBF 对应信頼性，稼働率对应可用性。"],
+["フェールセーフの説明として、適切なものはどれか。",["システムに障害が発生したとき、安全な状態に移行して停止させる","システムの一部に障害が発生しても、機能を縮小して処理を継続する","利用者が誤った操作をしても、システムが危険な状態にならないようにする","高品質の部品を使用し、障害そのものが発生しないようにする"],0,"フェールセーフ（fail-safe）= 故障时往安全方向停（信号全红）。イ フェールソフト（fail-soft），ウ フールプルーフ（foolproof），エ フォールトアボイダンス（fault avoidance）。"],
+["障害が発生したとき、障害箇所を切り離して重要な機能だけで処理を継続させる設計思想はどれか。",["フールプルーフ","フェールセーフ","フェールソフト","フォールトアボイダンス"],2,"「機能を縮小（縮退）して継続」→ フェールソフト（fail-soft）。停止させるなら フェールセーフ（fail-safe）。"],
+["電子レンジは扉を閉めないと加熱が始まらない。この設計の考え方はどれか。",["フールプルーフ","フェールソフト","フォールトトレランス","フォールトマスキング"],0,"防止人的误操作 → フールプルーフ（foolproof）。故障对策类（フェール・フォールト系）管的是机器故障，不是人的操作。"],
+["稼働率0.9の装置を3台並列に接続し、少なくとも1台が稼働していればよいシステムの稼働率はどれか。",["0.729","0.9","0.99","0.999"],3,"1 − (1−0.9)³ = 1 − 0.001 = 0.999。0.729 是三台串联（0.9³），0.99 是两台并联。"],
+["稼働率0.9の装置3台のうち、2台以上が稼働していればよいシステムの稼働率はどれか。",["0.729","0.81","0.972","0.999"],2,"3台全好 0.9³ = 0.729；恰好1台坏 3 × 0.9² × 0.1 = 0.243；合计 0.972。漏掉系数 3 会得到 0.81。"],
+["バスタブ曲線の偶発故障期の説明として、適切なものはどれか。",["故障率が時間の経過とともに減少する","故障率がほぼ一定である","故障率が時間の経過とともに増加する","設計や製造の不良による故障が多い"],1,"偶発故障期（random failure）：故障率几乎一定。ア、エ 是初期故障期（early failure），ウ 是摩耗故障期（wear-out failure）。"],
+["MTTRの短縮に効果がある施策はどれか。",["予防保守を定期的に実施する","信頼性の高い部品を採用する","遠隔保守を導入し、障害箇所を自動で通知させる","装置の使用時間を短くする"],2,"MTTR = 修多久。遠隔保守（remote maintenance）、自动通知、备件都能缩短修复时间。ア、イ 让 MTBF 变长（少坏），不缩短修复。"],
+["計算量がO(n²)のアルゴリズムで、データ件数nが1,000件のとき処理時間が2秒だった。nが2,000件のときの処理時間はおよそ何秒か。",["2","4","8","16"],2,"O(n²)：n 变 2 倍 → 时间 2² = 4 倍 → 2 × 4 = 8 秒。选 4 是按 O(n) 算的。"]];
+let qi=0,sc=0,wr=[];
+function rq(){const d=document.getElementById("q");if(qi>=Q.length){d.innerHTML="<h3>得分 "+sc+" / "+Q.length+"</h3>"+(wr.length?"<p>错题：第 "+wr.join("、")+" 题</p>":"<p>全对</p>");return}
+const x=Q[qi];d.innerHTML="<p><b>第 "+(qi+1)+" 题：</b>"+x[0]+"</p>";
+x[1].forEach((o,i)=>{const b=document.createElement("button");b.className="opt";b.textContent=KANA[i]+". "+o;b.onclick=()=>{if(d.dataset.done==qi)return;d.dataset.done=qi;const bs=d.querySelectorAll(".opt");bs[x[2]].classList.add("ok");const ok=i==x[2];if(ok)sc++;else{b.classList.add("ng");wr.push(qi+1)}
+logRec({kind:"quiz",no:qi+1,stem:x[0],options:x[1].map((t,k)=>KANA[k]+". "+t),chosen:KANA[i]+". "+o,answer:KANA[x[2]]+". "+x[1][x[2]],explanation:x[3],correct:ok});
+if(!ok)d.insertAdjacentHTML("beforeend","<div class='exp'>"+x[3]+"</div>");else d.insertAdjacentHTML("beforeend","<div class='exp'>✓ 正确</div>");const n=document.createElement("button");n.textContent="下一题";n.onclick=()=>{qi++;rq()};d.appendChild(n)};d.appendChild(b)})}
+rq();
+
+const bd=document.getElementById("b");const BO=["10、O(n)","15、O(n²)","25、O(n²)","15、O(n log n)"];const BA=1;let bDone=false;
+BO.forEach((o,i)=>{const b=document.createElement("button");b.className="opt";b.textContent=KANA[i]+". "+o;b.onclick=()=>{if(bDone)return;bDone=true;bd.querySelectorAll(".opt")[BA].classList.add("ok");if(i!=BA)b.classList.add("ng");
+logRec({kind:"quiz",no:"B1",stem:"科目B 二重ループ：for i=1..n, for j=i..n で c←c+1 する count(5) の戻り値とオーダは？",options:BO.map((t,k)=>KANA[k]+". "+t),chosen:KANA[i]+". "+o,answer:KANA[BA]+". "+BO[BA],explanation:"内側の回数は 5+4+3+2+1 = 15。一般に n(n+1)/2 → O(n²)。",correct:i==BA});
+bd.insertAdjacentHTML("beforeend","<div class='exp'>答案 イ（15、O(n²)）。<pre> i | j の範囲 | 内側の回数\n 1 | 1〜5     | 5\n 2 | 2〜5     | 4\n 3 | 3〜5     | 3\n 4 | 4〜5     | 2\n 5 | 5〜5     | 1\n            合計 15</pre>一般に n + (n−1) + … + 1 = n(n+1)/2。最高次は n²/2，系数去掉 → O(n²)。ウ 25 是把内层当成每次都从 1 跑到 n（n×n）；内层从 i 开始所以次数在减少，但仍是 O(n²)。</div>")};bd.appendChild(b)});
+</script>
+<script>(function(){var n=document.getElementById("nav"),b=n.children[n.children.length-1];b.addEventListener("click",function(){FELog.render(document.getElementById("fl"),LOG_DAY)})})();</script>
+</body></html>
