@@ -1,0 +1,170 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FE 12/3 SQL・トランザクション</title>
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--card:#f4f4f4;--bd:#bbb;--btn:#eee;--muted:#777;--acc:#2b6cb0;--key:#ebf4ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1b1b;--fg:#eee;--card:#262626;--bd:#555;--btn:#333;--muted:#999;--acc:#2b6cb0;--key:#1e2a3a}}
+:root[data-theme="dark"]{--bg:#1b1b1b;--fg:#eee;--card:#262626;--bd:#555;--btn:#333;--muted:#999;--acc:#2b6cb0;--key:#1e2a3a}
+html{background:var(--bg)}
+body{font-family:system-ui,sans-serif;max-width:720px;margin:0 auto;padding:16px;line-height:1.6;color:var(--fg);background:var(--bg)}
+nav{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+button{padding:8px 14px;border:1px solid var(--bd);border-radius:8px;background:var(--btn);color:var(--fg);cursor:pointer;font-size:15px}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid var(--bd);padding:6px;text-align:left;font-size:14px}
+.card{white-space:pre-line;border:1px solid var(--bd);background:var(--card);border-radius:12px;padding:30px 16px;text-align:center;font-size:22px;min-height:80px;cursor:pointer}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.ok{background:#c6f6d5!important;color:#111!important}.ng{background:#fed7d7!important;color:#111!important}
+.exp{padding:8px;border-left:4px solid #63b3ed;margin:8px 0}
+pre{background:var(--card);color:var(--fg);padding:10px;border-radius:8px;overflow:auto;font-size:13px}
+.v{display:none}.v.show{display:block}
+#logst{font-size:12px;color:#999;margin:-4px 0 8px}
+.key{background:var(--key);border-radius:10px;padding:10px 14px;margin:8px 0}
+.key ul{margin:4px 0;padding-left:20px}
+a{color:var(--acc)}
+td small{color:var(--muted);font-size:12px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;font-size:13px}
+.flow span{border:1px solid var(--bd);border-radius:8px;padding:4px 8px;background:var(--card)}
+.flow i{font-style:normal;color:var(--muted)}
+</style><link rel="stylesheet" href="../assets/felog.css">
+<script src="../assets/felog.js"></script></head><body>
+<h2>12/3 SQL・トランザクション・排他制御・障害回復</h2>
+<p class="top"><a href="../index.html">← 目录</a> · <a href="../notes/2026-12-03.html">知识点详解</a> · <a href="../mistakes.html">全部错题</a></p>
+<p id="logst"></p>
+<nav id="nav"></nav>
+
+<div id="p0" class="v show">
+<p>先看 <a href="../notes/2026-12-03.html">12/3 知识点详解</a>（带图），这里是浓缩版。</p>
+<div class="key"><b>核心记忆</b><ul>
+<li>SQL 执行顺序：FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY；WHERE 筛<b>行</b>，HAVING 筛<b>组</b>（可用 AVG・COUNT）</li>
+<li>共有ロック（shared lock）+ 共有ロック 可以并存；只要有一方是専有ロック（exclusive lock）就要等</li>
+<li>已提交 → 更新後ログ（after image）<b>ロールフォワード</b>（roll forward）；未提交 → 更新前ログ（before image）<b>ロールバック</b>（rollback）</li>
+<li>クイックソート（quicksort）平均 n log n、最坏 n²、不稳定；マージソート（merge sort）永远 n log n、稳定、要额外内存</li>
+</ul></div>
+
+<h3>1. SQL</h3>
+<div class="flow"><span>FROM</span><i>→</i><span>WHERE 筛行</span><i>→</i><span>GROUP BY 分组</span><i>→</i><span>HAVING 筛组</span><i>→</i><span>SELECT 选列</span><i>→</i><span>ORDER BY 排序</span></div>
+<pre>SELECT 部署, AVG(給与)
+FROM 社員
+WHERE 給与 >= 20          -- 分组前，筛行
+GROUP BY 部署
+HAVING AVG(給与) >= 35    -- 分组后，筛组
+ORDER BY 部署</pre>
+<div class="tw"><table><tr><th>写法</th><th>意思</th></tr>
+<tr><td>INNER JOIN <small>内部結合</small></td><td>两边都对得上才留</td></tr>
+<tr><td>LEFT OUTER JOIN <small>外部結合</small></td><td>左表全留，对不上填 NULL</td></tr>
+<tr><td>副問合せ <small>subquery</small></td><td>WHERE 給与 &gt; (SELECT AVG(給与) FROM 社員)</td></tr>
+<tr><td>EXISTS / IN</td><td>子查询有行就为真 / 值在子查询结果里</td></tr>
+<tr><td>COUNT(*) vs COUNT(列)</td><td>前者数所有行，后者不数 NULL</td></tr></table></div>
+
+<h3>2. トランザクション（transaction）と ACID</h3>
+<div class="tw"><table><tr><th>性质</th><th>关键词</th></tr>
+<tr><td>原子性 <small>atomicity</small></td><td>全部か無か（全做或全不做）</td></tr>
+<tr><td>一貫性 <small>consistency</small></td><td>矛盾がない（不违反规则，转账前后总额不变）</td></tr>
+<tr><td>独立性 <small>isolation</small></td><td>互いに影響しない／直列に実行した結果と同じ</td></tr>
+<tr><td>耐久性 <small>durability</small></td><td>コミット後は障害でも失われない</td></tr></table></div>
+
+<h3>3. 排他制御（concurrency control）</h3>
+<div class="tw"><table><tr><th>已有 \ 新申请</th><th>共有ロック</th><th>専有ロック</th></tr>
+<tr><td>共有ロック</td><td>○</td><td>×</td></tr><tr><td>専有ロック</td><td>×</td><td>×</td></tr></table></div>
+<p>デッドロック（deadlock）：T1 锁 A 等 B，T2 锁 B 等 A → 成环。预防：大家按同一顺序加锁。<br>2相ロック（two-phase locking）：先只加锁、后只解锁 → 保证可串行化（serializability），<b>但不防死锁</b>。<br>ロストアップデート（lost update，更新の喪失）：没加锁时，后写的覆盖先写的。</p>
+
+<h3>4. 障害回復（recovery）</h3>
+<div class="tw"><table><tr><th>事务提交的时间</th><th>系统故障后</th></tr>
+<tr><td>チェックポイント（checkpoint）之前</td><td>什么都不做</td></tr>
+<tr><td>チェックポイント之后、故障之前</td><td>ロールフォワード（更新後ログ）</td></tr>
+<tr><td>故障时还没提交</td><td>ロールバック（更新前ログ）</td></tr></table></div>
+<p>媒体障害（磁盘坏）：バックアップ（backup）恢复 → 更新後ログ ロールフォワード。</p>
+
+<h3>5. NoSQL・ビッグデータ（big data）</h3>
+<div class="tw"><table><tr><th>类型</th><th>一句话</th></tr>
+<tr><td>キーバリュー型 <small>key-value store</small></td><td>键 → 值</td></tr>
+<tr><td>ドキュメント型 <small>document</small></td><td>JSON 文档，字段可不同</td></tr>
+<tr><td>列指向型 <small>column-oriented</small></td><td>按列存，适合统计</td></tr>
+<tr><td>グラフ型 <small>graph</small></td><td>节点 + 关系（SNS）</td></tr></table></div>
+<p>BASE：结果整合性（eventual consistency，最终一致）。3V：Volume・Velocity・Variety。<br>データウェアハウス（data warehouse）：按时间累积、用于分析决策、基本只追加；データマイニング（data mining）：发现未知规律。</p>
+
+<h3>6. 科目B：高速な整列</h3>
+<div class="tw"><table><tr><th></th><th>クイックソート</th><th>マージソート</th></tr>
+<tr><td>做法</td><td>选ピボット（pivot），小的放左、大的放右，再递归</td><td>对半拆到 1 个，再两两合并</td></tr>
+<tr><td>平均 / 最坏</td><td>n log n / n²</td><td>n log n / n log n</td></tr>
+<tr><td>稳定</td><td>否</td><td>是（合并时 a[i] ≤ b[j] 先取 a）</td></tr>
+<tr><td>额外内存</td><td>几乎不要</td><td>要和数据一样大的工作区</td></tr></table></div>
+</div>
+
+<div id="p1" class="v"><div class="card" id="fc"></div><p id="fcn" style="text-align:center"></p>
+<div style="text-align:center"><button id="fk">记得</button> <button id="fn">不记得（进错题本）</button></div><p id="fcs"></p></div>
+
+<div id="p2" class="v"><div id="q"></div></div>
+
+<div id="p3" class="v">
+<h3>科目B：マージ（merge）のトレース</h3>
+<p>次の関数 merge は、昇順に整列済みの配列 a と b を受け取り、それらを併合した昇順の配列を返す。要素番号は 1 から始まる。<br>a = {2, 5, 8}、b = {3, 4, 9} で merge を実行したとき、<b>1 つ目の while 文を抜けた直後</b>の c の内容はどれか。</p>
+<pre>○整数型の配列: merge(整数型の配列: a, 整数型の配列: b)
+  整数型の配列: c ← {}
+  整数型: i ← 1, j ← 1
+  while (i ≤ aの要素数 and j ≤ bの要素数)
+    if (a[i] ≤ b[j])
+      cの末尾に a[i] の値を追加する
+      i ← i + 1
+    else
+      cの末尾に b[j] の値を追加する
+      j ← j + 1
+    endif
+  endwhile
+  while (i ≤ aの要素数)
+    cの末尾に a[i] の値を追加する
+    i ← i + 1
+  endwhile
+  while (j ≤ bの要素数)
+    cの末尾に b[j] の値を追加する
+    j ← j + 1
+  endwhile
+  return c</pre>
+<p style="color:var(--muted);font-size:13px">提示：每次比较 a[i] 和 b[j]，小的放进 c，哪边被取了哪边的下标 +1。任何一边取完，第 1 个 while 就结束。在草稿纸上列 i、j、c。</p>
+<div id="b"></div></div>
+
+<div id="p4" class="v"><div id="fl"></div></div>
+
+<script>
+const LOG_DAY="2026-12-03";const _st=()=>document.getElementById("logst");
+if(_st())_st().textContent=(window.FELog&&FELog.ok())?"✓ 答题记录保存在本浏览器，可在「错题记录」标签查看、导出":"⚠ 本浏览器禁用了本地存储，答题记录不会保存";
+function logRec(r){r.date=LOG_DAY;r.at=new Date().toISOString();if(!(window.FELog&&FELog.add(r))&&_st())_st().textContent="⚠ 有一条记录没保存上（本地存储不可用）"}
+const KANA=["ア","イ","ウ","エ"];
+
+const tabs=["要点","闪卡","科目A 小测","科目B","错题记录"];
+const nav=document.getElementById("nav");
+tabs.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>show(i);nav.appendChild(b)});
+function show(i){tabs.forEach((_,j)=>{document.getElementById("p"+j).classList.toggle("show",i==j);nav.children[j].classList.toggle("on",i==j)})}
+show(0);
+
+const cards=[["集約関数（しゅうやくかんすう）\n(aggregate function)","聚合函数：COUNT・SUM・AVG・MAX・MIN，每组算一个值"],["副問合せ（ふくといあわせ）\n(subquery)","子查询：SQL 里嵌套的 SELECT"],["相関副問合せ（そうかん）\n(correlated subquery)","相关子查询：引用外层的列，外层每行执行一次"],["内部結合 / 外部結合\n(inner join / outer join)","内连接：两边都对上才留；外连接：一边全留，对不上填 NULL"],["HAVING 句","对 GROUP BY 之后的「组」加条件，可用集約関数"],["トランザクション\n(transaction)","事务：要么全做、要么全不做的一组操作"],["コミット\n(commit)","提交：确定事务的结果"],["ロールバック\n(rollback)","回滚：用更新前ログ撤销未提交的修改"],["原子性（げんしせい）\n(atomicity)","全部か無か：全做或全不做"],["一貫性（いっかんせい）\n(consistency)","数据前后不违反规则、没有矛盾"],["独立性（どくりつせい）\n(isolation)","并发事务互不干扰，结果与顺序执行相同"],["耐久性（たいきゅうせい）\n(durability)","提交后的结果即使发生故障也不丢失"],["排他制御（はいたせいぎょ）\n(concurrency control)","并发控制：用锁防止同时修改出问题"],["共有ロック（きょうゆう）\n(shared lock)","读锁：别人还能加读锁，不能写"],["専有ロック（せんゆう）\n(exclusive lock)","写锁：别人读写都要等"],["ロストアップデート・更新の喪失\n(lost update)","丢失更新：后写的覆盖了先写的结果"],["デッドロック\n(deadlock)","死锁：互相等对方手里的锁，形成环"],["2相ロック（にそう）\n(two-phase locking)","两阶段锁：先只加锁后只解锁；保证可串行化，不防死锁"],["直列化可能性（ちょくれつか）\n(serializability)","可串行化：并发结果与某种顺序执行相同"],["更新前ログ / 更新後ログ\n(before image / after image)","前像用于回滚，后像用于前滚"],["チェックポイント\n(checkpoint)","检查点：把内存中的更新写入磁盘的时刻；恢复从这里开始"],["ロールフォワード\n(roll forward)","前滚：用更新後ログ重做已提交的事务"],["媒体障害（ばいたいしょうがい）\n(media failure)","介质故障：磁盘损坏；用备份 + 更新後ログ前滚"],["キーバリューストア\n(key-value store, KVS)","键值型 NoSQL：用键取值"],["グラフ型データベース\n(graph database)","图数据库：节点 + 边，适合 SNS 关系"],["結果整合性（けっかせいごうせい）\n(eventual consistency)","最终一致性：暂时不一致，过一段时间后一致（BASE）"],["データウェアハウス\n(data warehouse)","数据仓库：按时间累积、用于分析决策，基本只追加"],["データマイニング\n(data mining)","数据挖掘：从大量数据中发现未知规律"],["クイックソート\n(quicksort)","快速排序：按ピボット分两组再递归；平均 n log n，最坏 n²，不稳定"],["マージソート\n(merge sort)","归并排序：对半拆再合并；总是 n log n，稳定，需额外内存"],["ピボット\n(pivot)","基准值：快排里用来分左右的那个值"],["分割統治法（ぶんかつとうちほう）\n(divide and conquer)","分治法：把大问题拆成小问题分别解决再合并"]];
+let ci=0,sh=false,known=0,miss=[];
+function rc(){const c=document.getElementById("fc");if(ci>=cards.length){c.textContent="完成";document.getElementById("fcn").textContent="";document.getElementById("fcs").textContent="记得 "+known+" / "+cards.length+(miss.length?"；错题本："+miss.join("、"):"");return}c.textContent=sh?cards[ci][1]:cards[ci][0];document.getElementById("fcn").textContent=(ci+1)+"/"+cards.length+(sh?"":"（点卡片翻面）")}
+document.getElementById("fc").onclick=()=>{sh=!sh;rc()};
+function nx(k){if(ci>=cards.length)return;if(k)known++;else{miss.push(cards[ci][0]);logRec({kind:"card",no:ci+1,term:cards[ci][0],meaning:cards[ci][1]})}ci++;sh=false;rc()}
+document.getElementById("fk").onclick=()=>nx(1);document.getElementById("fn").onclick=()=>nx(0);rc();
+
+const Q=[
+["社員表（社員番号, 氏名, 部署, 給与）に次の 5 行がある：(1,佐藤,営業,30) (2,鈴木,営業,40) (3,高橋,開発,50) (4,田中,開発,35) (5,伊藤,総務,28)。<br>SELECT 部署, AVG(給与) FROM 社員 GROUP BY 部署 HAVING AVG(給与) >= 35<br>の結果は何行か。",["1","2","3","5"],1,"按部署分组：営業 平均35、開発 平均42.5、総務 28。HAVING 留下 ≥35 的 → 営業、開発 2 行。注意 営業 正好 35，≥ 包含等于。"],
+["「部署ごとの社員数を求め、社員数が 3 人以上の部署だけを表示する」SQL の空欄に入るものはどれか。<br>SELECT 部署, COUNT(*) FROM 社員 GROUP BY 部署 [　　]",["WHERE COUNT(*) >= 3","HAVING COUNT(*) >= 3","ORDER BY COUNT(*) >= 3","WHERE 社員数 >= 3"],1,"对「组」的条件用 HAVING。WHERE 在分组前执行，不能写集約関数；表里也没有「社員数」这一列。"],
+["トランザクションの ACID 特性のうち、「コミットされたトランザクションの結果は、その後に障害が発生しても失われない」ものはどれか。",["原子性（atomicity）","一貫性（consistency）","独立性（isolation）","耐久性（durability）"],3,"「失われない」＝耐久性。原子性＝全部か無か，一貫性＝矛盾がない，独立性＝互いに影響しない。"],
+["トランザクションの ACID 特性のうち、「複数のトランザクションを同時に実行しても、順番に実行した場合と同じ結果になる」ものはどれか。",["原子性（atomicity）","一貫性（consistency）","独立性（isolation）","耐久性（durability）"],2,"「同時に実行しても互いに影響しない／直列に実行した結果と同じ」＝独立性（隔離性）。靠排他制御（锁）实现。"],
+["トランザクション T1 があるデータに共有ロック（shared lock）を掛けている。このとき、別のトランザクション T2 が同じデータに対して直ちに獲得できるロックはどれか。",["共有ロックだけ","専有ロック（exclusive lock）だけ","共有ロックと専有ロックのどちらも","どちらも獲得できない"],0,"只有「读 + 读」能并存：共有ロック中还能再加共有ロック，专有ロック要等 T1 释放。"],
+["二つのトランザクション T1、T2 がデータ A、B をロックして更新する。デッドロック（deadlock）が発生する可能性があるのはどれか。",["T1 も T2 も A → B の順にロックする","T1 は A → B、T2 は B → A の順にロックする","T1 は A だけ、T2 は B だけをロックする","T1 も T2 も A → B の順に共有ロックを掛ける"],1,"T1 锁住 A 等 B、T2 锁住 B 等 A → 互相等，成环。大家按同一顺序加锁（ア）就不会死锁；ウ 没有交叉；エ 共有锁之间不冲突。"],
+["システム障害からの回復で、チェックポイント（checkpoint）を基点にログを使う。T1 はチェックポイント前にコミット、T2 はチェックポイント後・障害発生前にコミット、T3 は障害発生時に未コミットであった。ロールフォワード（roll forward）の対象はどれか。",["T1","T2","T3","T1 と T2"],1,"チェックポイント前にコミットした T1 は既にディスクに書かれている → 何もしない。チェックポイント後にコミットした T2 → 更新後ログでロールフォワード。未コミットの T3 → 更新前ログでロールバック。"],
+["データベースを格納したディスクが故障した（媒体障害）。回復の手順として適切なものはどれか。",["更新前ログを使ってロールバックする","バックアップを復元し、その後の更新後ログでロールフォワードする","チェックポイントから更新前ログでロールバックする","更新後ログだけを使ってロールバックする"],1,"磁盘本身坏了，检查点也没了 → 先用バックアップ恢复到备份时刻，再用更新後ログ把之后已提交的修改重做。"],
+["NoSQL のうち、「データをキーと値の組で管理し、キーを指定して値を取り出す」ものはどれか。",["ドキュメント型（document）","グラフ型（graph）","キーバリュー型（key-value）","列指向型（column-oriented）"],2,"キーと値の組 → キーバリュー型（KVS）。ドキュメント型是 JSON 等文档，グラフ型是节点+边，列指向型按列存。"],
+["クイックソート（quicksort）の説明として、適切なものはどれか。",["基準値（pivot）より小さい値と大きい値のグループに分割し、各グループに同じ処理を再帰的に繰り返す","データを半分ずつに分割し、整列済みの列を併合（merge）することを繰り返す","未整列部分の最小値を探し、未整列部分の先頭と交換することを繰り返す","隣り合う要素を比較し、大小が逆なら交換することを繰り返す"],0,"ア 快速排序。イ 是マージソート，ウ 是選択ソート，エ 是バブルソート。区分：快排「先分割再递归」，归并「先拆再合并」。"]];
+let qi=0,sc=0,wr=[];
+function rq(){const d=document.getElementById("q");if(qi>=Q.length){d.innerHTML="<h3>得分 "+sc+" / "+Q.length+"</h3>"+(wr.length?"<p>错题：第 "+wr.join("、")+" 题</p>":"<p>全对</p>");return}
+const x=Q[qi];d.innerHTML="<p><b>第 "+(qi+1)+" 题：</b>"+x[0]+"</p>";
+x[1].forEach((o,i)=>{const b=document.createElement("button");b.className="opt";b.textContent=KANA[i]+". "+o;b.onclick=()=>{if(d.dataset.done==qi)return;d.dataset.done=qi;const bs=d.querySelectorAll(".opt");bs[x[2]].classList.add("ok");const ok=i==x[2];if(ok)sc++;else{b.classList.add("ng");wr.push(qi+1)}
+logRec({kind:"quiz",no:qi+1,stem:x[0].replace(/<br>/g," "),options:x[1].map((t,k)=>KANA[k]+". "+t),chosen:KANA[i]+". "+o,answer:KANA[x[2]]+". "+x[1][x[2]],explanation:x[3],correct:ok});
+if(!ok)d.insertAdjacentHTML("beforeend","<div class='exp'>"+x[3]+"</div>");else d.insertAdjacentHTML("beforeend","<div class='exp'>✓ 正确</div>");const n=document.createElement("button");n.textContent="下一题";n.onclick=()=>{qi++;rq()};d.appendChild(n)};d.appendChild(b)})}
+rq();
+
+const bd=document.getElementById("b");const BO=["{2, 3, 4, 5}","{2, 3, 4, 5, 8}","{2, 3, 4, 5, 8, 9}","{2, 3, 5, 4, 8}"];const BA=1;let bDone=false;
+BO.forEach((o,i)=>{const b=document.createElement("button");b.className="opt";b.textContent=KANA[i]+". "+o;b.onclick=()=>{if(bDone)return;bDone=true;bd.querySelectorAll(".opt")[BA].classList.add("ok");if(i!=BA)b.classList.add("ng");
+logRec({kind:"quiz",no:"B1",stem:"科目B マージ：a={2,5,8}、b={3,4,9}（要素番号1から）で merge を実行し、1つ目の while を抜けた直後の c は？",options:BO.map((t,k)=>KANA[k]+". "+t),chosen:KANA[i]+". "+o,answer:KANA[BA]+". "+BO[BA],explanation:"2≤3→2, 5>3→3, 5>4→4, 5≤9→5, 8≤9→8 で i=4 となり a を使い切って1つ目の while 終了 → c={2,3,4,5,8}。残りの 9 は3つ目の while で追加。",correct:i==BA});
+bd.insertAdjacentHTML("beforeend","<div class='exp'>答案 イ（{2, 3, 4, 5, 8}）。<pre> 比较      | 取哪个 | i | j | c\n a[1]=2 vs b[1]=3 | 2 (a) | 2 | 1 | {2}\n a[2]=5 vs b[1]=3 | 3 (b) | 2 | 2 | {2,3}\n a[2]=5 vs b[2]=4 | 4 (b) | 2 | 3 | {2,3,4}\n a[2]=5 vs b[3]=9 | 5 (a) | 3 | 3 | {2,3,4,5}\n a[3]=8 vs b[3]=9 | 8 (a) | 4 | 3 | {2,3,4,5,8}\n i=4 > aの要素数3 → 1つ目の while 終了</pre>剩下的 9 由第 3 个 while 追加，最后返回 ウ。ア 是少算了最后一次比较；エ 是没按大小取。第 1 个 while 一共比较了 5 次。</div>")};bd.appendChild(b)});
+</script>
+<script>(function(){var n=document.getElementById("nav"),b=n.children[n.children.length-1];b.addEventListener("click",function(){FELog.render(document.getElementById("fl"),LOG_DAY)})})();</script></body></html>
