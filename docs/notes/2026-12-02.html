@@ -14,7 +14,6 @@ figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{
 </style></head><body>
 <p class="top"><a href="../index.html">← 目录</a> · <a href="../quiz/2026-12-02.html">去做题（闪卡 / 小测）</a></p>
 <h1>FE 12/2 知识点详解：関係モデル・主キー/外部キー・正規化</h1>
-<p>对应笔记第4章（データベース）前半 + 科目B 的基本整列。按「第一次学」的顺序写：先讲是什么、为什么，再讲 FE 怎么考。片假名术语都附了英文原词。</p>
 <h2>0. 先建立直觉：这一天在讲什么</h2>
 <p>想象你用一张 Excel 表管理公司的订单。每来一笔订单就写一行：订单号、日期、顾客编号、<strong>顾客名</strong>、商品、数量……</p>
 <p>用久了会出三个问题：</p>
@@ -205,6 +204,47 @@ figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{
 </tr>
 </tbody></table>
 <p>注意：日语的「積」是<strong>交集</strong>，「直積」才是笛卡尔积。</p>
+<p><strong>直積再展开一下：搭配衣服</strong></p>
+<p>你有 2 件上衣、3 条裤子，所有穿法就是 2 × 3 = 6 种。直積就是把这 6 种全部列出来，每一行是一种「上衣 + 裤子」的组合。</p>
+<table>
+<thead>
+<tr>
+<th>上衣</th>
+<th>裤子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>白T</td>
+<td>牛仔裤</td>
+</tr>
+<tr>
+<td>白T</td>
+<td>短裤</td>
+</tr>
+<tr>
+<td>白T</td>
+<td>西裤</td>
+</tr>
+<tr>
+<td>黑T</td>
+<td>牛仔裤</td>
+</tr>
+<tr>
+<td>黑T</td>
+<td>短裤</td>
+</tr>
+<tr>
+<td>黑T</td>
+<td>西裤</td>
+</tr>
+</tbody></table>
+<p>记住两个数字：</p>
+<ul>
+<li><strong>行数相乘</strong>：2 行 × 3 行 = 6 行</li>
+<li><strong>列数相加</strong>：1 列 + 1 列 = 2 列</li>
+</ul>
+<p>考法例：A 表 4 行 3 列，B 表 5 行 2 列，A × B 是 <strong>20 行、5 列</strong>。</p>
+<p>直積本身会产生很多没意义的组合（每个员工和每个部门都配一遍）。所以<strong>結合 = 先做直積，再用選択只留下「部門コード相同」的行</strong>，即 結合 = 直積 + 選択。</p>
 <h2>4. 関数従属（かんすうじゅうぞく，functional dependency）：知道 A 就能确定 B</h2>
 <p>这个词听起来吓人，意思很简单：<strong>只要知道 A 的值，B 的值就只有一种可能</strong>，就说「B 函数依赖于 A」，写成 <strong>A → B</strong>（日语：「B は A に関数従属する」）。</p>
 <p>生活里的例子：</p>
