@@ -1,0 +1,781 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FE 12/3 知识点详解：SQL・トランザクション・排他制御・障害回復</title>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--muted:#666;--bd:#ccc;--code:#f4f4f4;--acc:#2b6cb0;
+--cds-text-primary:#1a1a1a;--cds-text-secondary:#666;--cds-chart-axis:#777;--cds-chart-grid:#e2e2e2;--cds-chart-categorical-1:#2b6cb0;--cds-chart-categorical-2:#c05621;--cds-chart-categorical-3:#2f855a;--cds-chart-status-critical:#c53030;--cds-chart-status-good:#2f855a;--cds-chart-reference-tint:#f2f4f7}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1b1b;--fg:#eee;--muted:#aaa;--bd:#555;--code:#262626;--acc:#63b3ed;
+--cds-text-primary:#eee;--cds-text-secondary:#aaa;--cds-chart-axis:#999;--cds-chart-grid:#3a3a3a;--cds-chart-categorical-1:#63b3ed;--cds-chart-categorical-2:#f6ad55;--cds-chart-categorical-3:#68d391;--cds-chart-status-critical:#fc8181;--cds-chart-status-good:#68d391;--cds-chart-reference-tint:#252a31}}
+html{background:var(--bg)}body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans CJK SC",sans-serif;max-width:780px;margin:0 auto;padding:16px;line-height:1.7;color:var(--fg);background:var(--bg)}
+a{color:var(--acc)}h1{font-size:1.5em;line-height:1.35}h2{margin-top:1.8em;border-bottom:1px solid var(--bd);padding-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:10px 0;display:block;overflow-x:auto}td,th{border:1px solid var(--bd);padding:6px 8px;text-align:left;font-size:14px;vertical-align:top}th{background:var(--code)}
+pre{background:var(--code);padding:10px;border-radius:8px;overflow:auto;font-size:13px}code{font-family:ui-monospace,Menlo,Consolas,monospace}
+figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{font-size:12px;color:var(--muted);text-align:center}
+.top{font-size:13px;color:var(--muted)}.math{overflow-x:auto;padding:6px 0}
+</style></head><body>
+<p class="top"><a href="../index.html">← 目录</a> · <a href="../quiz/2026-12-03.html">去做题（闪卡 / 小测）</a></p>
+<h1>FE 12/3 知识点详解：SQL・トランザクション・排他制御・障害回復</h1>
+<p>对应笔记第4章（データベース）后半，外加 NoSQL・大数据和科目B 的快速排序/归并排序。先读这份再去做 12/3 的闪卡和小测。片假名术语都附了英文原词。</p>
+<h2>核心记忆（先背这几条）</h2>
+<p>今天就记住下面 3 条规则和 6 对日语关键词，其余内容是帮你理解它们的。</p>
+<ol>
+<li><strong>SQL 的执行顺序</strong>：FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY。WHERE 筛「行」，HAVING 筛「分组」。</li>
+<li><strong>锁的兼容</strong>：共有ロック（读锁）和共有ロック能并存；只要有一方是専有ロック（写锁），就必须等。</li>
+<li><strong>故障恢复</strong>：提交（コミット, commit）过的用<strong>更新后日志</strong>重做 = ロールフォワード (roll forward)；没提交的用<strong>更新前日志</strong>撤销 = ロールバック (rollback)。</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>日语关键词</th>
+<th>一看到就想到</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>トランザクション (transaction)</td>
+<td>「要么全做、要么全不做」的一组操作</td>
+</tr>
+<tr>
+<td>原子性 (atomicity)</td>
+<td>All or Nothing</td>
+</tr>
+<tr>
+<td>デッドロック (deadlock)</td>
+<td>两人互相等对方放手，谁也动不了</td>
+</tr>
+<tr>
+<td>チェックポイント (checkpoint)</td>
+<td>把内存里的数据写到磁盘的「存档点」，恢复从这里开始</td>
+</tr>
+<tr>
+<td>2相ロック (two-phase locking)</td>
+<td>先只加锁、后只解锁，保证结果正确</td>
+</tr>
+<tr>
+<td>クイックソート (quicksort)</td>
+<td>选基准值、分左右、递归，平均 O(n log n)，最坏 O(n²)</td>
+</tr>
+</tbody></table>
+<h2>1. SQL：向数据库「提问」的语言</h2>
+<p><strong>是什么</strong>：关系数据库（関係データベース, relational database）把数据存成一张张二维表，像 Excel 表格：一行（行 / レコード (record)）是一条数据，一列（列 / 属性）是一个项目。SQL（エスキューエル）就是用来「从表里查、改、删数据」的标准语言。</p>
+<p><strong>解决什么问题</strong>：数据多到几百万行时，你不可能用眼睛找。SQL 让你写一句「我要什么」，数据库自己去找。</p>
+<p><strong>生活例子</strong>：图书馆管理员。你说「把 2020 年以后出版的、计算机类的书，按出版年份排好给我」，管理员就去书库里找。你只说要什么，不说怎么找，这就是 SQL 的思路。</p>
+<h3>1.1 例题用的表</h3>
+<p>下面所有例子都用这张「社員」（员工）表：</p>
+<table>
+<thead>
+<tr>
+<th>社員番号</th>
+<th>氏名</th>
+<th>部署</th>
+<th>給与（万円）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>佐藤</td>
+<td>営業</td>
+<td>30</td>
+</tr>
+<tr>
+<td>2</td>
+<td>鈴木</td>
+<td>営業</td>
+<td>40</td>
+</tr>
+<tr>
+<td>3</td>
+<td>高橋</td>
+<td>開発</td>
+<td>50</td>
+</tr>
+<tr>
+<td>4</td>
+<td>田中</td>
+<td>開発</td>
+<td>35</td>
+</tr>
+<tr>
+<td>5</td>
+<td>伊藤</td>
+<td>総務</td>
+<td>28</td>
+</tr>
+</tbody></table>
+<h3>1.2 最基本的查询：SELECT … FROM … WHERE</h3>
+<pre><code class="language-sql">SELECT 氏名, 給与
+FROM 社員
+WHERE 給与 &gt;= 35
+</code></pre>
+<p>读法：从（FROM）社員表里，挑出（WHERE）給与 ≥ 35 的行，只显示（SELECT）氏名和給与两列。结果：鈴木 40、高橋 50、田中 35。</p>
+<ul>
+<li><strong>SELECT</strong> 选「列」（投影, projection）</li>
+<li><strong>WHERE</strong> 选「行」（選択, selection）</li>
+<li><strong>ORDER BY 給与 DESC</strong> 排序，DESC = 降序，ASC = 升序（默认）</li>
+<li><strong>DISTINCT</strong> 去掉重复行</li>
+</ul>
+<h3>1.3 分组统计：GROUP BY 和 HAVING</h3>
+<p><strong>解决什么问题</strong>：老板问「每个部门的平均工资是多少？」你需要先把行按部门分成几堆，再对每堆算一个数。</p>
+<pre><code class="language-sql">SELECT 部署, AVG(給与)
+FROM 社員
+GROUP BY 部署
+HAVING AVG(給与) &gt;= 35
+</code></pre>
+<ul>
+<li>GROUP BY 部署：分成 営業（30, 40）、開発（50, 35）、総務（28）三堆</li>
+<li>AVG 是集約関数（aggregate function）：每堆算出一个值。営業 35、開発 42.5、総務 28</li>
+<li>HAVING：对「堆」做筛选，留下平均 ≥ 35 的，结果是 営業 35、開発 42.5</li>
+</ul>
+<p>常用集約関数：COUNT（个数）、SUM（合计）、AVG（平均）、MAX、MIN。注意 COUNT(*) 数行数，COUNT(列) 不数 NULL。</p>
+<p><strong>WHERE 和 HAVING 的区别</strong>是 FE 最爱考的：WHERE 在分组之前筛「行」，不能写集約関数；HAVING 在分组之后筛「组」，可以写 AVG、COUNT 等。</p>
+<h3>1.4 执行顺序</h3>
+<p>写的顺序是 SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY，但数据库<strong>实际执行</strong>的顺序是：</p>
+<div class="math"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>FROM</mtext><mo>→</mo><mtext>WHERE</mtext><mo>→</mo><mtext>GROUP BY</mtext><mo>→</mo><mtext>HAVING</mtext><mo>→</mo><mtext>SELECT</mtext><mo>→</mo><mtext>ORDER BY</mtext></mrow><annotation encoding="application/x-tex">\text{FROM} \rightarrow \text{WHERE} \rightarrow \text{GROUP BY} \rightarrow \text{HAVING} \rightarrow \text{SELECT} \rightarrow \text{ORDER BY}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord">FROM</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord">WHERE</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord">GROUP BY</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord">HAVING</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord">SELECT</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord">ORDER BY</span></span></span></span></span></span></div>
+<p>记法：先找表、再筛行、再分组、再筛组、最后决定显示哪些列、最后排序。</p>
+<h3>1.5 两张表连起来：JOIN（結合）</h3>
+<p><strong>解决什么问题</strong>：员工表里只存「部署コード」，部门名称存在另一张「部署」表里。想同时看到员工名和部门名，就要把两张表按共同的列拼起来。</p>
+<pre><code class="language-sql">SELECT 社員.氏名, 部署.部署名
+FROM 社員 INNER JOIN 部署
+  ON 社員.部署コード = 部署.部署コード
+</code></pre>
+<ul>
+<li><strong>INNER JOIN（内部結合）</strong>：两边都对得上的行才留下</li>
+<li><strong>LEFT OUTER JOIN（左外部結合）</strong>：左表的行全部留下，右边对不上就填 NULL</li>
+<li>老写法 <code>FROM 社員, 部署 WHERE 社員.部署コード = 部署.部署コード</code> 效果等于 INNER JOIN</li>
+</ul>
+<h3>1.6 子查询（副問合せ, subquery）</h3>
+<p><strong>解决什么问题</strong>：条件本身要先算出来。比如「工资高于全公司平均的人」，平均值得先查一次。</p>
+<pre><code class="language-sql">SELECT 氏名 FROM 社員
+WHERE 給与 &gt; (SELECT AVG(給与) FROM 社員)
+</code></pre>
+<p>括号里先算出平均 36.6，再筛出 鈴木、高橋。</p>
+<ul>
+<li><strong>IN</strong>：<code>WHERE 部署コード IN (SELECT …)</code> 值在子查询结果里</li>
+<li><strong>EXISTS</strong>：子查询「有至少一行」就为真。和外层的行相关联的子查询叫相関副問合せ（correlated subquery），外层每一行都会重新执行一次子查询</li>
+</ul>
+<h3>1.7 改数据的语句和定义表的语句</h3>
+<table>
+<thead>
+<tr>
+<th>分类</th>
+<th>语句</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DML（データ操作言語）</td>
+<td>SELECT / INSERT / UPDATE / DELETE</td>
+<td>查、插、改、删「行」</td>
+</tr>
+<tr>
+<td>DDL（データ定義言語）</td>
+<td>CREATE / ALTER / DROP</td>
+<td>建表、改表结构、删表</td>
+</tr>
+<tr>
+<td>DCL（データ制御言語）</td>
+<td>GRANT / REVOKE / COMMIT / ROLLBACK</td>
+<td>授权、收回权限、提交/撤销</td>
+</tr>
+</tbody></table>
+<p><strong>考法</strong>：科目A 常给一张表和一句 SQL，问结果有几行或哪个值；或者给需求，问哪句 SQL 对。做法是按 1.4 的执行顺序在纸上一步步把表缩小。</p>
+<h2>2. 事务（トランザクション, transaction）与 ACID</h2>
+<p><strong>是什么</strong>：事务是「必须一起成功、或者一起不算数」的一组数据库操作。</p>
+<p><strong>生活例子</strong>：A 给 B 转账 1 万日元，要做两步：① A 的余额 −1 万；② B 的余额 +1 万。如果做完 ① 时停电，② 没做，钱就凭空消失了。把 ①② 打包成一个事务：要么两步都生效，要么都当没发生过。</p>
+<ul>
+<li><strong>コミット (commit)</strong>：事务里所有操作都成功了，正式确定结果。</li>
+<li><strong>ロールバック (rollback)</strong>：中途出错，把已经做的操作全部撤销，回到事务开始前的状态。</li>
+</ul>
+<h3>2.1 ACID：事务必须满足的 4 个性质</h3>
+<table>
+<thead>
+<tr>
+<th>性质</th>
+<th>日语</th>
+<th>一句话</th>
+<th>转账例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A Atomicity</td>
+<td>原子性</td>
+<td>全做或全不做</td>
+<td>不会出现只扣钱没加钱</td>
+</tr>
+<tr>
+<td>C Consistency</td>
+<td>一貫性</td>
+<td>前后数据都不违反规则</td>
+<td>转账前后 A+B 的总额不变</td>
+</tr>
+<tr>
+<td>I Isolation</td>
+<td>独立性（隔離性）</td>
+<td>同时跑的事务互不干扰</td>
+<td>别人同时查余额，看不到「转了一半」的状态</td>
+</tr>
+<tr>
+<td>D Durability</td>
+<td>耐久性（永続性）</td>
+<td>提交后的结果不会丢</td>
+<td>提交后马上停电，重启后转账仍然有效</td>
+</tr>
+</tbody></table>
+<p><strong>怎么保证</strong>：A 和 D 靠下面第 4 节的日志（ログ）和故障恢复；I 靠第 3 节的锁（排他制御）；C 靠表的约束（主キー、外部キー 等）加上前三者。</p>
+<p><strong>考法</strong>：给一句描述，问是 ACID 中哪个。关键词对照：「全部か無か」→ 原子性；「矛盾がない」→ 一貫性；「互いに影響しない」「直列に実行した結果と同じ」→ 独立性；「障害が起きても失われない」→ 耐久性。</p>
+<h2>3. 并发控制（排他制御）：多人同时改同一份数据</h2>
+<p><strong>解决什么问题</strong>：两个事务同时改同一行，会把对方的结果覆盖掉。这叫<strong>更新の喪失 / ロストアップデート (lost update)</strong>。</p>
+<p><strong>例子</strong>：库存 = 10。店员甲读到 10，卖出 3 件，准备写 7；同时店员乙也读到 10，卖出 2 件，准备写 8。甲先写 7，乙后写 8。最后库存是 8，但正确答案是 5，甲的那次更新「丢了」。</p>
+<p><strong>办法</strong>：谁要用这行数据，先给它上锁（ロック, lock），用完再开锁。别人看到上了锁就排队等。</p>
+<h3>3.1 两种锁</h3>
+<table>
+<thead>
+<tr>
+<th>锁</th>
+<th>日语</th>
+<th>什么时候用</th>
+<th>别人还能做什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>读锁 / 共享锁</td>
+<td>共有ロック (shared lock)</td>
+<td>只读不改</td>
+<td>别人还能加共有ロック一起读，但不能写</td>
+</tr>
+<tr>
+<td>写锁 / 排他锁</td>
+<td>専有ロック（占有ロック, exclusive lock）</td>
+<td>要改</td>
+<td>别人读和写都不行，只能等</td>
+</tr>
+</tbody></table>
+<p>兼容表（○ = 可以同时，× = 要等）：</p>
+<table>
+<thead>
+<tr>
+<th>已有的锁 \ 新申请</th>
+<th>共有ロック</th>
+<th>専有ロック</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>共有ロック</td>
+<td>○</td>
+<td>×</td>
+</tr>
+<tr>
+<td>専有ロック</td>
+<td>×</td>
+<td>×</td>
+</tr>
+</tbody></table>
+<p>记法：只有「读 + 读」能一起，其余都要等。</p>
+<h3>3.2 锁的粒度（ロックの粒度）</h3>
+<p>锁可以锁一行、一页、一整张表。锁得越细（行），能同时工作的人越多（並行性が高い），但要管理的锁越多、开销越大；锁得越粗（表），管理简单但大家排队更久。</p>
+<h3>3.3 死锁（デッドロック, deadlock）</h3>
+<p><strong>是什么</strong>：两个事务各自拿着一把锁，又在等对方手里的那把锁，谁都不放手，于是永远卡住。</p>
+<p><strong>生活例子</strong>：两辆车在窄路上迎面相遇，都在等对方先倒车。</p>
+<ul>
+<li>事务 T1：锁住了 A，接下来要 B</li>
+<li>事务 T2：锁住了 B，接下来要 A</li>
+<li>T1 等 T2 放 B，T2 等 T1 放 A → 死锁</li>
+</ul>
+<figure><svg viewBox="0 0 760 352" role="img" aria-label="互相等对方手里的锁，形成一个环就是死锁" font-size="13"><defs><marker id="dl-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker><marker id="dl-arrow-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-status-critical)"></path></marker></defs><text x="24" y="30" font-size="15" font-weight="600" fill="var(--cds-text-primary)">互相等对方手里的锁，形成一个环就是死锁</text><g fill="none" stroke-width="1.5"><path d="M320 100L170 164" stroke="var(--cds-chart-axis)" marker-end="url(#dl-arrow)"></path><path d="M170 216L320 280" stroke="var(--cds-chart-status-critical)" stroke-dasharray="5 4" marker-end="url(#dl-arrow-bad)"></path><path d="M440 280L590 216" stroke="var(--cds-chart-axis)" marker-end="url(#dl-arrow)"></path><path d="M590 164L440 100" stroke="var(--cds-chart-status-critical)" stroke-dasharray="5 4" marker-end="url(#dl-arrow-bad)"></path></g><g><rect x="80" y="164" width="140" height="52" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><text x="150" y="195" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">事务 T1</text></g><g><rect x="540" y="164" width="140" height="52" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><text x="610" y="195" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">事务 T2</text></g><g><rect x="320" y="78" width="120" height="44" rx="8" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="380" y="105" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">数据 A</text></g><g><rect x="320" y="258" width="120" height="44" rx="8" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="380" y="285" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">数据 B</text></g><text x="190" y="118" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">A 已被 T1 锁住</text><text x="190" y="272" text-anchor="end" font-size="11.5" fill="var(--cds-chart-status-critical)">T1 等 B</text><text x="572" y="272" font-size="11.5" fill="var(--cds-text-secondary)">B 已被 T2 锁住</text><text x="572" y="118" font-size="11.5" fill="var(--cds-chart-status-critical)">T2 等 A</text><text x="24" y="336" font-size="11.5" fill="var(--cds-text-secondary)">实线 = 已拿到的锁　红色虚线 = 正在等的锁　让两边都按 A→B 的顺序加锁就不会成环</text></svg><figcaption>死锁 · 2 个事务、2 份数据</figcaption></figure>
+<p>顺着箭头走：T1 → B → T2 → A → T1，转了一圈回到自己，这个「环」就是死锁的标志。</p>
+<p><strong>怎么处理</strong>：</p>
+<ul>
+<li><strong>预防</strong>：所有事务按同一个顺序申请锁（都先锁 A 再锁 B），就不会形成环。</li>
+<li><strong>检测 + 解除</strong>：数据库用待ちグラフ（wait-for graph）检测出环，挑一个事务回滚，让另一个先过。</li>
+</ul>
+<h3>3.4 两阶段锁（2相ロック, two-phase locking）</h3>
+<p><strong>是什么</strong>：每个事务分两个阶段：先是只加锁不解锁的「成长阶段」，然后是只解锁不再加锁的「收缩阶段」。一旦开始解锁，就不能再加新锁。</p>
+<p><strong>解决什么问题</strong>：遵守这个规则，几个事务交叉执行的结果，一定和「一个接一个排队执行」的结果相同。这种性质叫<strong>直列化可能性 / 可串行化（serializability）</strong>。</p>
+<p>注意：2相ロック能保证结果正确，但<strong>不能防止死锁</strong>。</p>
+<h3>3.5 不靠锁的办法：楽観的ロック (optimistic locking)</h3>
+<p>先不加锁直接读和改，写回之前检查一下「我读完之后有没有人改过」（比如对比版本号）。改过就放弃重来。适合冲突很少的场景。前面那种先加锁的叫悲観的ロック (pessimistic locking)。</p>
+<p><strong>考法</strong>：科目A 常给一个时间表（T1、T2 的操作交错），问会不会死锁，或者最后的值是多少；也会问「共有ロック中に専有ロックを要求したら？」。做法：按时间顺序一步步画谁拿着什么锁、谁在等谁。</p>
+<h2>4. 故障恢复（障害回復）：出事之后把数据救回来</h2>
+<p><strong>解决什么问题</strong>：数据库为了快，先在内存（バッファ, buffer）里改数据，过一阵才写进磁盘。突然断电时，内存里的东西全没了：有的已提交事务还没写进磁盘（违反耐久性），有的没提交的事务却已经写进去了一半（违反原子性）。故障恢复就是把这两种情况都修好。</p>
+<p><strong>生活例子</strong>：写长篇文档时，Word 每隔几分钟自动存一次档，同时你脑子里记得「存档之后我改了哪些地方」。电脑死机后，先打开上次的存档，再按记忆把之后的修改补上。</p>
+<h3>4.1 三样工具</h3>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>日语</th>
+<th>是什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>日志</td>
+<td>ログ (log) / ジャーナル (journal)</td>
+<td>每次修改都按顺序记一笔，写在磁盘上</td>
+</tr>
+<tr>
+<td>更新前日志</td>
+<td>更新前ログ (before image)</td>
+<td>改之前的值，用来「撤销」</td>
+</tr>
+<tr>
+<td>更新后日志</td>
+<td>更新後ログ (after image)</td>
+<td>改之后的值，用来「重做」</td>
+</tr>
+<tr>
+<td>检查点</td>
+<td>チェックポイント (checkpoint)</td>
+<td>定期把内存里改过的数据全部写进磁盘的时刻，相当于「存档」</td>
+</tr>
+<tr>
+<td>备份</td>
+<td>バックアップ (backup)</td>
+<td>整个数据库的副本，磁盘坏了时用</td>
+</tr>
+</tbody></table>
+<h3>4.2 两个动作</h3>
+<ul>
+<li><strong>ロールフォワード (roll forward，前滚 / 重做)</strong>：用更新后日志，把「已经提交、但磁盘上还没有」的修改再做一遍。</li>
+<li><strong>ロールバック (rollback，回滚 / 撤销)</strong>：用更新前日志，把「没提交、却已经写进磁盘」的修改撤掉。</li>
+</ul>
+<p>记法：<strong>提交了的 → 往前补（フォワード）；没提交的 → 往回撤（バック）</strong>。</p>
+<h3>4.3 系统故障（システム障害）：断电、OS 崩溃</h3>
+<p>磁盘没坏，只是内存丢了。从<strong>最后一个检查点</strong>开始看日志，按每个事务的状态处理：</p>
+<table>
+<thead>
+<tr>
+<th>事务的情况</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>检查点之前就提交了</td>
+<td>什么都不做（检查点时已写进磁盘）</td>
+</tr>
+<tr>
+<td>检查点之后、故障之前提交了</td>
+<td>ロールフォワード</td>
+</tr>
+<tr>
+<td>故障时还没提交</td>
+<td>ロールバック</td>
+</tr>
+</tbody></table>
+<p>下面的时间轴图把这三种情况画在一起。</p>
+<figure><svg viewBox="0 0 760 352" role="img" aria-label="提交点落在哪一段，决定前滚还是回滚" font-size="13"><text x="24" y="30" font-size="15" font-weight="600" fill="var(--cds-text-primary)">提交点落在哪一段，决定前滚还是回滚</text><g><line x1="80" x2="590" y1="300" y2="300" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="320" x2="320" y1="84" y2="300" stroke="var(--cds-chart-axis)" stroke-width="1.25" stroke-dasharray="5 4"></line><line x1="580" x2="580" y1="84" y2="300" stroke="var(--cds-chart-status-critical)" stroke-width="2"></line></g><text x="320" y="70" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">检查点 (checkpoint)</text><text x="580" y="70" text-anchor="middle" font-weight="600" fill="var(--cds-chart-status-critical)">故障发生</text><text x="594" y="304" font-size="11.5" fill="var(--cds-text-secondary)">时间 →</text><g><g><rect x="110" y="103" width="150" height="14" rx="7" fill="var(--cds-chart-axis)" fill-opacity="0.15" stroke="var(--cds-chart-axis)" stroke-width="1.25" stroke-dasharray="0"></rect><circle cx="260" cy="110" r="5" fill="var(--cds-chart-axis)"></circle></g></g><g><g><rect x="180" y="143" width="260" height="14" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.15" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25" stroke-dasharray="0"></rect><circle cx="440" cy="150" r="5" fill="var(--cds-chart-categorical-1)"></circle></g></g><g><g><rect x="370" y="183" width="150" height="14" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.15" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25" stroke-dasharray="0"></rect><circle cx="520" cy="190" r="5" fill="var(--cds-chart-categorical-1)"></circle></g></g><g><g><rect x="220" y="223" width="360" height="14" rx="7" fill="var(--cds-chart-status-critical)" fill-opacity="0.15" stroke="var(--cds-chart-status-critical)" stroke-width="1.25" stroke-dasharray="4 3"></rect></g></g><g><g><rect x="460" y="263" width="120" height="14" rx="7" fill="var(--cds-chart-status-critical)" fill-opacity="0.15" stroke="var(--cds-chart-status-critical)" stroke-width="1.25" stroke-dasharray="4 3"></rect></g></g><text x="24" y="114" font-weight="600" fill="var(--cds-text-primary)">T1</text><text x="24" y="154" font-weight="600" fill="var(--cds-text-primary)">T2</text><text x="24" y="194" font-weight="600" fill="var(--cds-text-primary)">T3</text><text x="24" y="234" font-weight="600" fill="var(--cds-text-primary)">T4</text><text x="24" y="274" font-weight="600" fill="var(--cds-text-primary)">T5</text><text x="604" y="114" font-size="12" fill="var(--cds-text-secondary)">不用处理</text><text x="604" y="154" font-size="12" font-weight="600" fill="var(--cds-chart-categorical-1)">前滚 (ロールフォワード)</text><text x="604" y="194" font-size="12" font-weight="600" fill="var(--cds-chart-categorical-1)">前滚</text><text x="604" y="234" font-size="12" font-weight="600" fill="var(--cds-chart-status-critical)">回滚 (ロールバック)</text><text x="604" y="274" font-size="12" font-weight="600" fill="var(--cds-chart-status-critical)">回滚</text><text x="24" y="334" font-size="11.5" fill="var(--cds-text-secondary)">● = 提交 (commit)　虚线条 = 故障时还没提交　T1 在检查点前提交，已写入磁盘</text></svg><figcaption>系统故障后的恢复 · 5 个事务</figcaption></figure>
+<p>看每条的圆点（提交点）：在检查点左边 → 不用管；在检查点和故障之间 → 前滚；没有圆点（故障时还在跑）→ 回滚。T4 虽然检查点前就开始了，但没提交，所以也是回滚。</p>
+<h3>4.4 介质故障（媒体障害）：磁盘本身坏了</h3>
+<p>磁盘上的数据没了，检查点也没用。做法：换新磁盘 → 用<strong>バックアップ</strong>恢复到备份时刻 → 用备份之后的<strong>更新后日志</strong>做ロールフォワード，一直追到故障前最后一个已提交的事务。</p>
+<h3>4.5 事务自己失败（トランザクション障害）</h3>
+<p>比如程序出错或被死锁检测选中，只把这一个事务用更新前日志ロールバック即可。</p>
+<p><strong>考法</strong>：科目A 的固定题型是给一张 T1〜T5 的时间轴（带チェックポイント和障害発生），问哪些要ロールフォワード、哪些要ロールバック。先找检查点和故障两条竖线，再看每个事务的「提交点」落在哪一段。</p>
+<h2>5. NoSQL・大数据・数据仓库</h2>
+<h3>5.1 NoSQL：不用「表」存数据的数据库</h3>
+<p><strong>是什么</strong>：NoSQL（Not only SQL）泛指「不是关系型」的数据库。</p>
+<p><strong>解决什么问题</strong>：关系数据库严格、可靠，但数据量和访问量大到一台服务器撑不住时，很难拆到很多台机器上；而且表结构要事先定好，形状不固定的数据（SNS 投稿、传感器数据）不好放。NoSQL 放松一部分严格性，换取「容易加机器」（スケールアウト, scale-out）和「结构灵活」。</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>日语</th>
+<th>数据长什么样</th>
+<th>生活例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>键值型</td>
+<td>キーバリュー型 (key-value store, KVS)</td>
+<td>一个键对应一个值</td>
+<td>存包柜：号码牌 → 包</td>
+</tr>
+<tr>
+<td>文档型</td>
+<td>ドキュメント型 (document)</td>
+<td>一条数据是一个 JSON 之类的文档，每条字段可以不同</td>
+<td>每份简历格式都不一样</td>
+</tr>
+<tr>
+<td>列型</td>
+<td>カラム指向型 / ワイドカラム型 (column-oriented / wide column)</td>
+<td>按列存，每行的列可以不同</td>
+<td>只统计「金额」一列时不用读整行</td>
+</tr>
+<tr>
+<td>图型</td>
+<td>グラフ型 (graph)</td>
+<td>节点 + 关系线</td>
+<td>SNS 好友关系、「朋友的朋友」</td>
+</tr>
+</tbody></table>
+<p><strong>BASE 特性</strong>：很多 NoSQL 不追求 ACID 那样的严格，而是 BASE：Basically Available（基本上一直能用）、Soft state、<strong>Eventually consistent（結果整合性 / 最终一致）</strong>——一改完不一定各处马上一致，但过一会儿会一致。</p>
+<h3>5.2 大数据（ビッグデータ, big data）</h3>
+<p><strong>是什么</strong>：多到、快到、杂到传统方法处理不了的数据。常用 <strong>3V</strong> 来描述：</p>
+<ul>
+<li><strong>Volume（量）</strong>：数据量大</li>
+<li><strong>Velocity（速度）</strong>：产生和处理的速度快（如传感器每秒发数据）</li>
+<li><strong>Variety（多样性）</strong>：类型杂（文本、图片、日志、非结构化数据）</li>
+</ul>
+<p>有的教材加上 Veracity（正确性）、Value（价值）成为 5V。</p>
+<h3>5.3 数据仓库与数据分析</h3>
+<ul>
+<li><strong>データウェアハウス (data warehouse, DWH)</strong>：把各业务系统的数据按时间顺序收集到一个地方，专门用来分析和决策。特点是<strong>只追加、基本不更新删除</strong>，保留历史。例子：超市把所有分店十年的销售记录放在一起分析。</li>
+<li><strong>データマート (data mart)</strong>：从 DWH 里切出来的、给某个部门用的小仓库。</li>
+<li><strong>データレイク (data lake)</strong>：不管什么格式，原样先全部存进去的大存储，用的时候再加工。</li>
+<li><strong>ETL（Extract, Transform, Load）</strong>：从业务系统抽取 → 转换格式 → 装入 DWH 的过程。</li>
+<li><strong>データマイニング (data mining)</strong>：从大量数据里用统计或 AI 找出事先没想到的规律。经典例子：买尿布的人常常顺便买啤酒（アソシエーション分析, association analysis）。</li>
+<li><strong>OLAP（オラップ, Online Analytical Processing）</strong>：把数据当成「立方体」（商品 × 地区 × 月份），切片、钻取分析。跟它对应的日常业务处理叫 OLTP（在线交易处理，比如转账、下单）。</li>
+</ul>
+<p><strong>考法</strong>：科目A 常给一句描述，问是 KVS / グラフ型 / DWH / データマイニング 中的哪个。抓关键词：「キーと値の組」→ KVS；「ノードとエッジ」→ グラフ型；「時系列で蓄積、意思決定」→ DWH；「未知の規則性を発見」→ データマイニング。</p>
+<h2>6. 科目B：快速排序与归并排序（高速な整列）</h2>
+<p><strong>为什么要学</strong>：排序（整列, sort）就是把数据按大小排好。基础的冒泡（バブルソート, bubble sort）、选择、插入排序都要比较大约 n² 次，1 万个数据就是 1 亿次。快速排序和归并排序用「分而治之」（分割統治法, divide and conquer）的思路，把比较次数降到大约 n log n 次，1 万个数据只要十几万次。</p>
+<p><strong>分而治之的生活例子</strong>：要把 1000 张试卷按分数排好。一个人从头排很慢；不如先分成两堆，各自排好，再合起来。每一堆又可以继续对半分，直到每堆只剩 1 张（1 张本来就是排好的）。</p>
+<h3>6.1 快速排序（クイックソート, quicksort）</h3>
+<p><strong>做法</strong>：</p>
+<ol>
+<li>选一个「基准值」（ピボット, pivot），比如第一个元素。</li>
+<li>把比基准小的放左边，大于等于基准的放右边。这一步叫分割（partition）。</li>
+<li>对左边和右边分别再做一次快速排序（递归, 再帰）。</li>
+<li>左边 + 基准 + 右边，就是排好的结果。</li>
+</ol>
+<p><strong>例子</strong>：[5, 3, 8, 1, 9, 2]，每次取第一个元素做基准。</p>
+<ul>
+<li>基准 5 → 左 [3, 1, 2]，右 [8, 9]</li>
+<li>左边基准 3 → 左 [1, 2]，右 []；再对 [1, 2]：基准 1 → 左 []，右 [2]</li>
+<li>右边基准 8 → 左 []，右 [9]</li>
+<li>拼回去：[1, 2] + 3 → [1, 2, 3]；[1, 2, 3] + 5 + [8, 9] → [1, 2, 3, 5, 8, 9]</li>
+</ul>
+<p><strong>为什么最坏会变慢</strong>：如果数据本来就排好了（[1, 2, 3, 4, 5]），每次选第一个做基准，左边永远是空的，右边只少 1 个，相当于退化成 n 层，比较约 n²/2 次。所以最坏 O(n²)。</p>
+<h3>6.2 归并排序（マージソート, merge sort）</h3>
+<p><strong>做法</strong>：</p>
+<ol>
+<li>把数组对半分，一直分到每段只剩 1 个元素。</li>
+<li>两两「合并」（マージ, merge）：两段都已排好，每次比较两段开头的元素，把小的那个拿出来放进结果。</li>
+<li>一层层合并回去，直到只剩一段。</li>
+</ol>
+<p><strong>例子</strong>：[5, 3, 8, 1, 9, 2, 7, 4]</p>
+<ul>
+<li>分：[5, 3, 8, 1] [9, 2, 7, 4] → [5, 3] [8, 1] [9, 2] [7, 4] → 8 个单独元素</li>
+<li>合 1 次：[3, 5] [1, 8] [2, 9] [4, 7]</li>
+<li>合 2 次：[1, 3, 5, 8] [2, 4, 7, 9]</li>
+<li>合 3 次：[1, 2, 3, 4, 5, 7, 8, 9]</li>
+</ul>
+<figure><svg viewBox="0 0 760 436" role="img" aria-label="先对半拆到只剩小段，再两两合并成有序数组" font-size="13"><text x="24" y="30" font-size="15" font-weight="600" fill="var(--cds-text-primary)">先对半拆到只剩小段，再两两合并成有序数组</text><g><line x1="445" y1="91" x2="295" y2="119" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="445" y1="91" x2="595" y2="119" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="295" y1="153" x2="220" y2="181" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="295" y1="153" x2="370" y2="181" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="595" y1="153" x2="520" y2="181" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="595" y1="153" x2="670" y2="181" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="220" y1="215" x2="220" y2="253" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="370" y1="215" x2="370" y2="253" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="520" y1="215" x2="520" y2="253" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="670" y1="215" x2="670" y2="253" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="220" y1="287" x2="295" y2="315" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="370" y1="287" x2="295" y2="315" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="520" y1="287" x2="595" y2="315" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="670" y1="287" x2="595" y2="315" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="295" y1="349" x2="445" y2="377" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="595" y1="349" x2="445" y2="377" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line></g><g><line x1="24" x2="736" y1="234" y2="234" stroke="var(--cds-chart-grid)" stroke-dasharray="4 4"></line></g><g><rect x="330" y="57" width="230" height="34" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="445" y="79" text-anchor="middle" fill="var(--cds-text-primary)">5  3  8  1  9  2  7  4</text></g><g><rect x="230" y="119" width="130" height="34" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></rect><rect x="530" y="119" width="130" height="34" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></rect><text x="295" y="141" text-anchor="middle" fill="var(--cds-text-primary)">5  3  8  1</text><text x="595" y="141" text-anchor="middle" fill="var(--cds-text-primary)">9  2  7  4</text></g><g><g><rect x="175" y="181" width="90" height="34" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></rect></g><g><rect x="325" y="181" width="90" height="34" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></rect></g><g><rect x="475" y="181" width="90" height="34" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></rect></g><g><rect x="625" y="181" width="90" height="34" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></rect></g><text x="220" y="203" text-anchor="middle" fill="var(--cds-text-primary)">5  3</text><text x="370" y="203" text-anchor="middle" fill="var(--cds-text-primary)">8  1</text><text x="520" y="203" text-anchor="middle" fill="var(--cds-text-primary)">9  2</text><text x="670" y="203" text-anchor="middle" fill="var(--cds-text-primary)">7  4</text></g><g><g><rect x="175" y="253" width="90" height="34" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect></g><g><rect x="325" y="253" width="90" height="34" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect></g><g><rect x="475" y="253" width="90" height="34" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect></g><g><rect x="625" y="253" width="90" height="34" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect></g><text x="220" y="275" text-anchor="middle" fill="var(--cds-text-primary)">3  5</text><text x="370" y="275" text-anchor="middle" fill="var(--cds-text-primary)">1  8</text><text x="520" y="275" text-anchor="middle" fill="var(--cds-text-primary)">2  9</text><text x="670" y="275" text-anchor="middle" fill="var(--cds-text-primary)">4  7</text></g><g><rect x="230" y="315" width="130" height="34" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="530" y="315" width="130" height="34" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="295" y="337" text-anchor="middle" fill="var(--cds-text-primary)">1  3  5  8</text><text x="595" y="337" text-anchor="middle" fill="var(--cds-text-primary)">2  4  7  9</text></g><g><rect x="330" y="377" width="230" height="34" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><text x="445" y="399" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">1  2  3  4  5  7  8  9</text></g><text x="24" y="79" font-size="12" fill="var(--cds-text-secondary)">原始数组</text><text x="24" y="141" font-size="12" fill="var(--cds-chart-categorical-2)">拆分 1 次</text><text x="24" y="203" font-size="12" fill="var(--cds-chart-categorical-2)">拆分 2 次</text><text x="24" y="275" font-size="12" fill="var(--cds-text-secondary)">合并 1 次</text><text x="24" y="337" font-size="12" fill="var(--cds-text-secondary)">合并 2 次</text><text x="24" y="399" font-size="12" font-weight="600" fill="var(--cds-text-primary)">合并 3 次</text><text x="24" y="428" font-size="11.5" fill="var(--cds-text-secondary)">8 个数据拆 log₂8 = 3 层，每层合并大约比较 n 次 → 共约 n log n 次</text></svg><figcaption>归并排序 · 8 个数据、拆 3 层再合 3 层</figcaption></figure>
+<p>虚线上方是「拆」，下方是「合」。注意拆的时候不比较、不排序，真正排序的工作全在「合并」里。</p>
+<p>合并 [1, 3, 5, 8] 和 [2, 4, 7, 9] 的过程：比较 1 和 2 → 取 1；比较 3 和 2 → 取 2；比较 3 和 4 → 取 3；……一边取完后，另一边剩下的直接接到后面。</p>
+<h3>6.3 对比</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>快速排序</th>
+<th>归并排序</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>平均计算量</td>
+<td>O(n log n)</td>
+<td>O(n log n)</td>
+</tr>
+<tr>
+<td>最坏计算量</td>
+<td>O(n²)（基准值选得太偏）</td>
+<td>O(n log n)（永远对半分）</td>
+</tr>
+<tr>
+<td>额外内存</td>
+<td>几乎不要（在原数组里交换）</td>
+<td>要一个和原数据一样大的工作区</td>
+</tr>
+<tr>
+<td>稳定性（安定ソート, stable sort）</td>
+<td>不稳定</td>
+<td>稳定</td>
+</tr>
+<tr>
+<td>一句话</td>
+<td>实际最快，最常用</td>
+<td>最坏也不慢，适合外部排序（数据大到放不进内存）</td>
+</tr>
+</tbody></table>
+<p>「稳定」的意思：分数相同的两个人，排序后仍保持原来的先后顺序。</p>
+<h3>6.4 FE 擬似言語版</h3>
+<p>科目B 的伪代码数组下标从 1 开始。先看归并的核心：把两个排好的数组 a、b 合成一个。</p>
+<pre><code>○整数型の配列: merge(整数型の配列: a, 整数型の配列: b)
+  整数型の配列: c ← {}
+  整数型: i ← 1, j ← 1
+  while (i ≤ aの要素数 and j ≤ bの要素数)
+    if (a[i] ≤ b[j])
+      cの末尾に a[i] の値を追加する
+      i ← i + 1
+    else
+      cの末尾に b[j] の値を追加する
+      j ← j + 1
+    endif
+  endwhile
+  while (i ≤ aの要素数)      /* a に残った分をそのまま追加 */
+    cの末尾に a[i] の値を追加する
+    i ← i + 1
+  endwhile
+  while (j ≤ bの要素数)      /* b に残った分をそのまま追加 */
+    cの末尾に b[j] の値を追加する
+    j ← j + 1
+  endwhile
+  return c
+</code></pre>
+<p>注意 <code>a[i] ≤ b[j]</code> 里的「≤」：相等时先取 a 的，这就是归并排序稳定的原因。改成「&lt;」就不稳定了，这是科目B 常见的填空点。</p>
+<p>快速排序（为了好读，用新数组装左右两边）：</p>
+<pre><code>○整数型の配列: qsort(整数型の配列: data)
+  if (dataの要素数 ≤ 1)
+    return data
+  endif
+  整数型: pivot ← data[1]
+  整数型の配列: left ← {}, right ← {}
+  整数型: i
+  for (i を 2 から dataの要素数 まで 1 ずつ増やす)
+    if (data[i] &lt; pivot)
+      leftの末尾に data[i] の値を追加する
+    else
+      rightの末尾に data[i] の値を追加する
+    endif
+  endfor
+  return qsort(left), pivot, qsort(right) を順に連結した配列
+</code></pre>
+<p><strong>考法</strong>：科目B 会给出这样的伪代码，挖掉一行（比如 <code>a[i] ≤ b[j]</code> 或 <code>i ← i + 1</code>）让你选；或者给一个输入，问第 2 轮分割后数组的样子、递归调用了几次。做法：拿题目给的小数组，在纸上一行一行跟踪变量（トレース, trace）。</p>
+<h2>7. 中日术语表</h2>
+<table>
+<thead>
+<tr>
+<th>日语</th>
+<th>读音</th>
+<th>中文 / 英文</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>関係データベース</td>
+<td>かんけいデータベース</td>
+<td>关系数据库 (relational database)</td>
+</tr>
+<tr>
+<td>射影 / 選択 / 結合</td>
+<td>しゃえい / せんたく / けつごう</td>
+<td>投影（选列）/ 选择（选行）/ 连接 (projection / selection / join)</td>
+</tr>
+<tr>
+<td>集約関数</td>
+<td>しゅうやくかんすう</td>
+<td>聚合函数 (aggregate function)</td>
+</tr>
+<tr>
+<td>副問合せ</td>
+<td>ふくといあわせ</td>
+<td>子查询 (subquery)</td>
+</tr>
+<tr>
+<td>相関副問合せ</td>
+<td>そうかんふくといあわせ</td>
+<td>相关子查询 (correlated subquery)</td>
+</tr>
+<tr>
+<td>内部結合 / 外部結合</td>
+<td>ないぶけつごう / がいぶけつごう</td>
+<td>内连接 / 外连接 (inner / outer join)</td>
+</tr>
+<tr>
+<td>トランザクション</td>
+<td>—</td>
+<td>事务 (transaction)</td>
+</tr>
+<tr>
+<td>コミット / ロールバック</td>
+<td>—</td>
+<td>提交 / 回滚 (commit / rollback)</td>
+</tr>
+<tr>
+<td>原子性・一貫性・独立性・耐久性</td>
+<td>げんしせい・いっかんせい・どくりつせい・たいきゅうせい</td>
+<td>ACID 四性质</td>
+</tr>
+<tr>
+<td>排他制御</td>
+<td>はいたせいぎょ</td>
+<td>并发控制 (concurrency control)</td>
+</tr>
+<tr>
+<td>共有ロック / 専有ロック</td>
+<td>きょうゆう / せんゆう</td>
+<td>共享锁 / 排他锁 (shared / exclusive lock)</td>
+</tr>
+<tr>
+<td>更新の喪失</td>
+<td>こうしんのそうしつ</td>
+<td>丢失更新 (lost update)</td>
+</tr>
+<tr>
+<td>デッドロック</td>
+<td>—</td>
+<td>死锁 (deadlock)</td>
+</tr>
+<tr>
+<td>2相ロック</td>
+<td>にそうロック</td>
+<td>两阶段锁 (two-phase locking)</td>
+</tr>
+<tr>
+<td>直列化可能性</td>
+<td>ちょくれつかかのうせい</td>
+<td>可串行化 (serializability)</td>
+</tr>
+<tr>
+<td>楽観的ロック / 悲観的ロック</td>
+<td>らっかんてき / ひかんてき</td>
+<td>乐观锁 / 悲观锁 (optimistic / pessimistic locking)</td>
+</tr>
+<tr>
+<td>障害回復</td>
+<td>しょうがいかいふく</td>
+<td>故障恢复 (recovery)</td>
+</tr>
+<tr>
+<td>ログ / ジャーナル</td>
+<td>—</td>
+<td>日志 (log / journal)</td>
+</tr>
+<tr>
+<td>更新前ログ / 更新後ログ</td>
+<td>こうしんまえ / こうしんご</td>
+<td>前像 / 后像 (before image / after image)</td>
+</tr>
+<tr>
+<td>チェックポイント</td>
+<td>—</td>
+<td>检查点 (checkpoint)</td>
+</tr>
+<tr>
+<td>ロールフォワード</td>
+<td>—</td>
+<td>前滚、重做 (roll forward)</td>
+</tr>
+<tr>
+<td>システム障害 / 媒体障害</td>
+<td>— / ばいたいしょうがい</td>
+<td>系统故障 / 介质故障 (system failure / media failure)</td>
+</tr>
+<tr>
+<td>キーバリューストア</td>
+<td>—</td>
+<td>键值存储 (key-value store, KVS)</td>
+</tr>
+<tr>
+<td>ドキュメント型 / グラフ型</td>
+<td>—</td>
+<td>文档型 / 图型 (document / graph)</td>
+</tr>
+<tr>
+<td>結果整合性</td>
+<td>けっかせいごうせい</td>
+<td>最终一致性 (eventual consistency)</td>
+</tr>
+<tr>
+<td>スケールアウト</td>
+<td>—</td>
+<td>横向扩展、加机器 (scale-out)</td>
+</tr>
+<tr>
+<td>データウェアハウス</td>
+<td>—</td>
+<td>数据仓库 (data warehouse)</td>
+</tr>
+<tr>
+<td>データマイニング</td>
+<td>—</td>
+<td>数据挖掘 (data mining)</td>
+</tr>
+<tr>
+<td>整列</td>
+<td>せいれつ</td>
+<td>排序 (sort)</td>
+</tr>
+<tr>
+<td>分割統治法</td>
+<td>ぶんかつとうちほう</td>
+<td>分治法 (divide and conquer)</td>
+</tr>
+<tr>
+<td>ピボット</td>
+<td>—</td>
+<td>基准值 (pivot)</td>
+</tr>
+<tr>
+<td>安定ソート</td>
+<td>あんていソート</td>
+<td>稳定排序 (stable sort)</td>
+</tr>
+</tbody></table>
+<h2>8. 易错点</h2>
+<ol>
+<li><strong>WHERE 里写集約関数</strong>：<code>WHERE AVG(給与) &gt; 30</code> 是错的，分组后的条件必须写在 HAVING。</li>
+<li><strong>COUNT(*) 和 COUNT(列)</strong>：前者数所有行，后者跳过该列为 NULL 的行，结果可能不同。</li>
+<li><strong>共有ロック不是「谁都能动」</strong>：别人只能再加共有ロック读，想加専有ロック写就得等。</li>
+<li><strong>2相ロック ≠ 防止死锁</strong>：它保证的是可串行化，死锁仍然可能发生。</li>
+<li><strong>故障恢复题里检查点之前提交的事务</strong>：什么都不用做，不要选「ロールフォワード」。</li>
+<li><strong>日志用反</strong>：ロールバック用「更新前ログ」（要回到改前），ロールフォワード用「更新後ログ」（要重新变成改后）。</li>
+<li><strong>媒体障害不用检查点</strong>：磁盘本身坏了，要从「バックアップ + 更新後ログ」恢复。</li>
+<li><strong>快速排序不是永远最快</strong>：最坏 O(n²)，而且不稳定；归并排序最坏也是 O(n log n)，但要额外内存。</li>
+<li><strong>数据仓库不是「很大的业务数据库」</strong>：DWH 用于分析、保留历史、基本只追加；日常转账、下单是 OLTP。</li>
+</ol>
+<h2>9. 易混点速查</h2>
+<table>
+<thead>
+<tr>
+<th>容易搞混</th>
+<th>区别</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>WHERE vs HAVING</td>
+<td>WHERE 分组前筛行；HAVING 分组后筛组，可用集約関数</td>
+</tr>
+<tr>
+<td>射影 vs 選択</td>
+<td>射影取列（SELECT 列名）；選択取行（WHERE）</td>
+</tr>
+<tr>
+<td>内部結合 vs 外部結合</td>
+<td>内：两边都对上才留；外：一边全留，对不上填 NULL</td>
+</tr>
+<tr>
+<td>一貫性 vs 独立性</td>
+<td>一貫性：数据不违反规则；独立性：并发事务互不干扰</td>
+</tr>
+<tr>
+<td>共有ロック vs 専有ロック</td>
+<td>共有 = 读锁，读读可共存；専有 = 写锁，独占</td>
+</tr>
+<tr>
+<td>デッドロック vs 更新の喪失</td>
+<td>死锁：互等卡死（锁太多）；丢失更新：结果被覆盖（没锁）</td>
+</tr>
+<tr>
+<td>ロールバック vs ロールフォワード</td>
+<td>未提交 → 更新前ログ撤销；已提交 → 更新後ログ重做</td>
+</tr>
+<tr>
+<td>システム障害 vs 媒体障害</td>
+<td>系统：从检查点开始前滚 + 回滚；介质：备份 + 前滚</td>
+</tr>
+<tr>
+<td>ACID vs BASE</td>
+<td>ACID 严格一致（关系数据库）；BASE 最终一致（很多 NoSQL）</td>
+</tr>
+<tr>
+<td>DWH vs データマート vs データレイク</td>
+<td>DWH 全公司分析用；マート 部门用切片；レイク 原始数据先全存</td>
+</tr>
+<tr>
+<td>OLTP vs OLAP</td>
+<td>OLTP 日常交易；OLAP 多维分析</td>
+</tr>
+<tr>
+<td>クイックソート vs マージソート</td>
+<td>快排：先分割（选基准）再递归，最坏 n²，不稳定；归并：先对半分再合并，永远 n log n，稳定</td>
+</tr>
+</tbody></table>
+</body></html>
