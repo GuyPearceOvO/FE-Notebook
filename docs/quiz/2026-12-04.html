@@ -1,0 +1,144 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FE 12/4 OSI・TCP/IP・プロトコル</title>
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--card:#f4f4f4;--bd:#bbb;--btn:#eee;--muted:#777;--acc:#2b6cb0;--key:#ebf4ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1b1b;--fg:#eee;--card:#262626;--bd:#555;--btn:#333;--muted:#999;--acc:#2b6cb0;--key:#1e2a3a}}
+:root[data-theme="dark"]{--bg:#1b1b1b;--fg:#eee;--card:#262626;--bd:#555;--btn:#333;--muted:#999;--acc:#2b6cb0;--key:#1e2a3a}
+html{background:var(--bg)}
+body{font-family:system-ui,sans-serif;max-width:720px;margin:0 auto;padding:16px;line-height:1.6;color:var(--fg);background:var(--bg)}
+nav{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+button{padding:8px 14px;border:1px solid var(--bd);border-radius:8px;background:var(--btn);color:var(--fg);cursor:pointer;font-size:15px}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid var(--bd);padding:6px;text-align:left;font-size:14px}
+.card{white-space:pre-line;border:1px solid var(--bd);background:var(--card);border-radius:12px;padding:30px 16px;text-align:center;font-size:22px;min-height:80px;cursor:pointer}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.ok{background:#c6f6d5!important;color:#111!important}.ng{background:#fed7d7!important;color:#111!important}
+.exp{padding:8px;border-left:4px solid #63b3ed;margin:8px 0}
+pre{background:var(--card);color:var(--fg);padding:10px;border-radius:8px;overflow:auto;font-size:13px}
+.v{display:none}.v.show{display:block}
+#logst{font-size:12px;color:#999;margin:-4px 0 8px}
+.key{background:var(--key);border-radius:10px;padding:10px 14px;margin:8px 0}
+.key ul{margin:4px 0;padding-left:20px}
+a{color:var(--acc)}
+td small{color:var(--muted);font-size:12px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;font-size:13px}
+.flow span{border:1px solid var(--bd);border-radius:8px;padding:4px 8px;background:var(--card)}
+.flow i{font-style:normal;color:var(--muted)}
+</style><link rel="stylesheet" href="../assets/felog.css">
+<script src="../assets/felog.js"></script></head><body>
+<h2>12/4 OSI参照モデル・TCP/IP・プロトコル（+再帰）</h2>
+<p class="top"><a href="../index.html">← 目录</a> · <a href="../notes/2026-12-04.html">知识点详解</a> · <a href="../mistakes.html">全部错题</a></p>
+<p id="logst"></p>
+<nav id="nav"></nav>
+
+<div id="p0" class="v show">
+<p>先看 <a href="../notes/2026-12-04.html">12/4 知识点详解</a>（带图），这里是浓缩版。</p>
+<div class="key"><b>核心记忆</b><ul>
+<li>OSI 7 层从下往上「物数网传会表应」；设备：リピータ（repeater）1 层、ブリッジ（bridge）・L2スイッチ 2 层、ルータ（router）3 层、ゲートウェイ（gateway）4 层以上</li>
+<li>MACアドレス 2 层（认网卡，48 位）・IPアドレス 3 层（认电脑）・ポート番号（port number）4 层（认程序）；<b>ARP：IP → MAC</b></li>
+<li>TCP：コネクション型、確認応答・再送・順序制御；UDP：コネクションレス型、快（DNS・DHCP・NTP・视频通话）</li>
+<li>再帰（recursion）：必须有<b>终止条件</b>；「先调用后输出」小的先出，「先输出后调用」大的先出</li>
+</ul></div>
+
+<h3>1. OSI 7 层和 TCP/IP 4 层</h3>
+<div class="tw"><table><tr><th>OSI</th><th>做什么</th><th>TCP/IP</th><th>设备 / 协议</th></tr>
+<tr><td>7 アプリケーション層</td><td>具体服务</td><td rowspan="3">アプリケーション層</td><td rowspan="3">ゲートウェイ；HTTP・SMTP・DNS</td></tr>
+<tr><td>6 プレゼンテーション層</td><td>格式・字符编码・加密</td></tr>
+<tr><td>5 セッション層</td><td>通信开始・结束</td></tr>
+<tr><td>4 トランスポート層</td><td>端到端可靠、端口号</td><td>トランスポート層</td><td>TCP・UDP</td></tr>
+<tr><td>3 ネットワーク層</td><td>选路（経路制御）</td><td>インターネット層</td><td>ルータ・L3スイッチ；IP・ICMP</td></tr>
+<tr><td>2 データリンク層</td><td>相邻设备间传送、MAC</td><td rowspan="2">ネットワークIF層</td><td>ブリッジ・L2スイッチ；Ethernet</td></tr>
+<tr><td>1 物理層</td><td>电信号・网线</td><td>リピータ・ハブ（hub）</td></tr></table></div>
+
+<h3>2. 封装（カプセル化, encapsulation）</h3>
+<div class="flow"><span>数据</span><i>→ +TCP头 =</i><span>セグメント（segment）</span><i>→ +IP头 =</i><span>パケット（packet）</span><i>→ +以太网头 =</i><span>フレーム（frame）</span></div>
+<p>路由器每一段换的是以太网头（MAC 地址），IP 头里的收件 IP 地址不变。</p>
+
+<h3>3. TCP と UDP</h3>
+<div class="tw"><table><tr><th></th><th>TCP</th><th>UDP</th></tr>
+<tr><td>连接</td><td>コネクション型：3ウェイハンドシェイク（SYN → SYN+ACK → ACK）</td><td>コネクションレス型</td></tr>
+<tr><td>可靠</td><td>確認応答・再送制御・順序制御・フロー制御</td><td>不保证</td></tr>
+<tr><td>用途</td><td>HTTP・メール・FTP・SSH</td><td>DNS・DHCP・NTP・VoIP・直播</td></tr></table></div>
+
+<h3>4. 常考端口</h3>
+<div class="tw"><table><tr><th>协议</th><th>用途</th><th>端口</th></tr>
+<tr><td>HTTP / HTTPS</td><td>网页 / 加密网页</td><td>80 / 443</td></tr>
+<tr><td>SMTP</td><td>发邮件</td><td>25</td></tr>
+<tr><td>POP3 / IMAP4</td><td>收邮件（下载走 / 留在服务器）</td><td>110 / 143</td></tr>
+<tr><td>FTP</td><td>传文件</td><td>20 / 21</td></tr>
+<tr><td>SSH / TELNET</td><td>远程登录（加密 / 不加密）</td><td>22 / 23</td></tr>
+<tr><td>DNS</td><td>域名 → IP</td><td>53</td></tr>
+<tr><td>DHCP</td><td>自动分配 IP</td><td>67 / 68</td></tr>
+<tr><td>NTP</td><td>对时</td><td>123</td></tr></table></div>
+
+<h3>5. 科目B：再帰（recursion）</h3>
+<pre>○整数型: fact(整数型: n)
+  if (n ≤ 1)
+    return 1                /* 终止条件 */
+  endif
+  return n × fact(n − 1)</pre>
+<p>fact(4) → 4×fact(3) → 3×fact(2) → 2×fact(1)=1，再往回：2、6、<b>24</b>。<br>再帰的プログラムには<b>再入可能（reentrant）</b>が必要；递归用スタック（stack）保存每层的参数和返回位置。</p>
+</div>
+
+<div id="p1" class="v"><div class="card" id="fc"></div><p id="fcn" style="text-align:center"></p>
+<div style="text-align:center"><button id="fk">记得</button> <button id="fn">不记得（进错题本）</button></div><p id="fcs"></p></div>
+
+<div id="p2" class="v"><div id="q"></div></div>
+
+<div id="p3" class="v">
+<h3>科目B：再帰呼出しの出力順</h3>
+<p>次の手続 proc を proc(3) として呼び出したとき、出力される数の並びはどれか。ここで、出力は呼ばれた順に左から並べる。</p>
+<pre>○proc(整数型: n)
+  if (n > 0)
+    n を出力する
+    proc(n − 1)
+    n を出力する
+  endif</pre>
+<p style="color:var(--muted);font-size:13px">提示：在纸上画调用树。proc(3) 先输出 3，再进入 proc(2)……proc(0) 什么都不做就返回。每一层「回来以后」还要再输出一次自己的 n。</p>
+<div id="b"></div></div>
+
+<div id="p4" class="v"><div id="fl"></div></div>
+<script>
+const LOG_DAY="2026-12-04";const _st=()=>document.getElementById("logst");
+if(_st())_st().textContent=(window.FELog&&FELog.ok())?"✓ 答题记录保存在本浏览器，可在「错题记录」标签查看、导出":"⚠ 本浏览器禁用了本地存储，答题记录不会保存";
+function logRec(r){r.date=LOG_DAY;r.at=new Date().toISOString();if(!(window.FELog&&FELog.add(r))&&_st())_st().textContent="⚠ 有一条记录没保存上（本地存储不可用）"}
+const KANA=["ア","イ","ウ","エ"];
+const cards=[["OSI基本参照モデル（さんしょう）\n(OSI reference model)","OSI 参考模型：把网络通信分成 7 层的国际标准"],["物理層（ぶつりそう）\n(physical layer)","第 1 层：把 0/1 变成电信号、光；网线、连接器"],["データリンク層\n(data link layer)","第 2 层：同一网络内相邻设备间传送，用 MAC 地址"],["ネットワーク層\n(network layer)","第 3 层：跨网络选路（経路制御），用 IP 地址"],["トランスポート層\n(transport layer)","第 4 层：端到端可靠传送，用端口号；TCP・UDP"],["セッション層\n(session layer)","第 5 层：通信的开始、结束、同步"],["プレゼンテーション層\n(presentation layer)","第 6 层：数据格式、字符编码、压缩、加密"],["アプリケーション層\n(application layer)","第 7 层：给用户的具体服务；HTTP・SMTP・DNS"],["プロトコル\n(protocol)","协议：通信双方事先约好的规则"],["カプセル化\n(encapsulation)","封装：每往下一层就在数据前加上该层的头（ヘッダ, header）"],["セグメント / パケット / フレーム\n(segment / packet / frame)","第 4 层 / 第 3 层 / 第 2 层的数据单位"],["中継装置（ちゅうけいそうち）","中继设备：リピータ・ブリッジ・ルータ・ゲートウェイ"],["リピータ\n(repeater)","中继器：第 1 层，放大、整形信号，延长距离"],["ブリッジ / L2スイッチ\n(bridge / layer 2 switch)","网桥 / 二层交换机：第 2 层，看 MAC 地址转发帧"],["ルータ\n(router)","路由器：第 3 层，看 IP 地址在不同网络间选路"],["ゲートウェイ\n(gateway)","网关：第 4 层以上，做协议转换，连接不同协议的网络"],["経路制御・ルーティング（けいろせいぎょ）\n(routing)","路由选择：决定包走哪条路，看ルーティングテーブル"],["MACアドレス\n(MAC address)","网卡出厂的 48 位地址，第 2 层用"],["ポート番号（ばんごう）\n(port number)","端口号：16 位，指定电脑里哪个程序；0〜1023 是ウェルノウンポート"],["ARP\n(Address Resolution Protocol)","地址解析：用 IP 地址查 MAC 地址（广播询问）"],["ブロードキャスト\n(broadcast)","广播：发给同一网络里的所有设备"],["コネクション型 / コネクションレス型\n(connection-oriented / connectionless)","先建立连接再通信（TCP）/ 不建立连接直接发（UDP）"],["3ウェイハンドシェイク\n(3-way handshake)","三次握手：SYN → SYN+ACK → ACK，TCP 建立连接"],["再送制御（さいそうせいぎょ）・順序制御（じゅんじょ）","重传控制・顺序控制：TCP 保证可靠性的机制"],["フロー制御\n(flow control)","流量控制：用ウィンドウ（window）调节发送量，防止对方来不及收"],["ベストエフォート\n(best effort)","尽力而为：IP 只尽量送，不保证送达"],["ICMP","网络层的错误通知和诊断协议；ping 用它"],["SMTP / POP3 / IMAP4","发邮件（25）/ 收邮件并下载（110）/ 收邮件但留在服务器管理（143）"],["MIME（マイム）\n(Multipurpose Internet Mail Extensions)","让邮件能带附件和非英文文字；S/MIME 加密和签名"],["DHCP","自动给电脑分配 IP 地址等网络设置（UDP 67/68）"],["NTP","网络对时协议（UDP 123）"],["DNS","把域名换成 IP 地址（53，主要 UDP）"],["再帰（さいき）\n(recursion)","递归：函数在内部调用自己"],["終了条件（しゅうりょうじょうけん）\n(base case)","终止条件：问题小到直接返回答案，不再调用自己"],["再入可能（さいにゅうかのう）\n(reentrant)","可重入：同时被多次调用也不互相破坏数据；递归程序必须具备"],["スタックオーバフロー\n(stack overflow)","栈溢出：递归太深或没有终止条件，栈空间用光"]];
+const Q=[
+["OSI 基本参照モデルにおいて、異なるネットワーク間の経路選択（ルーティング）やデータの中継を行う層はどれか。",["データリンク層","ネットワーク層","トランスポート層","セッション層"],1,"経路選択・中継・IPアドレス → 第 3 层ネットワーク層。データリンク層是相邻设备间（MAC），トランスポート層是端到端可靠性（TCP/UDP）。"],
+["OSI 基本参照モデルにおいて、文字コードやデータ形式の変換、暗号化などを規定する層はどれか。",["アプリケーション層","プレゼンテーション層","セッション層","トランスポート層"],1,"「データの表現形式・文字コード・変換」＝第 6 层プレゼンテーション層（表示层）。"],
+["LAN 間接続装置のうち、MAC アドレスを基にフレームを中継するかどうかを判断するものはどれか。",["リピータ（repeater）","L2スイッチ（layer 2 switch）","ルータ（router）","ゲートウェイ（gateway）"],1,"MAC アドレス → 第 2 层 → ブリッジ / L2スイッチ。リピータ只放大信号（第 1 层），ルータ看 IP 地址（第 3 层），ゲートウェイ做协议转换（第 4 层以上）。"],
+["ゲートウェイ（gateway）の説明として、適切なものはどれか。",["電気信号を増幅・整形して伝送距離を延長する","MAC アドレスを学習し、宛先のポートだけにフレームを転送する","IP アドレスを基に、異なるネットワーク間でパケットの経路を選択する","トランスポート層以上でプロトコルの変換を行い、異なるプロトコルのネットワークを接続する"],3,"ア 是リピータ，イ 是 L2スイッチ，ウ 是ルータ，エ 才是ゲートウェイ（协议转换、第 4 层以上）。"],
+["IP アドレスから、同一ネットワーク内の機器の MAC アドレスを求めるために用いるプロトコルはどれか。",["ARP","DHCP","DNS","NTP"],0,"IP → MAC ＝ ARP（广播问「这个 IP 是谁」）。DHCP 自动分配 IP，DNS 把域名换成 IP，NTP 对时。"],
+["TCP と比較した UDP の特徴として、適切なものはどれか。",["3ウェイハンドシェイクによってコネクションを確立してから送信する","確認応答と再送制御によって、データが確実に届くことを保証する","コネクションを確立せずに送信するので、オーバヘッド（overhead）が小さく即時性が高い","ウィンドウ制御によって、送信量を調整するフロー制御を行う"],2,"UDP ＝ コネクションレス型、快、不保证送达。ア、イ、エ 都是 TCP 的特征。"],
+["電子メールを受信するためのプロトコルのうち、メールをサーバ上に保存したまま管理し、複数の端末から同じ状態で閲覧できるものはどれか。",["SMTP","POP3","IMAP4","MIME"],2,"留在服务器上管理 → IMAP4（143）。POP3 也是收信，但一般下载到本地；SMTP 是发信；MIME 是让邮件能带附件、多语言文字的规格。"],
+["HTTPS（HTTP over TLS）が標準で使用するポート番号はどれか。",["25","80","110","443"],3,"HTTPS ＝ 443。25 是 SMTP，80 是 HTTP，110 是 POP3。"],
+["再帰的に呼び出すことができるプログラムが備えていなければならない性質はどれか。",["再配置可能（relocatable）","再使用可能（reusable）","再入可能（reentrant）","逐次再使用可能（serially reusable）"],2,"再帰呼出しでは前の呼出しが終わる前に同じプログラムが再び呼ばれる → 各呼出しのデータが混ざらない「再入可能」が必要。"],
+["TCP/IP のトランスポート層で TCP が扱うデータの単位を何と呼ぶか。",["フレーム（frame）","パケット（packet）","セグメント（segment）","ビット（bit）"],2,"第 4 层 TCP ＝ セグメント；第 3 层 IP ＝ パケット；第 2 层 ＝ フレーム；第 1 层 ＝ ビット。"]];
+const BO=["3 2 1 1 2 3","3 2 1 3 2 1","1 2 3 3 2 1","3 2 1"];const BA=0;
+const BSTEM="科目B 再帰：proc(n){ if(n>0){ n を出力; proc(n−1); n を出力 } } を proc(3) で呼んだときの出力順は？";
+const BEXP="去的路上先输出 3、2、1，proc(0) 返回后，回来的路上从里往外再输出 1、2、3 → 3 2 1 1 2 3。";
+const BHTML="答案 ア（3 2 1 1 2 3）。<pre>proc(3): 输出 3\n  proc(2): 输出 2\n    proc(1): 输出 1\n      proc(0): 什么都不做，返回\n    proc(1): 输出 1   ← 回来的路上\n  proc(2): 输出 2\nproc(3): 输出 3</pre>第一个「出力」在递归调用<b>之前</b>，去的路上大的先出（3 2 1）；第二个在调用<b>之后</b>，回来的路上小的先出（1 2 3）。イ 是以为第二轮也从 3 开始；ウ 把两轮顺序颠倒了；エ 漏掉了调用之后的那次输出。";
+const tabs=["要点","闪卡","科目A 小测","科目B","错题记录"];
+const nav=document.getElementById("nav");
+tabs.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>show(i);nav.appendChild(b)});
+function show(i){tabs.forEach((_,j)=>{document.getElementById("p"+j).classList.toggle("show",i==j);nav.children[j].classList.toggle("on",i==j)})}
+show(0);
+let ci=0,sh=false,known=0,miss=[];
+function rc(){const c=document.getElementById("fc");if(ci>=cards.length){c.textContent="完成";document.getElementById("fcn").textContent="";document.getElementById("fcs").textContent="记得 "+known+" / "+cards.length+(miss.length?"；错题本："+miss.join("、"):"");return}c.textContent=sh?cards[ci][1]:cards[ci][0];document.getElementById("fcn").textContent=(ci+1)+"/"+cards.length+(sh?"":"（点卡片翻面）")}
+document.getElementById("fc").onclick=()=>{sh=!sh;rc()};
+function nx(k){if(ci>=cards.length)return;if(k)known++;else{miss.push(cards[ci][0]);logRec({kind:"card",no:ci+1,term:cards[ci][0],meaning:cards[ci][1]})}ci++;sh=false;rc()}
+document.getElementById("fk").onclick=()=>nx(1);document.getElementById("fn").onclick=()=>nx(0);rc();
+let qi=0,sc=0,wr=[];
+function rq(){const d=document.getElementById("q");if(qi>=Q.length){d.innerHTML="<h3>得分 "+sc+" / "+Q.length+"</h3>"+(wr.length?"<p>错题：第 "+wr.join("、")+" 题</p>":"<p>全对</p>");return}
+const x=Q[qi];d.innerHTML="<p><b>第 "+(qi+1)+" 题：</b>"+x[0]+"</p>";
+x[1].forEach((o,i)=>{const b=document.createElement("button");b.className="opt";b.textContent=KANA[i]+". "+o;b.onclick=()=>{if(d.dataset.done==qi)return;d.dataset.done=qi;const bs=d.querySelectorAll(".opt");bs[x[2]].classList.add("ok");const ok=i==x[2];if(ok)sc++;else{b.classList.add("ng");wr.push(qi+1)}
+logRec({kind:"quiz",no:qi+1,stem:x[0].replace(/<br>/g," "),options:x[1].map((t,k)=>KANA[k]+". "+t),chosen:KANA[i]+". "+o,answer:KANA[x[2]]+". "+x[1][x[2]],explanation:x[3],correct:ok});
+if(!ok)d.insertAdjacentHTML("beforeend","<div class='exp'>"+x[3]+"</div>");else d.insertAdjacentHTML("beforeend","<div class='exp'>✓ 正确</div>");const n=document.createElement("button");n.textContent="下一题";n.onclick=()=>{qi++;rq()};d.appendChild(n)};d.appendChild(b)})}
+rq();
+const bd=document.getElementById("b");let bDone=false;
+BO.forEach((o,i)=>{const b=document.createElement("button");b.className="opt";b.textContent=KANA[i]+". "+o;b.onclick=()=>{if(bDone)return;bDone=true;bd.querySelectorAll(".opt")[BA].classList.add("ok");if(i!=BA)b.classList.add("ng");
+logRec({kind:"quiz",no:"B1",stem:BSTEM,options:BO.map((t,k)=>KANA[k]+". "+t),chosen:KANA[i]+". "+o,answer:KANA[BA]+". "+BO[BA],explanation:BEXP,correct:i==BA});
+bd.insertAdjacentHTML("beforeend","<div class='exp'>"+BHTML+"</div>")};bd.appendChild(b)});
+</script>
+<script>(function(){var n=document.getElementById("nav"),b=n.children[n.children.length-1];b.addEventListener("click",function(){FELog.render(document.getElementById("fl"),LOG_DAY)})})();</script></body></html>
