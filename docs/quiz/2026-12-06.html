@@ -1,0 +1,157 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FE 12/6 データ構造・オブジェクト指向・周测</title>
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--card:#f4f4f4;--bd:#bbb;--btn:#eee;--muted:#777;--acc:#2b6cb0;--key:#ebf4ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1b1b;--fg:#eee;--card:#262626;--bd:#555;--btn:#333;--muted:#999;--acc:#2b6cb0;--key:#1e2a3a}}
+:root[data-theme="dark"]{--bg:#1b1b1b;--fg:#eee;--card:#262626;--bd:#555;--btn:#333;--muted:#999;--acc:#2b6cb0;--key:#1e2a3a}
+html{background:var(--bg)}
+body{font-family:system-ui,sans-serif;max-width:720px;margin:0 auto;padding:16px;line-height:1.6;color:var(--fg);background:var(--bg)}
+nav{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+button{padding:8px 14px;border:1px solid var(--bd);border-radius:8px;background:var(--btn);color:var(--fg);cursor:pointer;font-size:15px}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid var(--bd);padding:6px;text-align:left;font-size:14px}
+.card{white-space:pre-line;border:1px solid var(--bd);background:var(--card);border-radius:12px;padding:30px 16px;text-align:center;font-size:22px;min-height:80px;cursor:pointer}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.ok{background:#c6f6d5!important;color:#111!important}.ng{background:#fed7d7!important;color:#111!important}
+.exp{padding:8px;border-left:4px solid #63b3ed;margin:8px 0}
+pre{background:var(--card);color:var(--fg);padding:10px;border-radius:8px;overflow:auto;font-size:13px}
+.v{display:none}.v.show{display:block}
+#logst{font-size:12px;color:#999;margin:-4px 0 8px}
+.key{background:var(--key);border-radius:10px;padding:10px 14px;margin:8px 0}
+.key ul{margin:4px 0;padding-left:20px}
+a{color:var(--acc)}
+td small{color:var(--muted);font-size:12px}
+.tag{display:inline-block;font-size:12px;color:var(--muted);border:1px solid var(--bd);border-radius:6px;padding:0 6px;margin-right:6px}
+</style><link rel="stylesheet" href="../assets/felog.css">
+<script src="../assets/felog.js"></script></head><body>
+<h2>12/6 データ構造・ハッシュ・二分探索木・オブジェクト指向・UML ＋ 周测</h2>
+<p class="top"><a href="../index.html">← 目录</a> · <a href="../notes/2026-12-06.html">知识点详解</a> · <a href="../mistakes.html">全部错题</a></p>
+<p id="logst"></p>
+<nav id="nav"></nav>
+
+<div id="p0" class="v show">
+<p>先看 <a href="../notes/2026-12-06.html">12/6 知识点详解</a>（带图），这里是浓缩版。今天是周测日：「周测」标签有 20 题，覆盖 11/30〜12/6，不计时。科目B 是选做。</p>
+<div class="key"><b>核心记忆</b><ul>
+<li>スタック（stack）= 后进先出 LIFO（push/pop）；キュー（queue）= 先进先出 FIFO（enqueue/dequeue）</li>
+<li>二分探索木（binary search tree）：左 &lt; 根 &lt; 右；<b>中間順（in-order）= 从小到大</b>；按升序插入会歪成一条线，最坏 O(n)</li>
+<li>ヒープ（heap）：父 ≥ 子（最大ヒープ），根是最大值；兄弟不排序；数组下标从 1：子 = 2i、2i+1，父 = ⌊i/2⌋</li>
+<li>ハッシュ（hash）：位置 = キー mod 表大小，平均 O(1)；同一位置 = 衝突（collision），撞的键互为シノニム（synonym）</li>
+<li>カプセル化（encapsulation）藏内部・継承（inheritance）is-a・ポリモーフィズム（polymorphism）同一消息不同动作</li>
+</ul></div>
+
+<h3>1. 数据结构对比</h3>
+<div class="tw"><table><tr><th>结构</th><th>一句话</th><th>擅长</th></tr>
+<tr><td>配列 <small>array</small></td><td>连续的编号格子</td><td>按下标读 O(1)；中间插入删除要挪 O(n)</td></tr>
+<tr><td>連結リスト <small>linked list</small></td><td>每个节点带「下一个在哪」的ポインタ（pointer）</td><td>插入删除只改指针；读第 i 个要从头找 O(n)</td></tr>
+<tr><td>スタック <small>stack</small></td><td>叠盘子，只从顶上进出</td><td>函数调用、再帰、撤销、逆ポーランド記法</td></tr>
+<tr><td>キュー <small>queue</small></td><td>排队，队尾进、队头出</td><td>打印队列、任务排队；环形实现叫リングバッファ（ring buffer）</td></tr></table></div>
+
+<h3>2. 木（tree）</h3>
+<div class="tw"><table><tr><th>走査（traversal）</th><th>顺序</th><th>树 50/30/70/20/40/60/80 的结果</th></tr>
+<tr><td>前順（pre-order）</td><td>根→左→右</td><td>50 30 20 40 70 60 80</td></tr>
+<tr><td>中間順（in-order）</td><td>左→根→右</td><td>20 30 40 50 60 70 80</td></tr>
+<tr><td>後順（post-order）</td><td>左→右→根</td><td>20 40 30 60 80 70 50</td></tr></table></div>
+<p>删除有两个孩子的节点：用左子树最大或右子树最小的来顶替。</p>
+
+<h3>3. ハッシュ法（hashing）</h3>
+<p>h(k) = k mod 7，放 15、22、9：15→1，22→1 撞了。<br>
+・オープンアドレス法（open addressing）/ 線形探査（linear probing）：往后找空格 → 22 放 2，9 算出 2 也被占 → 放 3。<br>
+・チェイン法（chaining）：同一格挂链表 → 1 号：15→22。<br>
+弱点：数据打散了，不能按顺序取、不擅长范围查找。</p>
+
+<h3>4. オブジェクト指向（object-oriented）・UML</h3>
+<div class="tw"><table><tr><th>词</th><th>一句话</th></tr>
+<tr><td>クラス / インスタンス <small>class / instance</small></td><td>设计图 / 按设计图造出来的实物</td></tr>
+<tr><td>汎化 / 特化 <small>generalization / specialization</small></td><td>抽出共同点成父类 / 从父类细分出子类（is-a）</td></tr>
+<tr><td>集約 / コンポジション <small>aggregation / composition</small></td><td>part-of；空心菱形部分可独立 / 实心菱形同生共死；菱形在整体侧</td></tr>
+<tr><td>オーバーライド <small>override</small></td><td>子类重写父类方法（实现多态的方式）</td></tr>
+<tr><td>委譲 <small>delegation</small></td><td>把工作转交给别的对象做</td></tr>
+<tr><td>シーケンス図 <small>sequence diagram</small></td><td>对象之间按时间顺序的消息</td></tr>
+<tr><td>ユースケース図 <small>use case diagram</small></td><td>谁（アクタ actor）用系统做什么</td></tr>
+<tr><td>アクティビティ図 <small>activity diagram</small></td><td>处理流程（像流程图）</td></tr>
+<tr><td>ステートマシン図 <small>state machine diagram</small></td><td>一个对象的状态随事件变化</td></tr>
+<tr><td>多重度 <small>multiplicity</small></td><td>1、0..1、0..*、1..*；数字写在被数的那一头</td></tr></table></div>
+</div>
+
+<div id="p1" class="v"><div class="card" id="fc"></div><p id="fcn" style="text-align:center"></p>
+<div style="text-align:center"><button id="fk">记得</button> <button id="fn">不记得（进错题本）</button></div><p id="fcs"></p></div>
+
+<div id="p2" class="v"><p style="color:var(--muted);font-size:13px">周测 20 题：今天的内容 7 题 + 本周（11/30〜12/5）复习 13 题。不计时，做完看得分。</p><div id="q"></div></div>
+
+<div id="p3" class="v">
+<h3>科目B（选做）：二分探索木（binary search tree）の探索</h3>
+<p>配列 val、left、right で二分探索木を表す。要素番号は 1 から始まり、left[p]、right[p] は節 p の左の子・右の子の要素番号で、子がないときは 0 である。根は要素番号 1 である。<br>
+val = {50, 30, 70, 20, 40, 60, 80}、left = {2, 4, 6, 0, 0, 0, 0}、right = {3, 5, 7, 0, 0, 0, 0} のとき、<b>count(40)</b> と <b>count(65)</b> の返却値の組合せとして正しいものはどれか。</p>
+<pre>○整数型: count(整数型: x)
+  整数型: p ← 1
+  整数型: c ← 0
+  while (p ≠ 0)
+    c ← c + 1
+    if (x = val[p])
+      return c
+    elseif (x &lt; val[p])
+      p ← left[p]
+    else
+      p ← right[p]
+    endif
+  endwhile
+  return −c</pre>
+<p style="color:var(--muted);font-size:13px">提示：先按 val/left/right 把树画出来（就是详解里那棵 50/30/70… 的树），再列 p、c 两列一步步走。找不到时返回的是负数。</p>
+<div id="b"></div></div>
+
+<div id="p4" class="v"><div id="fl"></div></div>
+
+<script>
+const LOG_DAY="2026-12-06";const _st=()=>document.getElementById("logst");
+if(_st())_st().textContent=(window.FELog&&FELog.ok())?"✓ 答题记录保存在本浏览器，可在「错题记录」标签查看、导出":"⚠ 本浏览器禁用了本地存储，答题记录不会保存";
+function logRec(r){r.date=LOG_DAY;r.at=new Date().toISOString();if(!(window.FELog&&FELog.add(r))&&_st())_st().textContent="⚠ 有一条记录没保存上（本地存储不可用）"}
+const KANA=["ア","イ","ウ","エ"];
+
+const tabs=["要点","闪卡","周测 20 题","科目B（选做）","错题记录"];
+const nav=document.getElementById("nav");
+tabs.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>show(i);nav.appendChild(b)});
+function show(i){tabs.forEach((_,j)=>{document.getElementById("p"+j).classList.toggle("show",i==j);nav.children[j].classList.toggle("on",i==j)})}
+show(0);
+
+const cards=[["データ構造（こうぞう）\n(data structure)","数据结构：数据在内存里怎么摆放"],["配列（はいれつ）\n(array)","数组：连续编号的格子，按下标读 O(1)"],["添字（そえじ）\n(index)","下标：配列里格子的编号"],["連結リスト（れんけつ）\n(linked list)","链表：每个节点带指向下一个的指针，插入删除只改指针"],["ポインタ\n(pointer)","指针：记着「下一个数据在哪」的地址"],["双方向リスト（そうほうこう）\n(doubly linked list)","双向链表：有「下一个」和「上一个」两个指针"],["循環リスト（じゅんかん）\n(circular list)","循环链表：最后一个指回第一个"],["スタック\n(stack)","栈：后进先出 LIFO，只从顶上进出"],["プッシュ / ポップ\n(push / pop)","入栈 / 出栈"],["キュー / 待ち行列（まちぎょうれつ）\n(queue)","队列：先进先出 FIFO"],["エンキュー / デキュー\n(enqueue / dequeue)","入队（队尾）/ 出队（队头）"],["リングバッファ\n(ring buffer)","环形缓冲：数组末尾绕回开头，用来实现队列"],["木構造（きこうぞう）\n(tree structure)","树：从根往下分叉的结构"],["根（ね）/ ルート\n(root)","树最上面的节点"],["葉（は）/ リーフ\n(leaf)","没有孩子的末端节点"],["節（ふし）/ 節点（せってん）/ ノード\n(node)","节点"],["二分木（にぶんぎ）\n(binary tree)","二叉树：每个节点最多 2 个孩子"],["完全二分木\n(complete binary tree)","完全二叉树：从上到下、从左到右依次填满"],["二分探索木（にぶんたんさくぎ）\n(binary search tree)","二叉搜索树：左 < 根 < 右，查找平均 O(log n)"],["前順 / 行きがけ順\n(pre-order)","前序：根 → 左 → 右"],["中間順 / 通りがけ順\n(in-order)","中序：左 → 根 → 右；二分探索木得到从小到大"],["後順 / 帰りがけ順\n(post-order)","后序：左 → 右 → 根"],["ヒープ\n(heap)","堆：完全二分木，父 ≥ 子（最大ヒープ），根是最大值"],["優先度付きキュー（ゆうせんどつき）\n(priority queue)","优先队列：总是先取出优先级最高的，常用ヒープ实现"],["ハッシュ関数（かんすう）\n(hash function)","散列函数：由键算出存放位置，如 k mod 表大小"],["衝突（しょうとつ）\n(collision)","冲突：不同的键算出同一个位置"],["シノニム\n(synonym)","同义词：哈希值相同、发生冲突的那些键"],["オープンアドレス法 / 線形探査\n(open addressing / linear probing)","开放地址法：撞了就往后找空格"],["チェイン法\n(chaining)","链地址法：同一格后面挂链表"],["オブジェクト指向（しこう）\n(object-oriented)","面向对象：数据和操作打包成对象"],["クラス / インスタンス\n(class / instance)","类（设计图）/ 实例（造出来的实物）"],["メソッド\n(method)","方法：对象能执行的操作"],["カプセル化\n(encapsulation)","封装：数据和方法打包，内部藏起来只通过方法访问"],["情報隠蔽（じょうほういんぺい）\n(information hiding)","信息隐藏：外部看不到对象内部的实现"],["継承（けいしょう）\n(inheritance)","继承：子类沿用父类的属性和方法"],["スーパークラス / サブクラス\n(superclass / subclass)","父类（上位クラス）/ 子类（下位クラス）"],["汎化（はんか）/ 特化（とっか）\n(generalization / specialization)","泛化：抽出共同点成父类 / 特化：从父类细分出子类"],["集約（しゅうやく）\n(aggregation)","聚合 part-of：部分可独立存在，空心菱形"],["コンポジション\n(composition)","组合 part-of：整体没了部分也没了，实心菱形"],["ポリモーフィズム / 多態性（たたいせい）\n(polymorphism)","多态：同一消息，接收对象不同，动作不同"],["オーバーライド\n(override)","重写：子类重新定义父类的方法"],["委譲（いじょう）\n(delegation)","委托：把工作转交给另一个对象做"],["シーケンス図\n(sequence diagram)","时序图：对象之间按时间顺序的消息"],["ユースケース図 / アクタ\n(use case diagram / actor)","用例图：谁（参与者）用系统做什么"],["アクティビティ図\n(activity diagram)","活动图：处理流程，含分支和并行"],["ステートマシン図\n(state machine diagram)","状态机图：一个对象的状态随事件变化"],["多重度（たじゅうど）\n(multiplicity)","多重性：关联线两端的 1、0..1、0..*、1..*"]];
+let ci=0,sh=false,known=0,miss=[];
+function rc(){const c=document.getElementById("fc");if(ci>=cards.length){c.textContent="完成";document.getElementById("fcn").textContent="";document.getElementById("fcs").textContent="记得 "+known+" / "+cards.length+(miss.length?"；错题本："+miss.join("、"):"");return}c.textContent=sh?cards[ci][1]:cards[ci][0];document.getElementById("fcn").textContent=(ci+1)+"/"+cards.length+(sh?"":"（点卡片翻面）")}
+document.getElementById("fc").onclick=()=>{sh=!sh;rc()};
+function nx(k){if(ci>=cards.length)return;if(k)known++;else{miss.push(cards[ci][0]);logRec({kind:"card",no:ci+1,term:cards[ci][0],meaning:cards[ci][1]})}ci++;sh=false;rc()}
+document.getElementById("fk").onclick=()=>nx(1);document.getElementById("fn").onclick=()=>nx(0);rc();
+
+const Q=[
+["12/6","空のスタック（stack）に対して、push 1、push 2、pop、push 3、push 4、pop、pop の順に操作を行った。最後の pop で取り出される値はどれか。",["1","2","3","4"],2,"追踪：[1] → [1,2] → pop 取 2，剩 [1] → [1,3] → [1,3,4] → pop 取 4 → pop 取 3。スタックは後入れ先出し（LIFO），每次取最上面那个。"],
+["12/6","空のキュー（queue）に対して、5、8、2 の順に enqueue し、dequeue を 1 回、7 を enqueue、dequeue を 1 回行った。2 回目の dequeue で取り出される値はどれか。",["2","5","7","8"],3,"キューは先入れ先出し（FIFO）：[5,8,2] → dequeue 取 5 → [8,2] → enqueue 7 → [8,2,7] → dequeue 取 8。后放进去的 7 排在最后。"],
+["12/6","40、20、60、10、30、50、70 の順に値を挿入して作った二分探索木（binary search tree）を、中間順（in-order，通りがけ順）でなぞったときの値の並びはどれか。",["40, 20, 10, 30, 60, 50, 70","10, 20, 30, 40, 50, 60, 70","10, 30, 20, 50, 70, 60, 40","40, 20, 60, 10, 30, 50, 70"],1,"二分探索木的中間順（左→根→右）一定是从小到大。ア 是前順（根先），ウ 是後順（根最后），エ 是一层层从上往下（幅優先）。"],
+["12/6","大きさ 7（要素番号 0〜6）のハッシュ表に、ハッシュ関数 h(k) = k mod 7 でキーを格納する。衝突（collision）が起きたときは、次の要素番号（6 の次は 0）を順に調べて空いている位置に格納する（線形探査, linear probing）。10、17、24 の順に格納したとき、24 が格納される要素番号はどれか。",["3","4","5","6"],2,"10 mod 7 = 3 → 3 号。17 mod 7 = 3 → 撞 → 4 号。24 mod 7 = 3 → 3 撞、4 撞 → 5 号。三个数互为シノニム（synonym）。"],
+["12/6","最大ヒープ（max heap）の性質として、適切なものはどれか。",["全ての節で、左の子の値は右の子の値より小さい","全ての節で、親の値は子の値以上であり、根の値が最大となる","中間順でなぞると、値が昇順に並ぶ","全ての葉は同じ深さにある"],1,"ヒープ只管「父 ≥ 子」，所以根最大；左右兄弟不排序（ア 错）。ウ 是二分探索木的性质。ヒープ是完全二分木，最后一层可以不满，叶子深度可以差 1（エ 错）。"],
+["12/6","オブジェクト指向（object-oriented）において、同じメッセージを送っても、受け取ったオブジェクトのクラスによって異なる動作をする性質はどれか。",["カプセル化（encapsulation）","継承（inheritance）","ポリモーフィズム（polymorphism）","インスタンス化（instantiation）"],2,"「同一消息，不同对象做不同动作」= ポリモーフィズム（多態性）。カプセル化 = 藏内部、只通过方法访问；継承 = 子类沿用父类；インスタンス化 = 由类造出实例。"],
+["12/6","UML の図のうち、オブジェクト間で交わされるメッセージを時間の経過に沿って表すものはどれか。",["クラス図（class diagram）","ユースケース図（use case diagram）","ステートマシン図（state machine diagram）","シーケンス図（sequence diagram）"],3,"「時間の経過に沿って」「メッセージのやり取り」= シーケンス図（纵向生存线 + 横向箭头）。クラス图 = 静态结构；ユースケース图 = 谁用系统做什么；ステートマシン图 = 一个对象的状态变化。"],
+["11/30","システムの冗長化構成のうち、ホットスタンバイ（hot standby）の説明として、適切なものはどれか。",["待機系を起動した状態で待たせておき、障害時に即座に切り替える","待機系の電源を切っておき、障害時に起動してから切り替える","二つの系で同じ処理を同時に行い、結果を照合する","複数のサーバで処理を分担して負荷を分散させる"],0,"ホット = 待机系一直开着，切换快。イ 是コールドスタンバイ（cold standby），ウ 是デュアルシステム（dual system），エ 是負荷分散（load balancing）。"],
+["11/30","クラウドサービスの PaaS（Platform as a Service）の説明として、適切なものはどれか。",["仮想サーバやストレージなどのインフラを提供する","OS やミドルウェア（middleware）などアプリケーションの実行基盤を提供する","メールや会計などのアプリケーションそのものを提供する","自社内に設置した設備でシステムを運用する"],1,"PaaS = 平台（OS + 中间件），用户只管放自己的应用。ア 是 IaaS，ウ 是 SaaS，エ 是オンプレミス（on-premises）。"],
+["12/1","稼働率 0.9 の装置を 2 台並列に接続したシステムがある。どちらか 1 台が稼働していればシステムは稼働する。このシステムの稼働率はどれか。",["0.99","0.81","0.9","0.95"],0,"並列 = 1 −（两台都坏的概率）= 1 − (1 − 0.9)² = 1 − 0.01 = 0.99。0.81 是直列（0.9 × 0.9）。"],
+["12/1","MTBF が 450 時間、MTTR が 50 時間の装置の稼働率はどれか。",["0.80","0.85","0.90","0.95"],2,"稼働率 = MTBF ÷ (MTBF + MTTR) = 450 ÷ 500 = 0.9。MTBF = 平均故障間隔（能用多久），MTTR = 平均修復時間（修多久）。"],
+["12/1","システムに障害が発生したとき、システムを安全な状態に移行させて被害を防ぐ設計の考え方はどれか。",["フールプルーフ（fool proof）","フェールソフト（fail soft）","フォールトトレランス（fault tolerance）","フェールセーフ（fail safe）"],3,"「安全側に倒す」= フェールセーフ（例：故障时信号灯变红）。フェールソフト = 功能降级继续运行；フールプルーフ = 防止误操作；フォールトトレランス = 有故障也能正常运行（总称）。"],
+["12/2","関係データベースの表を第 1 正規形から第 2 正規形にするときに行うことはどれか。",["繰返し項目を排除する","主キー以外の項目に関数従属する項目を別の表に分ける","全ての項目を主キーにする","主キーの一部の項目だけに関数従属する項目を別の表に分ける"],3,"第 2 正規形 = 去掉部分関数従属（只依赖主键的一部分）。ア 是第 1 正規形；イ 是第 3 正規形（推移的関数従属，传递依赖）。"],
+["12/2","外部キー（foreign key）の説明として、適切なものはどれか。",["他の表の主キーを参照し、表と表を関連付ける項目","表の中で行を一意に識別するための項目","検索を高速にするために作成する索引（index）","同じ値が重複して入ることを禁止する制約"],0,"外部キー = 指向别的表主キー的项，用来连接表并保证参照整合性（referential integrity）。イ 是主キー，ウ 是インデックス，エ 是 UNIQUE 制約。"],
+["12/3","SQL で、GROUP BY でグループ化した後の結果に対して条件を指定する句はどれか。",["WHERE","ORDER BY","HAVING","DISTINCT"],2,"HAVING = 对分组后的结果加条件（如 HAVING AVG(給与) > 300000）。WHERE 是分组前对行加条件；ORDER BY 排序；DISTINCT 去重。"],
+["12/3","トランザクションの ACID 特性のうち、コミットされたトランザクションの結果は、その後に障害が発生しても失われないという性質はどれか。",["耐久性（Durability）","原子性（Atomicity）","一貫性（Consistency）","独立性（Isolation）"],0,"「障害が発生しても失われない」= 耐久性（D）。原子性 = 全做或全不做；一貫性 = 数据保持矛盾のない状態；独立性 = 并发时互不影响。"],
+["12/3","データベースの媒体障害（ディスク故障）から回復するために、バックアップを復元した後、更新後ログ（after image）を用いてコミット済みの更新を反映させる処理はどれか。",["ロールバック（rollback）","チェックポイント（checkpoint）","デッドロック（deadlock）","ロールフォワード（roll forward）"],3,"备份 + 更新後ログ往前重做 = ロールフォワード。ロールバック 是用更新前ログ（before image）撤销未提交的事务。チェックポイント 是定期把内存写回磁盘的时刻；デッドロック 是互相等锁。"],
+["12/4","OSI 基本参照モデルで、ルータ（router）が主に動作する層はどれか。",["物理層（physical layer）","データリンク層（data link layer）","ネットワーク層（network layer）","トランスポート層（transport layer）"],2,"ルータ = 第 3 层ネットワーク層（看 IP 地址选路）。リピータ（repeater）= 物理層，ブリッジ（bridge）/ L2 スイッチ（switch）= データリンク層（看 MAC 地址）。"],
+["12/4","UDP の特徴として、適切なものはどれか。",["コネクション型で、データが届かないときは再送する","コネクションレス型で、再送制御を行わないため処理の負担が小さい","IP アドレスから MAC アドレスを求める","電子メールを送信する"],1,"UDP = コネクションレス（connectionless）、不重发、轻量，适合视频通话、DNS 查询。ア 是 TCP，ウ 是 ARP，エ 是 SMTP。"],
+["12/5","サブネットマスク（subnet mask）が 255.255.255.240 のとき、一つのサブネットでホストに割り当てられる IP アドレスの数は最大幾つか。",["14","16","30","62"],0,"240 = 11110000，主机部 4 位 → 2⁴ − 2 = 14（减去全 0 的ネットワークアドレス和全 1 的ブロードキャストアドレス）。16 是忘了减 2。"]];
+let qi=0,sc=0,wr=[];
+function rq(){const d=document.getElementById("q");if(qi>=Q.length){d.innerHTML="<h3>得分 "+sc+" / "+Q.length+"</h3>"+(wr.length?"<p>错题：第 "+wr.join("、")+" 题</p>":"<p>全对</p>");return}
+const x=Q[qi];d.innerHTML="<p><span class='tag'>"+x[0]+"</span><b>第 "+(qi+1)+" 题：</b>"+x[1]+"</p>";
+x[2].forEach((o,i)=>{const b=document.createElement("button");b.className="opt";b.textContent=KANA[i]+". "+o;b.onclick=()=>{if(d.dataset.done==qi)return;d.dataset.done=qi;const bs=d.querySelectorAll(".opt");bs[x[3]].classList.add("ok");const ok=i==x[3];if(ok)sc++;else{b.classList.add("ng");wr.push(qi+1)}
+logRec({kind:"quiz",no:qi+1,stem:"["+x[0]+"] "+x[1].replace(/<br>/g," "),options:x[2].map((t,k)=>KANA[k]+". "+t),chosen:KANA[i]+". "+o,answer:KANA[x[3]]+". "+x[2][x[3]],explanation:x[4],correct:ok});
+if(!ok)d.insertAdjacentHTML("beforeend","<div class='exp'>"+x[4]+"</div>");else d.insertAdjacentHTML("beforeend","<div class='exp'>✓ 正确</div>");const n=document.createElement("button");n.textContent="下一题";n.onclick=()=>{qi++;rq()};d.appendChild(n)};d.appendChild(b)})}
+rq();
+
+const bd=document.getElementById("b");const BO=["count(40) = 2、count(65) = −3","count(40) = 3、count(65) = −2","count(40) = 3、count(65) = −3","count(40) = 4、count(65) = −3"];const BA=2;let bDone=false;
+BO.forEach((o,i)=>{const b=document.createElement("button");b.className="opt";b.textContent=KANA[i]+". "+o;b.onclick=()=>{if(bDone)return;bDone=true;bd.querySelectorAll(".opt")[BA].classList.add("ok");if(i!=BA)b.classList.add("ng");
+logRec({kind:"quiz",no:"B1",stem:"科目B 二分探索木の探索：val={50,30,70,20,40,60,80}、left={2,4,6,0,0,0,0}、right={3,5,7,0,0,0,0}。count(x) は比較回数を返し、見つからなければ −c。count(40) と count(65) の組合せは？",options:BO.map((t,k)=>KANA[k]+". "+t),chosen:KANA[i]+". "+o,answer:KANA[BA]+". "+BO[BA],explanation:"count(40): p=1(50) c=1 40<50→p=2; p=2(30) c=2 40>30→p=5; p=5(40) c=3 一致→3。count(65): 50(c=1)→右 p=3; 70(c=2)→左 p=6; 60(c=3)→右 right[6]=0 → while 終了 → −3。",correct:i==BA});
+bd.insertAdjacentHTML("beforeend","<div class='exp'>答案 ウ（3 和 −3）。<pre>count(40)\n p | val[p] | c | 比较       | 下一步\n 1 |   50   | 1 | 40 &lt; 50   | p ← left[1] = 2\n 2 |   30   | 2 | 40 &gt; 30   | p ← right[2] = 5\n 5 |   40   | 3 | 40 = 40   | return 3\n\ncount(65)\n p | val[p] | c | 比较       | 下一步\n 1 |   50   | 1 | 65 &gt; 50   | p ← right[1] = 3\n 3 |   70   | 2 | 65 &lt; 70   | p ← left[3] = 6\n 6 |   60   | 3 | 65 &gt; 60   | p ← right[6] = 0\n 0 → while を抜ける → return −3</pre>ア 是少数了一次（c 在比较前就加 1，所以找到 40 时 c=3）；イ 是 65 最后跟 60 那次没算；エ 是把 p 变成 0 那一步也算了一次比较。</div>")};bd.appendChild(b)});
+</script>
+<script>(function(){var n=document.getElementById("nav"),b=n.children[n.children.length-1];b.addEventListener("click",function(){FELog.render(document.getElementById("fl"),LOG_DAY)})})();</script></body></html>
