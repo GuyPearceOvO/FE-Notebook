@@ -1,0 +1,160 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FE 12/5 IPアドレス・NAT・DNS・無線LAN</title>
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--card:#f4f4f4;--bd:#bbb;--btn:#eee;--muted:#777;--acc:#2b6cb0;--key:#ebf4ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1b1b;--fg:#eee;--card:#262626;--bd:#555;--btn:#333;--muted:#999;--acc:#2b6cb0;--key:#1e2a3a}}
+:root[data-theme="dark"]{--bg:#1b1b1b;--fg:#eee;--card:#262626;--bd:#555;--btn:#333;--muted:#999;--acc:#2b6cb0;--key:#1e2a3a}
+html{background:var(--bg)}
+body{font-family:system-ui,sans-serif;max-width:720px;margin:0 auto;padding:16px;line-height:1.6;color:var(--fg);background:var(--bg)}
+nav{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+button{padding:8px 14px;border:1px solid var(--bd);border-radius:8px;background:var(--btn);color:var(--fg);cursor:pointer;font-size:15px}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid var(--bd);padding:6px;text-align:left;font-size:14px}
+.card{white-space:pre-line;border:1px solid var(--bd);background:var(--card);border-radius:12px;padding:30px 16px;text-align:center;font-size:22px;min-height:80px;cursor:pointer}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.ok{background:#c6f6d5!important;color:#111!important}.ng{background:#fed7d7!important;color:#111!important}
+.exp{padding:8px;border-left:4px solid #63b3ed;margin:8px 0}
+pre{background:var(--card);color:var(--fg);padding:10px;border-radius:8px;overflow:auto;font-size:13px}
+.v{display:none}.v.show{display:block}
+#logst{font-size:12px;color:#999;margin:-4px 0 8px}
+.key{background:var(--key);border-radius:10px;padding:10px 14px;margin:8px 0}
+.key ul{margin:4px 0;padding-left:20px}
+a{color:var(--acc)}
+td small{color:var(--muted);font-size:12px}
+.bits{font-family:ui-monospace,monospace;font-size:14px}
+.bits b{background:var(--key);padding:0 2px}
+</style><link rel="stylesheet" href="../assets/felog.css">
+<script src="../assets/felog.js"></script></head><body>
+<h2>12/5 IPアドレス・サブネット・NAT・DNS・無線LAN・IoT</h2>
+<p class="top"><a href="../index.html">← 目录</a> · <a href="../notes/2026-12-05.html">知识点详解</a> · <a href="../mistakes.html">全部错题</a></p>
+<p id="logst"></p>
+<nav id="nav"></nav>
+
+<div id="p0" class="v show">
+<p>先看 <a href="../notes/2026-12-05.html">12/5 知识点详解</a>（带图），这里是浓缩版。</p>
+<div class="key"><b>核心记忆</b><ul>
+<li>网络地址 = IP <b>AND</b> サブネットマスク（subnet mask）；主机部全变 1 = 广播地址（broadcast address）</li>
+<li>可用主机数 = 2^(主机部位数) <b>− 2</b>：/24→254、/26→62、/27→30、/28→14</li>
+<li>私有地址：10.0.0.0/8、172.16.0.0/12（172.16〜172.31）、192.168.0.0/16</li>
+<li>NAPT（IP マスカレード, IP masquerade）= IP + ポート番号（port number）一起换，多台共用 1 个公网 IP</li>
+<li>無線LAN = CSMA/CA（collision avoidance，事前回避）；5G = eMBB 高速大容量・URLLC 超低遅延・mMTC 多数同時接続；LPWA = 省电・广域・低速</li>
+</ul></div>
+
+<h3>1. サブネットマスク（subnet mask）と CIDR</h3>
+<p>例：192.168.1.130/26，只看第 4 段：</p>
+<div class="tw"><table class="bits"><tr><td>IP 130</td><td><b>10</b>000010</td></tr>
+<tr><td>マスク 192</td><td><b>11</b>000000</td></tr>
+<tr><td>AND → ネットワークアドレス 128</td><td><b>10</b>000000</td></tr>
+<tr><td>主机部全 1 → ブロードキャスト 191</td><td><b>10</b>111111</td></tr></table></div>
+<p>快法：块大小 = 256 − 192 = 64 → 子网从 0・64・128・192 开始；130 在 128〜191。可用 .129〜.190 共 62 台。</p>
+<div class="tw"><table><tr><th>CIDR</th><th>マスク</th><th>可用主机</th></tr>
+<tr><td>/24</td><td>255.255.255.0</td><td>254</td></tr><tr><td>/25</td><td>255.255.255.128</td><td>126</td></tr>
+<tr><td>/26</td><td>255.255.255.192</td><td>62</td></tr><tr><td>/27</td><td>255.255.255.224</td><td>30</td></tr>
+<tr><td>/28</td><td>255.255.255.240</td><td>14</td></tr><tr><td>/23</td><td>255.255.254.0</td><td>510（第 3 段块大小 2）</td></tr></table></div>
+
+<h3>2. 特殊地址・IPv6</h3>
+<p>127.0.0.1 = ループバックアドレス（loopback address，自己）。IPv6 = 128 位，16 进制 8 段，<code>2001:db8::1</code>，<code>::</code> 只能用一次。</p>
+
+<h3>3. NAT・NAPT・DNS・DHCP</h3>
+<div class="tw"><table><tr><th>名称</th><th>一句话</th></tr>
+<tr><td>NAT <small>Network Address Translation</small></td><td>私有 IP ↔ 公网 IP，1 对 1</td></tr>
+<tr><td>NAPT <small>IPマスカレード (IP masquerade)</small></td><td>IP + ポート番号一起换，多台共用 1 个公网 IP</td></tr>
+<tr><td>DNS <small>Domain Name System</small></td><td>ドメイン名（domain name）→ IP 地址；キャッシュサーバ（cache server）从ルートサーバ（root server）一层层问</td></tr>
+<tr><td>DHCP</td><td>自动分配 IP、マスク、デフォルトゲートウェイ（default gateway）、DNS 服务器地址</td></tr>
+<tr><td>デフォルトゲートウェイ</td><td>发往子网外的数据先交给它（通常是路由器）</td></tr></table></div>
+
+<h3>4. 無線LAN（wireless LAN）</h3>
+<div class="tw"><table><tr><th>词</th><th>一句话</th></tr>
+<tr><td>IEEE 802.11</td><td>无线 LAN 标准；n = Wi-Fi 4，ac = Wi-Fi 5，ax = Wi-Fi 6，be = Wi-Fi 7</td></tr>
+<tr><td>2.4GHz / 5GHz</td><td>远、穿墙、易干扰 / 快、干扰少、距离短</td></tr>
+<tr><td>SSID / ESSID</td><td>无线网络的名字；SSID ステルス（stealth）只是不广播，不是加密</td></tr>
+<tr><td>アクセスポイント <small>access point</small></td><td>无线路由器；インフラストラクチャモード（infrastructure mode）经它转发，アドホックモード（ad hoc mode）设备直连</td></tr>
+<tr><td>CSMA/CA vs CSMA/CD</td><td>无线：发前监听 + 随机等待，事前回避 / 有线：边发边检测冲突</td></tr>
+<tr><td>WEP → WPA → WPA2 → WPA3</td><td>WEP 已破解；WPA2 用 AES；WPA3 最新</td></tr></table></div>
+
+<h3>5. 5G・IoT・LPWA</h3>
+<div class="tw"><table><tr><th>词</th><th>一句话</th></tr>
+<tr><td>eMBB / URLLC / mMTC</td><td>高速大容量 / 超高信頼・低遅延（自動運転・遠隔手術）/ 多数同時接続（大量传感器）</td></tr>
+<tr><td>ローカル 5G <small>local 5G</small></td><td>企业在自己场地自建的 5G</td></tr>
+<tr><td>ハンドオーバー <small>handover</small></td><td>移动中切换基站不断线</td></tr>
+<tr><td>ローミング <small>roaming</small></td><td>用别的运营商（国外）的网络</td></tr>
+<tr><td>テザリング <small>tethering</small></td><td>手机当路由器给电脑上网</td></tr>
+<tr><td>MVNO</td><td>没有自己基站、借网络的运营商（廉价 SIM）</td></tr>
+<tr><td>LPWA <small>Low Power Wide Area</small></td><td>省电・数 km〜数十 km・低速；LoRaWAN、Sigfox、NB-IoT</td></tr>
+<tr><td>BLE / ZigBee</td><td>近距离（数十 m）省电；ZigBee 可组メッシュ（mesh）</td></tr>
+<tr><td>エッジコンピューティング <small>edge computing</small></td><td>在设备附近处理 → 低延迟、减少通信量</td></tr></table></div>
+
+<h3>6. 科目B：文字列処理（string processing）</h3>
+<p>下标从 1 开始；朴素查找：pat 对齐 text 的第 i 个字，<code>text[i + j − 1]</code> 与 <code>pat[j]</code> 逐字比；i 最大到 <code>textの要素数 − patの要素数 + 1</code>；while 后 j &gt; patの要素数 = 找到。回文：left、right 两头往中间。</p>
+</div>
+
+<div id="p1" class="v"><div class="card" id="fc"></div><p id="fcn" style="text-align:center"></p>
+<div style="text-align:center"><button id="fk">记得</button> <button id="fn">不记得（进错题本）</button></div><p id="fcs"></p></div>
+
+<div id="p2" class="v"><div id="q"></div></div>
+
+<div id="p3" class="v">
+<h3>科目B：文字列の探索（string search）のトレース</h3>
+<p>次の関数 search は、文字型の配列 text の中で、文字型の配列 pat と一致する部分が最初に現れる位置を返す。見つからなければ −1 を返す。要素番号は 1 から始まる。なお、and は左側の条件が偽のとき右側の条件を評価しない。<br>
+text = {"A", "B", "A", "A", "B", "A", "B"}、pat = {"A", "B", "A", "B"} で search を実行したとき、<b>i = 1 のときに while 文を抜けた直後の j の値</b>と、<b>関数の返却値</b>の組合せとして正しいものはどれか。</p>
+<pre>○整数型: search(文字型の配列: text, 文字型の配列: pat)
+  整数型: i, j
+  for (i を 1 から (textの要素数 − patの要素数 + 1) まで 1 ずつ増やす)
+    j ← 1
+    while (j ≤ patの要素数 and text[i + j − 1] = pat[j])
+      j ← j + 1
+    endwhile
+    if (j > patの要素数)
+      return i
+    endif
+  endfor
+  return −1</pre>
+<p style="color:var(--muted);font-size:13px">提示：text 有 7 个字、pat 有 4 个字，所以 i 只走 1〜4。在草稿纸上列 i、j 两列，每一步写出 text[i + j − 1] 和 pat[j] 比的是哪两个字。</p>
+<div id="b"></div></div>
+
+<div id="p4" class="v"><div id="fl"></div></div>
+
+<script>
+const LOG_DAY="2026-12-05";const _st=()=>document.getElementById("logst");
+if(_st())_st().textContent=(window.FELog&&FELog.ok())?"✓ 答题记录保存在本浏览器，可在「错题记录」标签查看、导出":"⚠ 本浏览器禁用了本地存储，答题记录不会保存";
+function logRec(r){r.date=LOG_DAY;r.at=new Date().toISOString();if(!(window.FELog&&FELog.add(r))&&_st())_st().textContent="⚠ 有一条记录没保存上（本地存储不可用）"}
+const KANA=["ア","イ","ウ","エ"];
+
+const tabs=["要点","闪卡","科目A 小测","科目B","错题记录"];
+const nav=document.getElementById("nav");
+tabs.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>show(i);nav.appendChild(b)});
+function show(i){tabs.forEach((_,j)=>{document.getElementById("p"+j).classList.toggle("show",i==j);nav.children[j].classList.toggle("on",i==j)})}
+show(0);
+
+const cards=[["IPアドレス\n(IP address)","网络上每台设备的编号；IPv4 是 32 位，点分十进制 4 段"],["ネットワーク部 / ホスト部\n(network part / host part)","网络部：哪个网；主机部：网里的哪台机器"],["サブネットマスク\n(subnet mask)","子网掩码：1 的部分是网络部、0 的部分是主机部"],["CIDR（サイダー）\n(Classless Inter-Domain Routing)","无类别写法：IP 后写 /网络部位数，如 /26"],["ネットワークアドレス\n(network address)","网络地址：主机部全 0，= IP AND 掩码"],["ブロードキャストアドレス\n(broadcast address)","广播地址：主机部全 1，发给网内所有人"],["ループバックアドレス\n(loopback address)","环回地址 127.0.0.1：指自己这台机器"],["オクテット\n(octet)","8 位一段；IPv4 有 4 个オクテット"],["グローバル IP アドレス\n(global IP address)","公网地址：全世界唯一"],["プライベート IP アドレス\n(private IP address)","私有地址：10/8、172.16/12、192.168/16，只在内部用"],["NAT（ナット）\n(Network Address Translation)","私有 IP ↔ 公网 IP 一对一转换"],["NAPT（ナプト）・IPマスカレード\n(IP masquerade)","IP + 端口号一起转换，多台设备共用 1 个公网 IP"],["ポート番号\n(port number)","端口号 0〜65535：区分同一台机器上的程序/连接"],["DNS\n(Domain Name System)","域名系统：把域名翻成 IP 地址"],["ドメイン名\n(domain name)","域名，如 www.example.co.jp，从右往左分层"],["フルリゾルバ / キャッシュサーバ\n(full resolver / cache server)","DNS 缓存服务器：替电脑从根开始一层层问，并缓存结果"],["ルートサーバ\n(root server)","DNS 最顶层的服务器"],["DHCP","自动给设备分配 IP 地址、掩码、默认网关、DNS 地址"],["デフォルトゲートウェイ\n(default gateway)","默认网关：发往子网外的数据先交给它（路由器）"],["IPv6","128 位，16 进制 8 段，:: 省略连续 0（只能用一次）"],["無線LAN（むせん）\n(wireless LAN)","无线局域网，IEEE 802.11 系列（Wi-Fi）"],["アクセスポイント\n(access point)","无线 LAN 的接入点（无线路由器）"],["SSID / ESSID\n(service set identifier)","无线网络的名字"],["SSID ステルス\n(SSID stealth)","不广播 SSID，只是隐藏，不是加密"],["CSMA/CA\n(collision avoidance)","无线 LAN 访问控制：发前监听 + 随机等待，事前回避冲突"],["CSMA/CD\n(collision detection)","有线以太网：边发边检测冲突，冲突后重发"],["WPA2 / WPA3","无线 LAN 加密方式；WPA2 用 AES，WPA3 更新更安全；WEP 已被破解"],["5G の三つの特徴","eMBB 高速大容量・URLLC 超高信頼低遅延・mMTC 多数同時接続"],["超低遅延（ちょうていちえん）\n(URLLC)","自动驾驶、远程手术需要的 5G 特征"],["多数同時接続（たすうどうじせつぞく）\n(mMTC)","大量 IoT 设备同时连接的 5G 特征"],["ローカル 5G\n(local 5G)","企业在自己的工厂等场地自建的 5G 网络"],["ハンドオーバー\n(handover)","移动中通信从一个基站切换到另一个基站"],["テザリング\n(tethering)","把手机当路由器给电脑等上网"],["MVNO（仮想移動体通信事業者）\n(Mobile Virtual Network Operator)","没有自己基站、借用大运营商网络的通信公司"],["IoT（モノのインターネット）\n(Internet of Things)","物联网：让各种东西连网、收集数据、远程控制"],["アクチュエータ\n(actuator)","执行器：按指令做动作（开阀门、转电机）"],["エッジコンピューティング\n(edge computing)","在设备附近处理数据：低延迟、减少通信量"],["LPWA\n(Low Power Wide Area)","省电、广域（数 km〜数十 km）、低速的 IoT 通信"],["BLE\n(Bluetooth Low Energy)","蓝牙省电版，近距离；也用于ビーコン (beacon)"],["文字列\n(string)","字符串；FE 伪代码里当作文字型の配列，下标从 1"],["回文（かいぶん）\n(palindrome)","正读反读一样；左右两个指针往中间比较"]];
+let ci=0,sh=false,known=0,miss=[];
+function rc(){const c=document.getElementById("fc");if(ci>=cards.length){c.textContent="完成";document.getElementById("fcn").textContent="";document.getElementById("fcs").textContent="记得 "+known+" / "+cards.length+(miss.length?"；错题本："+miss.join("、"):"");return}c.textContent=sh?cards[ci][1]:cards[ci][0];document.getElementById("fcn").textContent=(ci+1)+"/"+cards.length+(sh?"":"（点卡片翻面）")}
+document.getElementById("fc").onclick=()=>{sh=!sh;rc()};
+function nx(k){if(ci>=cards.length)return;if(k)known++;else{miss.push(cards[ci][0]);logRec({kind:"card",no:ci+1,term:cards[ci][0],meaning:cards[ci][1]})}ci++;sh=false;rc()}
+document.getElementById("fk").onclick=()=>nx(1);document.getElementById("fn").onclick=()=>nx(0);rc();
+
+const Q=[
+["IP アドレス 192.168.1.130、サブネットマスク 255.255.255.192 のホストが属するネットワークのネットワークアドレスはどれか。",["192.168.1.0","192.168.1.64","192.168.1.128","192.168.1.192"],2,"第 4 段：130 = 10000010，192 = 11000000，AND → 10000000 = 128。快法：块大小 256 − 192 = 64，子网从 0・64・128・192 开始，130 落在 128〜191。"],
+["サブネットマスクが 255.255.255.224 のとき、一つのサブネットでホストに割り当てることができる IP アドレスの数は最大幾つか。",["14","30","32","62"],1,"224 = 11100000，主机部 5 位 → 2⁵ − 2 = 30。减去的 2 个是ネットワークアドレス（全 0）和ブロードキャストアドレス（全 1）。32 是忘了减 2。"],
+["次の IP アドレスのうち、プライベート IP アドレス（private IP address）はどれか。",["11.0.0.1","172.20.1.1","172.32.0.1","192.169.1.1"],1,"私有地址只有 10.0.0.0/8、172.16.0.0〜172.31.255.255、192.168.0.0/16。172.20 在 16〜31 之间 → 私有。172.32 超出了，192.169 第 2 段不是 168，11 不是 10。"],
+["IP アドレス 10.1.2.3、サブネットマスク 255.255.254.0 のホストと同じサブネットに属するものはどれか。",["10.1.0.5","10.1.1.255","10.1.3.200","10.1.4.1"],2,"/23：不是 255 的是第 3 段 254，块大小 256 − 254 = 2，子网第 3 段从 0・2・4…开始。10.1.2.3 属于 10.1.2.0〜10.1.3.255，所以 10.1.3.200 同一子网。"],
+["NAPT（IP マスカレード, IP masquerade）の説明として、適切なものはどれか。",["ドメイン名と IP アドレスを対応付ける","ネットワークに接続した端末に IP アドレスなどを自動的に割り当てる","プライベート IP アドレスとポート番号の組を、グローバル IP アドレスとポート番号の組に変換し、複数の端末が一つのグローバル IP アドレスを共有できるようにする","IP アドレスから MAC アドレスを求める"],2,"「ポート番号も変換」「複数の端末で一つのグローバル IP アドレスを共有」＝ NAPT。ア 是 DNS，イ 是 DHCP，エ 是 ARP。"],
+["DNS の役割として、適切なものはどれか。",["ドメイン名から IP アドレスを求める","IP アドレスを端末に自動で割り当てる","電子メールを利用者のメールボックスから受信する","時刻を同期する"],0,"DNS（Domain Name System）＝ 名字 → IP 地址。イ 是 DHCP，ウ 是 POP3/IMAP，エ 是 NTP。"],
+["IPv6 アドレスの長さは何ビットか。",["32","48","64","128"],3,"IPv6 = 128 位（16 进制 8 段）。IPv4 = 32 位，MAC 地址 = 48 位。"],
+["無線 LAN のアクセス制御方式で、送信前に他の端末が通信していないことを確認し、さらにランダムな時間待ってから送信することで衝突を回避する方式はどれか。",["CSMA/CA","CSMA/CD","トークンパッシング（token passing）","TDMA"],0,"「衝突を回避」＝ CA（collision avoidance），无线 LAN 用。CSMA/CD 是有线以太网的「衝突を検出」。トークンパッシング 是拿到令牌才能发。"],
+["LPWA（Low Power Wide Area）の特徴として、適切なものはどれか。",["通信速度は低いが、消費電力が少なく、数 km から数十 km の広い範囲で通信できる","数 Gbps の高速通信で、4K 動画の配信に適している","通信距離は数十 m 程度で、ヘッドホンやマウスの接続に使われる","光ファイバを用いた有線通信である"],0,"LPWA = 低消費電力・広域・低速，IoT 传感器用。イ 是 5G 的 eMBB，ウ 是 Bluetooth。"],
+["5G の特徴のうち、自動運転や遠隔手術などで特に求められるものはどれか。",["超高速・大容量（eMBB）","超高信頼・低遅延（URLLC）","多数同時接続（mMTC）","省電力・広域（LPWA）"],1,"自动驾驶、远程手术最怕延迟 → 超高信頼・低遅延（URLLC）。eMBB 是看高清视频，mMTC 是大量传感器同时连接；LPWA 不是 5G 的三个特征之一。"]];
+let qi=0,sc=0,wr=[];
+function rq(){const d=document.getElementById("q");if(qi>=Q.length){d.innerHTML="<h3>得分 "+sc+" / "+Q.length+"</h3>"+(wr.length?"<p>错题：第 "+wr.join("、")+" 题</p>":"<p>全对</p>");return}
+const x=Q[qi];d.innerHTML="<p><b>第 "+(qi+1)+" 题：</b>"+x[0]+"</p>";
+x[1].forEach((o,i)=>{const b=document.createElement("button");b.className="opt";b.textContent=KANA[i]+". "+o;b.onclick=()=>{if(d.dataset.done==qi)return;d.dataset.done=qi;const bs=d.querySelectorAll(".opt");bs[x[2]].classList.add("ok");const ok=i==x[2];if(ok)sc++;else{b.classList.add("ng");wr.push(qi+1)}
+logRec({kind:"quiz",no:qi+1,stem:x[0].replace(/<br>/g," "),options:x[1].map((t,k)=>KANA[k]+". "+t),chosen:KANA[i]+". "+o,answer:KANA[x[2]]+". "+x[1][x[2]],explanation:x[3],correct:ok});
+if(!ok)d.insertAdjacentHTML("beforeend","<div class='exp'>"+x[3]+"</div>");else d.insertAdjacentHTML("beforeend","<div class='exp'>✓ 正确</div>");const n=document.createElement("button");n.textContent="下一题";n.onclick=()=>{qi++;rq()};d.appendChild(n)};d.appendChild(b)})}
+rq();
+
+const bd=document.getElementById("b");const BO=["j = 3、返却値 4","j = 4、返却値 4","j = 4、返却値 3","j = 5、返却値 1"];const BA=1;let bDone=false;
+BO.forEach((o,i)=>{const b=document.createElement("button");b.className="opt";b.textContent=KANA[i]+". "+o;b.onclick=()=>{if(bDone)return;bDone=true;bd.querySelectorAll(".opt")[BA].classList.add("ok");if(i!=BA)b.classList.add("ng");
+logRec({kind:"quiz",no:"B1",stem:"科目B 文字列探索：text=ABAABAB、pat=ABAB（要素番号1から）で search を実行。i=1 で while を抜けた直後の j と返却値の組合せは？",options:BO.map((t,k)=>KANA[k]+". "+t),chosen:KANA[i]+". "+o,answer:KANA[BA]+". "+BO[BA],explanation:"i=1: A=A, B=B, A=A, text[4]=A≠pat[4]=B → j=4 で終了。i=2: B≠A → j=1。i=3: A=A, text[4]=A≠B → j=2。i=4: ABAB 全一致 → j=5 > 4 → return 4。",correct:i==BA});
+bd.insertAdjacentHTML("beforeend","<div class='exp'>答案 イ（j = 4、返却値 4）。<pre> i | 比较（text[i+j−1] vs pat[j]）              | 抜けた時の j\n 1 | A=A ✓, B=B ✓, A=A ✓, text[4]=A vs B ✗ | 4（j ≤ 4 なので未発見）\n 2 | text[2]=B vs A ✗                      | 1\n 3 | text[3]=A=A ✓, text[4]=A vs B ✗        | 2\n 4 | A ✓, B ✓, A ✓, B ✓                     | 5 > 4 → return 4</pre>ア 是把「对上了 3 个」当成 j=3（j 从 1 开始，对上 3 个后 j=4）；ウ 是把 i=1 那次部分一致后以为下一次从 i=3 开始就对上；エ 是以为 i=1 就找到了。</div>")};bd.appendChild(b)});
+</script>
+<script>(function(){var n=document.getElementById("nav"),b=n.children[n.children.length-1];b.addEventListener("click",function(){FELog.render(document.getElementById("fl"),LOG_DAY)})})();</script></body></html>
