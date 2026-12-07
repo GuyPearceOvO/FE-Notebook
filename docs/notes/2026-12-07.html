@@ -1,0 +1,850 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FE 12/7 知识点详解：脅威・マルウェア・攻撃手法 + 連結リスト</title>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--muted:#666;--bd:#ccc;--code:#f4f4f4;--acc:#2b6cb0;
+--cds-text-primary:#1a1a1a;--cds-text-secondary:#666;--cds-chart-axis:#777;--cds-chart-grid:#e2e2e2;--cds-chart-categorical-1:#2b6cb0;--cds-chart-categorical-2:#c05621;--cds-chart-categorical-3:#2f855a;--cds-chart-status-critical:#c53030;--cds-chart-status-good:#2f855a;--cds-chart-reference-tint:#f2f4f7}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1b1b;--fg:#eee;--muted:#aaa;--bd:#555;--code:#262626;--acc:#63b3ed;
+--cds-text-primary:#eee;--cds-text-secondary:#aaa;--cds-chart-axis:#999;--cds-chart-grid:#3a3a3a;--cds-chart-categorical-1:#63b3ed;--cds-chart-categorical-2:#f6ad55;--cds-chart-categorical-3:#68d391;--cds-chart-status-critical:#fc8181;--cds-chart-status-good:#68d391;--cds-chart-reference-tint:#252a31}}
+html{background:var(--bg)}body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans CJK SC",sans-serif;max-width:780px;margin:0 auto;padding:16px;line-height:1.7;color:var(--fg);background:var(--bg)}
+a{color:var(--acc)}h1{font-size:1.5em;line-height:1.35}h2{margin-top:1.8em;border-bottom:1px solid var(--bd);padding-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:10px 0;display:block;overflow-x:auto}td,th{border:1px solid var(--bd);padding:6px 8px;text-align:left;font-size:14px;vertical-align:top}th{background:var(--code)}
+pre{background:var(--code);padding:10px;border-radius:8px;overflow:auto;font-size:13px}code{font-family:ui-monospace,Menlo,Consolas,monospace}
+figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{font-size:12px;color:var(--muted);text-align:center}
+.top{font-size:13px;color:var(--muted)}.math{overflow-x:auto;padding:6px 0}
+</style></head><body>
+<p class="top"><a href="../index.html">← 目录</a> · <a href="../quiz/2026-12-07.html">去做题（闪卡 / 小测）</a></p>
+<h1>FE 12/7 知识点详解：脅威・マルウェア・攻撃手法 + 連結リスト</h1>
+<p>对应笔记第6章（情報セキュリティ）的脅威・マルウェア・攻撃手法，科目B 练連結リスト（链表）。先读这份再去做 12/7 的闪卡和小测。片假名术语都附了英文原词。</p>
+<h2>核心记忆（先背这几条）</h2>
+<p>今天讲的是「坏人怎么攻击电脑和网站」。先记住下面这些词，后面每一节都会展开。</p>
+<ul>
+<li><strong>リスク = 脅威 × 脆弱性 × 資産価値</strong>：脅威 (threat) 是「坏人/坏事」，脆弱性 (vulnerability) 是「自己的漏洞」，两个碰上才有风险。</li>
+<li><strong>CIA</strong>：機密性 (confidentiality) = 不让别人看；完全性 (integrity) = 不让别人改；可用性 (availability) = 想用的时候能用。</li>
+<li><strong>ウイルス (virus) 要宿主、ワーム (worm) 自己传、トロイの木馬 (Trojan horse) 装成好软件、ランサムウェア (ransomware) 加密后要钱</strong>。</li>
+<li><strong>パスワードリスト攻撃 (password list attack)</strong> = 拿别的网站泄露的「ID+密码」来试 → 怪「多个网站用同一个密码」。</li>
+<li><strong>SQLインジェクション (SQL injection)</strong> 攻数据库 → 用 プレースホルダ (placeholder)；<strong>XSS</strong> 让别人浏览器跑脚本 → 用 エスケープ (escape)；<strong>CSRF</strong> 借用户的登录身份偷偷发请求 → 用 トークン (token)。</li>
+<li><strong>DoS / DDoS</strong> = 塞满服务器让它没法用（打的是可用性）。<strong>ゼロデイ攻撃 (zero-day attack)</strong> = 补丁出来之前就被攻击。</li>
+<li>科目B <strong>連結リスト (linked list)</strong>：插入/删除只改「下一个是谁」的指针，不用挪数据。</li>
+</ul>
+<h2>1 安全的基本账本：脅威・脆弱性・リスク</h2>
+<p><strong>情報セキュリティ (information security) 是什么</strong>：保护「信息」不被偷看、不被乱改、需要时能用。今天要学的所有攻击，本质上都是在破坏这三件事中的某一件。</p>
+<p><strong>生活例子</strong>：家里有现金（資産），外面有小偷（脅威），窗户没锁（脆弱性）。只有「值钱的东西 + 小偷 + 没锁的窗」三个同时存在，才真的可能被偷，这个「可能被偷」就是リスク (risk)。</p>
+<h3>1.1 三个词的关系</h3>
+<figure><svg viewBox="0 0 760 296" role="img" aria-label="脅威碰上脆弱性，资产才会受损：这就是リスク" font-size="13"><defs><marker id="risk-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker></defs><text x="24" y="34" font-size="15" font-weight="600" fill="var(--cds-text-primary)">脅威碰上脆弱性，资产才会受损：这就是リスク</text><g><rect x="24" y="64" width="208" height="72" rx="8" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="128" y="88" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">脅威 (threat)</text><text x="128" y="106" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">会带来坏事的东西</text><text x="128" y="122" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">病毒、黑客、地震、误操作</text></g><g><rect x="276" y="64" width="208" height="72" rx="8" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="380" y="88" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">脆弱性 (vulnerability)</text><text x="380" y="106" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">自己身上的弱点</text><text x="380" y="122" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">没打补丁、弱密码、没上锁</text></g><g><rect x="528" y="64" width="208" height="72" rx="8" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="632" y="88" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">情報資産 (asset)</text><text x="632" y="106" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">值得保护的东西</text><text x="632" y="122" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">客户数据、服务器、电脑</text></g><text x="254" y="105" text-anchor="middle" font-size="18" fill="var(--cds-text-secondary)">×</text><text x="506" y="105" text-anchor="middle" font-size="18" fill="var(--cds-text-secondary)">×</text><g fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"><path d="M128 136V160H300V196" marker-end="url(#risk-arrow)"></path><path d="M380 136V196" marker-end="url(#risk-arrow)"></path><path d="M632 136V160H460V196" marker-end="url(#risk-arrow)"></path></g><g><rect x="190" y="198" width="380" height="72" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><text x="380" y="222" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">リスク (risk)：三者同时存在才发生</text><text x="380" y="242" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">对策：最直接的是堵住脆弱性</text><text x="380" y="258" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">（脅威往往控制不了）</text></g></svg><figcaption>リスク · 脅威碰上脆弱性，资产才会受损</figcaption></figure>
+<div class="math"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>リスク</mtext><mo>=</mo><mtext>情報資産の価値</mtext><mo>×</mo><mtext>脅威</mtext><mo>×</mo><mtext>脆弱性</mtext></mrow><annotation encoding="application/x-tex">\text{リスク} = \text{情報資産の価値} \times \text{脅威} \times \text{脆弱性}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">リスク</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord text"><span class="mord cjk_fallback">情報資産の価値</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord text"><span class="mord cjk_fallback">脅威</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">脆弱性</span></span></span></span></span></span></div>
+<ul>
+<li><strong>脅威 (threat)</strong>：会带来坏事的东西。分三类：人的脅威（误操作、内部人带走数据、被骗说出密码）、技術的脅威（病毒、非法入侵）、物理的脅威（地震、火灾、电脑被偷）。</li>
+<li><strong>脆弱性 (vulnerability)</strong>：自己身上的弱点。比如程序的バグ (bug)、セキュリティホール (security hole，安全漏洞)、没打セキュリティパッチ (security patch，安全补丁)、弱密码、员工安全意识低。</li>
+<li>考试常问「次のうち脆弱性に当たるもの」：选「没打补丁的 OS」「弱密码」这种<strong>自身的问题</strong>；「ウイルス」「攻撃者」「地震」是<strong>脅威</strong>。</li>
+</ul>
+<h3>1.2 CIA：要守住的三件事</h3>
+<table>
+<thead>
+<tr>
+<th>要素</th>
+<th>意思</th>
+<th>被破坏的例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>機密性 (confidentiality)</td>
+<td>只有被允许的人能看</td>
+<td>客户名单被泄露</td>
+</tr>
+<tr>
+<td>完全性 (integrity)</td>
+<td>内容正确、没被偷偷改</td>
+<td>网页被篡改、转账金额被改</td>
+</tr>
+<tr>
+<td>可用性 (availability)</td>
+<td>需要的时候随时能用</td>
+<td>DoS 攻击让网站打不开</td>
+</tr>
+</tbody></table>
+<p>除了 CIA，标准里还加了四个：<strong>真正性 (authenticity)</strong>「确实是本人/真东西」、<strong>責任追跡性 (accountability)</strong>「能查出是谁干的」、<strong>否認防止 (non-repudiation)</strong>「事后不能抵赖说不是我」、<strong>信頼性 (reliability)</strong>「按预期稳定工作」。考试会给一个场景问「对应哪个性质」，按上表的「被破坏的例子」去对。</p>
+<h2>2 マルウェア：恶意软件家族</h2>
+<p><strong>是什么</strong>：マルウェア (malware) = malicious（恶意的）+ software，所有「坏软件」的总称。「病毒」只是其中一种，日常说的「中毒」在考试里要分得更细。</p>
+<p><strong>生活例子</strong>：ウイルス像流感病毒，必须附在别人身上（宿主文件）才能活；ワーム像会自己爬的虫子，不用别人带；トロイの木馬就是特洛伊木马的故事，伪装成礼物骗你搬进城。</p>
+<figure><svg viewBox="0 0 760 384" role="img" aria-label="マルウェア按两个角度分：怎么传播、进来后做什么" font-size="13"><text x="24" y="34" font-size="15" font-weight="600" fill="var(--cds-text-primary)">マルウェア按两个角度分：怎么传播、进来后做什么</text><g><rect x="24" y="56" width="240" height="304" rx="8" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"></rect><text x="144" y="80" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">怎么进来・怎么扩散</text><rect x="40" y="96" width="208" height="72" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.08" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25"></rect><text x="144" y="120" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">ウイルス</text><text x="144" y="136" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">virus</text><text x="144" y="152" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">寄生在别的文件里，要宿主</text><rect x="40" y="184" width="208" height="72" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.08" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25"></rect><text x="144" y="208" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">ワーム</text><text x="144" y="224" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">worm</text><text x="144" y="240" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">自己复制，顺着网络传播</text><rect x="40" y="272" width="208" height="72" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.08" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25"></rect><text x="144" y="296" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">トロイの木馬</text><text x="144" y="312" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">Trojan horse</text><text x="144" y="328" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">装成好软件，不自我复制</text></g><g><rect x="280" y="56" width="456" height="304" rx="8" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"></rect><text x="508" y="80" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">进来以后干什么</text><rect x="296" y="96" width="204" height="72" rx="8" fill="var(--cds-chart-categorical-2)" fill-opacity="0.08" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></rect><text x="398" y="120" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">ランサムウェア</text><text x="398" y="136" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">ransomware</text><text x="398" y="152" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">把文件加密，要赎金</text><rect x="516" y="96" width="204" height="72" rx="8" fill="var(--cds-chart-categorical-2)" fill-opacity="0.08" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></rect><text x="618" y="120" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">スパイウェア</text><text x="618" y="136" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">spyware</text><text x="618" y="152" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">偷偷收集信息发出去</text><rect x="296" y="184" width="204" height="72" rx="8" fill="var(--cds-chart-categorical-2)" fill-opacity="0.08" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></rect><text x="398" y="208" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">キーロガー</text><text x="398" y="224" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">keylogger</text><text x="398" y="240" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">记录键盘输入，偷密码</text><rect x="516" y="184" width="204" height="72" rx="8" fill="var(--cds-chart-categorical-2)" fill-opacity="0.08" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></rect><text x="618" y="208" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">ボット</text><text x="618" y="224" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">bot</text><text x="618" y="240" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">变成肉鸡，受远程指挥</text><rect x="296" y="272" width="204" height="72" rx="8" fill="var(--cds-chart-categorical-2)" fill-opacity="0.08" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></rect><text x="398" y="296" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">バックドア</text><text x="398" y="312" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">backdoor</text><text x="398" y="328" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">留个后门，方便再进来</text><rect x="516" y="272" width="204" height="72" rx="8" fill="var(--cds-chart-categorical-2)" fill-opacity="0.08" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></rect><text x="618" y="296" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">ルートキット</text><text x="618" y="312" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">rootkit</text><text x="618" y="328" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">隐藏入侵痕迹的工具包</text></g></svg><figcaption>マルウェア · 左边按「怎么传播」，右边按「进来后干什么」</figcaption></figure>
+<h3>2.1 最常比的三个：ウイルス・ワーム・トロイの木馬</h3>
+<table>
+<thead>
+<tr>
+<th>种类</th>
+<th>需要宿主吗</th>
+<th>会自我复制吗</th>
+<th>记法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ウイルス (virus)</td>
+<td>要，寄生在程序或文档里</td>
+<td>会</td>
+<td>像流感，要附在别人身上</td>
+</tr>
+<tr>
+<td>ワーム (worm)</td>
+<td>不要，自己就是独立程序</td>
+<td>会，通过网络自己扩散</td>
+<td>虫子自己爬</td>
+</tr>
+<tr>
+<td>トロイの木馬 (Trojan horse)</td>
+<td>不要</td>
+<td><strong>不会</strong></td>
+<td>装成正常软件骗你安装</td>
+</tr>
+</tbody></table>
+<h3>2.2 其他常考的</h3>
+<ul>
+<li><strong>マクロウイルス (macro virus)</strong>：藏在 Word / Excel 的マクロ (macro，自动执行的小程序) 里，打开文档就运行。</li>
+<li><strong>ランサムウェア (ransomware)</strong>：把文件加密或锁屏，要求付「身代金」(ransom，赎金)。最有效的对策是<strong>离线保存的バックアップ (backup)</strong>。</li>
+<li><strong>ボット (bot)</strong>：被感染的电脑听攻击者的 <strong>C&amp;Cサーバ (command and control server，指挥服务器)</strong> 指挥；很多台连起来叫ボットネット (botnet)，用来发 DDoS 或垃圾邮件。</li>
+<li><strong>ルートキット (rootkit)</strong>：入侵以后用来隐藏痕迹、保住管理员权限的一套工具。</li>
+<li><strong>ファイルレスマルウェア (fileless malware)</strong>：不在硬盘上留文件，只在内存里借用 PowerShell 等正规工具干坏事，传统杀毒软件不容易发现。</li>
+<li><strong>スケアウェア (scareware)</strong>：弹窗吓你「电脑中毒了！」，骗你买假的杀毒软件。</li>
+</ul>
+<h3>2.3 怎么发现、怎么处理</h3>
+<ul>
+<li><strong>パターンマッチング方式 (pattern matching)</strong>：杀毒软件拿パターンファイル (pattern file，已知病毒的特征库) 去比对。只能抓<strong>已知</strong>病毒，所以特征库要经常更新。</li>
+<li><strong>ビヘイビア法 (behavior method)</strong>：不看长相，看「行为」可不可疑（比如突然大量加密文件），能抓<strong>未知</strong>病毒。也叫动态ヒューリスティック法 (heuristic method)。</li>
+<li><strong>サンドボックス (sandbox)</strong>：在隔离的环境里先运行可疑程序，看它干什么。</li>
+<li>发现感染后第一步：<strong>先断网（从网络隔离）</strong>，再报告管理员。不要自己先删文件或关机，会丢掉调查线索。考试常问「最初に行うべきこと」。</li>
+</ul>
+<h2>3 骗人的攻击：ソーシャルエンジニアリング</h2>
+<p><strong>是什么</strong>：ソーシャルエンジニアリング (social engineering) = 不靠技术，靠<strong>骗人</strong>拿到密码或信息。人往往是安全里最弱的一环。</p>
+<p><strong>生活例子</strong>：有人打电话说「我是 IT 部门的，系统升级需要你的密码」，你一说，再强的防火墙也没用了。</p>
+<table>
+<thead>
+<tr>
+<th>手法</th>
+<th>怎么骗</th>
+<th>记法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>なりすまし電話 (pretexting)</td>
+<td>冒充上司、IT 部门打电话要密码</td>
+<td>假身份</td>
+</tr>
+<tr>
+<td>ショルダーハッキング (shoulder hacking)</td>
+<td>在背后偷看你输入密码</td>
+<td>肩膀后面看</td>
+</tr>
+<tr>
+<td>トラッシング (trashing)</td>
+<td>翻垃圾桶找写着密码、客户信息的纸</td>
+<td>trash = 垃圾</td>
+</tr>
+<tr>
+<td>フィッシング (phishing)</td>
+<td>发假邮件，引到<strong>仿冒网站</strong>输入账号密码、信用卡号</td>
+<td>钓鱼</td>
+</tr>
+<tr>
+<td>スピアフィッシング (spear phishing)</td>
+<td>针对特定的人或公司定制的钓鱼邮件</td>
+<td>spear = 鱼叉，瞄准一条</td>
+</tr>
+<tr>
+<td>標的型攻撃 (targeted attack)</td>
+<td>盯住某个组织，长期潜伏偷情报，常用伪装成业务往来的邮件</td>
+<td>有目标、时间长</td>
+</tr>
+<tr>
+<td>水飲み場型攻撃 (watering hole attack)</td>
+<td>先黑掉<strong>目标常去的网站</strong>，等目标访问时感染</td>
+<td>狮子在水坑边等猎物</td>
+</tr>
+<tr>
+<td>ビジネスメール詐欺 (BEC, business email compromise)</td>
+<td>冒充老板或客户发邮件，让财务转钱到骗子账户</td>
+<td>骗转账</td>
+</tr>
+<tr>
+<td>ワンクリック詐欺 (one-click fraud)</td>
+<td>点一下链接就显示「已注册，请付款」</td>
+<td>一点就要钱</td>
+</tr>
+</tbody></table>
+<p><strong>对策</strong>：员工安全教育、不把密码写在纸上、文件用碎纸机 (シュレッダー, shredder) 处理、电话里要密码一律不给、转账要用另一个渠道再确认。</p>
+<blockquote>
+<p>标的型攻撃 vs 水飲み場型攻撃：都是「有目标」，区别是<strong>主动找上门（发邮件）<strong>还是</strong>在目标常去的地方等</strong>。</p>
+</blockquote>
+<h2>4 猜密码的攻击</h2>
+<p><strong>是什么</strong>：账号密码是最常见的「门锁」，这一类攻击都在想办法猜中或者拿到密码。</p>
+<p><strong>生活例子</strong>：小偷想开一个 4 位数密码锁：从 0000 试到 9999 是「総当たり」；先试生日、1234 这种常见的是「辞書攻撃」；拿着从别的小区偷来的「门牌号+密码」清单来试是「パスワードリスト攻撃」。</p>
+<table>
+<thead>
+<tr>
+<th>攻击</th>
+<th>固定什么、换什么</th>
+<th>对策</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ブルートフォース攻撃 (brute force) / 総当たり攻撃</td>
+<td>固定 ID，把<strong>所有可能的密码</strong>都试一遍</td>
+<td>连续失败就锁账号 (アカウントロック, account lockout)、密码设长</td>
+</tr>
+<tr>
+<td>辞書攻撃 (dictionary attack)</td>
+<td>固定 ID，只试<strong>常用单词、常见密码</strong></td>
+<td>不用单词和生日当密码</td>
+</tr>
+<tr>
+<td>リバースブルートフォース攻撃 (reverse brute force)</td>
+<td><strong>固定一个常用密码</strong>（如 123456），换着 ID 试</td>
+<td>账号锁定<strong>防不住</strong>（每个 ID 只失败一次）→ 禁止弱密码</td>
+</tr>
+<tr>
+<td>パスワードスプレー攻撃 (password spray)</td>
+<td>和上面类似，少量常用密码 × 大量 ID，慢慢试</td>
+<td>同上 + 多要素認証</td>
+</tr>
+<tr>
+<td>パスワードリスト攻撃 (password list attack) / クレデンシャルスタッフィング (credential stuffing)</td>
+<td>拿<strong>别的网站泄露的 ID+密码组合</strong>来登录</td>
+<td><strong>不同网站用不同密码</strong>、多要素認証</td>
+</tr>
+<tr>
+<td>レインボーテーブル攻撃 (rainbow table)</td>
+<td>用事先算好的「哈希值→原密码」对照表，从泄露的哈希值反查密码</td>
+<td>哈希前加ソルト (salt，每人不同的随机串)</td>
+</tr>
+</tbody></table>
+<p><strong>多要素認証 (multi-factor authentication, MFA)</strong>：密码（知道的东西）+ 手机验证码（拥有的东西）+ 指纹（身体特征）中用两种以上。密码就算被猜中，也登不进去，对上面几乎所有攻击都有效。</p>
+<blockquote>
+<p>区分口诀：<strong>「改密码试」= 総当たり/辞書</strong>，<strong>「改 ID 试」= リバース</strong>，<strong>「别处泄露的组合」= パスワードリスト</strong>。</p>
+</blockquote>
+<h2>5 攻击网站：利用 Web 应用漏洞</h2>
+<p><strong>是什么</strong>：网站会接收用户输入（搜索框、留言、登录表单）。如果程序不检查输入就直接拿去用，攻击者就能把「代码」伪装成「数据」塞进来。</p>
+<p><strong>生活例子</strong>：银行柜台让你填单子，柜员照着单子上的字念给金库：「取出 100 元」。有人写「取出 100 元，并且打开所有保险柜」，柜员照念不误。这就是 SQLインジェクション的样子。</p>
+<figure><svg viewBox="0 0 760 388" role="img" aria-label="三种 Web 攻击，区别在坏东西最后在哪里起作用" font-size="13"><defs><marker id="web-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker></defs><text x="24" y="34" font-size="15" font-weight="600" fill="var(--cds-text-primary)">三种 Web 攻击，区别在「坏东西最后在哪里起作用」</text><g><text x="24" y="72" font-weight="600" fill="var(--cds-text-primary)">SQLインジェクション (SQL injection)：受害的是数据库</text><g fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"><path d="M184 112H298" marker-end="url(#web-arrow)"></path><path d="M460 112H574" marker-end="url(#web-arrow)"></path></g><rect x="24" y="84" width="160" height="56" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="104" y="108" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">攻撃者</text><text x="104" y="124" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">在输入框填特殊字符</text><text x="242" y="104" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">' OR '1'='1</text><rect x="300" y="84" width="160" height="56" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="380" y="108" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">Web アプリ</text><text x="380" y="124" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">把输入直接拼进 SQL</text><text x="518" y="104" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">执行被改的 SQL</text><rect x="576" y="84" width="160" height="56" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><text x="656" y="108" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">データベース</text><text x="656" y="124" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">数据被偷看、删除</text></g><g><text x="24" y="184" font-weight="600" fill="var(--cds-text-primary)">クロスサイトスクリプティング (XSS)：脚本在受害者的浏览器里运行</text><g fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"><path d="M184 224H298" marker-end="url(#web-arrow)"></path><path d="M460 224H574" marker-end="url(#web-arrow)"></path></g><rect x="24" y="196" width="160" height="56" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="104" y="220" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">攻撃者</text><text x="104" y="236" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">在留言板埋脚本</text><text x="242" y="216" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">&lt;script&gt;</text><rect x="300" y="196" width="160" height="56" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="380" y="220" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">脆弱な Web サイト</text><text x="380" y="236" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">原样显示留言</text><text x="518" y="216" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">脚本随页面下发</text><rect x="576" y="196" width="160" height="56" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><text x="656" y="220" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">用户的浏览器</text><text x="656" y="236" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">脚本运行，Cookie 被偷</text></g><g><text x="24" y="296" font-weight="600" fill="var(--cds-text-primary)">CSRF (cross-site request forgery)：借用已登录用户的身份</text><g fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"><path d="M184 336H298" marker-end="url(#web-arrow)"></path><path d="M460 336H574" marker-end="url(#web-arrow)"></path></g><rect x="24" y="308" width="160" height="56" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="104" y="332" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">攻撃者</text><text x="104" y="348" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">准备陷阱链接</text><text x="242" y="328" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">引诱点击</text><rect x="300" y="308" width="160" height="56" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="380" y="332" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">已登录的用户</text><text x="380" y="348" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">浏览器带着登录状态</text><text x="518" y="328" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">自动发请求</text><rect x="576" y="308" width="160" height="56" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><text x="656" y="332" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">正规的 Web 网站</text><text x="656" y="348" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">当成本人操作：转账等</text></g></svg><figcaption>三种 Web 攻击 · 高亮的方框是最后受害的地方</figcaption></figure>
+<h3>5.1 SQLインジェクション (SQL injection)</h3>
+<ul>
+<li>例：登录时程序拼出 <code>SELECT * FROM users WHERE id=&#39;输入&#39; AND pw=&#39;输入&#39;</code>。攻击者在 id 栏填 <code>&#39; OR &#39;1&#39;=&#39;1&#39; --</code>，条件永远为真，<code>--</code> 之后被当成注释，不用密码就登录了。</li>
+<li>对策：<strong>プレースホルダ (placeholder)</strong>，也叫バインド機構 (bind mechanism)：先把 SQL 的形状定死，输入只能当「数据」填进空位，不会被当成 SQL 执行。其次是エスケープ処理 (escape)。</li>
+</ul>
+<h3>5.2 クロスサイトスクリプティング (XSS, cross-site scripting)</h3>
+<ul>
+<li>攻击者把 <code>&lt;script&gt;</code> 埋在留言板这种「原样显示输入」的页面。别的用户打开页面时，脚本在<strong>他们自己的浏览器里</strong>运行，偷走 Cookie (cookie，保存登录状态的小数据)，攻击者就能冒充他们。</li>
+<li>对策：输出到页面时做<strong>エスケープ (escape)</strong>，把 <code>&lt;</code> 变成 <code>&amp;lt;</code>，让它只当文字显示、不会执行；Cookie 加 HttpOnly 属性，让脚本读不到。</li>
+</ul>
+<h3>5.3 CSRF (cross-site request forgery，クロスサイトリクエストフォージェリ)</h3>
+<ul>
+<li>用户已经登录了银行网站，又点了攻击者的陷阱链接。陷阱页面让浏览器自动向银行发「转账」请求，浏览器会自动带上登录 Cookie，银行以为是本人在操作。</li>
+<li>对策：表单里放一个<strong>每次都不同的随机トークン (token)</strong>，请求里没有正确的 token 就拒绝；转账这类重要操作再要求输入一次密码。</li>
+<li><strong>XSS 和 CSRF 的区别</strong>：XSS 是「<strong>脚本</strong>在受害者浏览器里跑」；CSRF 是「<strong>请求</strong>以受害者的身份发出」，攻击者连 Cookie 都不用拿到。</li>
+</ul>
+<h3>5.4 其他 Web 攻击</h3>
+<table>
+<thead>
+<tr>
+<th>攻击</th>
+<th>一句话</th>
+<th>对策</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ディレクトリトラバーサル (directory traversal)</td>
+<td>文件名里塞 <code>../../</code>，跑到不该去的目录读文件</td>
+<td>不让用户直接指定路径，检查 <code>../</code></td>
+</tr>
+<tr>
+<td>OSコマンドインジェクション (OS command injection)</td>
+<td>输入里混进 OS 命令，服务器照着执行了</td>
+<td>不把输入交给 shell 执行</td>
+</tr>
+<tr>
+<td>セッションハイジャック (session hijacking)</td>
+<td>偷到或猜到别人的セッションID (session ID)，冒充他</td>
+<td>会话 ID 用随机长串、登录后重新发、走 HTTPS</td>
+</tr>
+<tr>
+<td>バッファオーバフロー (buffer overflow)</td>
+<td>输入超过预留内存的长度，覆盖别的内存，执行恶意代码</td>
+<td>检查输入长度</td>
+</tr>
+<tr>
+<td>クリックジャッキング (clickjacking)</td>
+<td>把真网站透明地叠在假按钮上，诱你点</td>
+<td>禁止页面被别的网站嵌入</td>
+</tr>
+</tbody></table>
+<p><strong>WAF (web application firewall)</strong>：专门放在 Web 服务器前面，检查请求的<strong>内容</strong>，挡掉 SQLインジェクション、XSS 这类攻击。普通的ファイアウォール (firewall) 只看 IP 地址和端口号，看不到请求内容。</p>
+<h2>6 攻击网络和系统</h2>
+<p><strong>是什么</strong>：这一类不针对某个网页，而是针对通信线路、服务器本身，或者利用「漏洞刚公开、补丁还没打」的时间差。</p>
+<p><strong>生活例子</strong>：DoS 像一群人同时打电话占线，真正的客户打不进来；中間者攻撃像有人拦下你寄的信，拆开看完、改了再封好寄出去。</p>
+<h3>6.1 常考的网络攻击</h3>
+<table>
+<thead>
+<tr>
+<th>攻击</th>
+<th>一句话</th>
+<th>对策</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DoS攻撃 (denial of service)</td>
+<td>大量请求塞满服务器，让正常用户用不了（破坏<strong>可用性</strong>）</td>
+<td>限制同一来源的请求数</td>
+</tr>
+<tr>
+<td>DDoS攻撃 (distributed DoS)</td>
+<td>用很多台电脑（常是ボットネット）同时发，来源分散，很难挡</td>
+<td>专门的 DDoS 防护服务、CDN</td>
+</tr>
+<tr>
+<td>SYNフラッド攻撃 (SYN flood)</td>
+<td>只发 TCP 握手的第一步 SYN，不回应，服务器一直等，连接资源被耗光</td>
+<td>SYN cookie 等</td>
+</tr>
+<tr>
+<td>中間者攻撃 (man-in-the-middle, MITM)</td>
+<td>偷偷插在通信双方中间偷看或篡改，双方都没察觉</td>
+<td>TLS 加密 + 用証明書 (certificate) 确认对方</td>
+</tr>
+<tr>
+<td>DNSキャッシュポイズニング (DNS cache poisoning)</td>
+<td>往 DNS 服务器的缓存里塞假的「域名→IP」，用户被带到假网站</td>
+<td>DNSSEC、源端口随机化</td>
+</tr>
+<tr>
+<td>IPスプーフィング (IP spoofing)</td>
+<td>伪造发送方的 IP 地址</td>
+<td>入口处过滤不可能的来源地址</td>
+</tr>
+<tr>
+<td>リプレイ攻撃 (replay attack)</td>
+<td>录下正规的认证通信，原样再发一次冒充</td>
+<td>每次用不同的值（ワンタイムパスワード, one-time password 等）</td>
+</tr>
+<tr>
+<td>ポートスキャン (port scan)</td>
+<td>攻击前的侦察：挨个端口试，看哪些服务开着</td>
+<td>关掉不用的端口</td>
+</tr>
+<tr>
+<td>ゼロデイ攻撃 (zero-day attack)</td>
+<td>漏洞被发现、<strong>补丁还没出</strong>时就利用它</td>
+<td>多层防御、WAF、行为检测</td>
+</tr>
+<tr>
+<td>サイドチャネル攻撃 (side-channel attack)</td>
+<td>不破解算法，测处理时间、耗电、电磁波来推算密钥</td>
+<td>让处理时间和耗电不随数据变化</td>
+</tr>
+<tr>
+<td>サプライチェーン攻撃 (supply chain attack)</td>
+<td>先攻破安全较弱的合作公司或软件更新渠道，再借此进入目标</td>
+<td>管理委托方的安全水平</td>
+</tr>
+<tr>
+<td>クリプトジャッキング (cryptojacking)</td>
+<td>偷偷用别人的电脑挖虚拟货币</td>
+<td>监视 CPU 异常占用</td>
+</tr>
+</tbody></table>
+<h3>6.2 内部不正：不正のトライアングル (fraud triangle)</h3>
+<p>不只外部黑客，<strong>内部员工</strong>也是脅威。理论上「機会・動機・正当化」三个条件凑齐时，人就容易做坏事：</p>
+<ul>
+<li><strong>機会</strong> (opportunity)：能做到。比如权限太大、没人检查。</li>
+<li><strong>動機</strong> (motive / pressure)：想做。比如欠钱、对公司不满。</li>
+<li><strong>正当化</strong> (rationalization)：自己给自己找理由。比如「公司欠我的」「大家都这么做」。</li>
+</ul>
+<p>对策就是拿掉其中一个，最容易控制的是<strong>機会</strong>：権限を最小限にする（最小権限, least privilege）、操作日志 (ログ, log) 留存并检查、重要操作两个人确认。</p>
+<h2>7 科目B：連結リスト (linked list)</h2>
+<p><strong>是什么</strong>：把数据一个一个串起来的结构。每个<strong>要素</strong> (element，节点) 里放两样东西：<strong>值</strong> (val)，和<strong>下一个要素在哪里</strong> (next，参照/指针)。第一个要素的位置记在 <code>listHead</code> 里，最后一个要素的 next 是「未定義」(null，什么都不指)。</p>
+<p><strong>解决什么问题</strong>：数组 (配列, array) 要在中间插入，得把后面的元素全部往后挪一格；链表只要改两个 next。代价是不能直接跳到第 i 个，只能从头一个个往下走。</p>
+<p><strong>生活例子</strong>：寻宝游戏。每张纸条写着一个线索 +「下一张纸条藏在哪」。要在中间加一张新纸条，只需改前一张纸条上的「下一张在哪」，其他纸条都不用动。</p>
+<figure><svg viewBox="0 0 760 452" role="img" aria-label="連結リスト：插入和删除只改 next 指针" font-size="13"><defs><marker id="ll-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker><marker id="ll-arrow-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-categorical-1)"></path></marker></defs><text x="24" y="34" font-size="15" font-weight="600" fill="var(--cds-text-primary)">連結リスト：插入和删除都只改 next 指针，不挪数据</text><g><text x="24" y="68" font-weight="600" fill="var(--cds-text-primary)">① 结构：每个要素 = 值 (val) + 下一个在哪 (next)</text><text x="24" y="104" fill="var(--cds-text-primary)">listHead</text><path d="M90 100L128 100" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25" marker-end="url(#ll-arrow)"></path><g><rect x="130" y="80" width="48" height="40" rx="4" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="178" y="80" width="32" height="40" rx="4" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><circle cx="194" cy="100" r="3" fill="var(--cds-chart-axis)"></circle></g><path d="M194 100L248 100" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25" marker-end="url(#ll-arrow)"></path><g><rect x="250" y="80" width="48" height="40" rx="4" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="298" y="80" width="32" height="40" rx="4" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><circle cx="314" cy="100" r="3" fill="var(--cds-chart-axis)"></circle></g><path d="M314 100L368 100" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25" marker-end="url(#ll-arrow)"></path><g><rect x="370" y="80" width="48" height="40" rx="4" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="418" y="80" width="32" height="40" rx="4" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><circle cx="434" cy="100" r="3" fill="var(--cds-chart-axis)"></circle></g><text x="154" y="105" text-anchor="middle" fill="var(--cds-text-primary)">A</text><text x="274" y="105" text-anchor="middle" fill="var(--cds-text-primary)">B</text><text x="394" y="105" text-anchor="middle" fill="var(--cds-text-primary)">C</text><text x="470" y="104" font-size="11.5" fill="var(--cds-text-secondary)">最后一个的 next = 未定義</text><path d="M454 100H436" stroke="var(--cds-chart-grid)" stroke-width="1"></path></g><g><text x="24" y="184" font-weight="600" fill="var(--cds-text-primary)">② 插入：把 C 放到 B 后面</text><g><rect x="130" y="196" width="48" height="40" rx="4" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="178" y="196" width="32" height="40" rx="4" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><circle cx="194" cy="216" r="3" fill="var(--cds-chart-axis)"></circle></g><path d="M194 216L248 216" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25" marker-end="url(#ll-arrow)"></path><g><rect x="250" y="196" width="48" height="40" rx="4" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="298" y="196" width="32" height="40" rx="4" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><circle cx="314" cy="216" r="3" fill="var(--cds-chart-axis)"></circle></g><path d="M314 216L488 216" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25" stroke-dasharray="4 3" marker-end="url(#ll-arrow)"></path><g><rect x="490" y="196" width="48" height="40" rx="4" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="538" y="196" width="32" height="40" rx="4" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><circle cx="554" cy="216" r="3" fill="var(--cds-chart-axis)"></circle></g><g><rect x="370" y="276" width="48" height="40" rx="4" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="418" y="276" width="32" height="40" rx="4" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><circle cx="434" cy="296" r="3" fill="var(--cds-chart-axis)"></circle></g><path d="M434 296L520 238" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="2" marker-end="url(#ll-arrow-a)"></path><path d="M314 236L382 274" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="2" marker-end="url(#ll-arrow-a)"></path><text x="154" y="221" text-anchor="middle" fill="var(--cds-text-primary)">A</text><text x="274" y="221" text-anchor="middle" fill="var(--cds-text-primary)">B</text><text x="514" y="221" text-anchor="middle" fill="var(--cds-text-primary)">D</text><text x="394" y="301" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">C</text><text x="486" y="280" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">① C.next ← B.next</text><text x="256" y="272" text-anchor="end" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">② B.next ← C</text><text x="400" y="208" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">旧的 B→D（被②覆盖）</text><text x="486" y="300" font-size="11.5" fill="var(--cds-text-secondary)">顺序反了，D 的位置就丢了</text></g><g><text x="24" y="336" font-weight="600" fill="var(--cds-text-primary)">③ 删除：去掉 A 后面的 B</text><g><rect x="130" y="372" width="48" height="40" rx="4" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="178" y="372" width="32" height="40" rx="4" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><circle cx="194" cy="392" r="3" fill="var(--cds-chart-axis)"></circle></g><path d="M194 392L248 392" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25" stroke-dasharray="4 3" marker-end="url(#ll-arrow)"></path><g><rect x="250" y="372" width="48" height="40" rx="4" fill="none" stroke="var(--cds-chart-grid)" stroke-width="1.25" stroke-dasharray="4 3"></rect><rect x="298" y="372" width="32" height="40" rx="4" fill="none" stroke="var(--cds-chart-grid)" stroke-width="1.25" stroke-dasharray="4 3"></rect><circle cx="314" cy="392" r="3" fill="var(--cds-chart-grid)"></circle></g><path d="M314 392L368 392" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25" stroke-dasharray="4 3" marker-end="url(#ll-arrow)"></path><g><rect x="370" y="372" width="48" height="40" rx="4" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="418" y="372" width="32" height="40" rx="4" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><circle cx="434" cy="392" r="3" fill="var(--cds-chart-axis)"></circle></g><path d="M194 384Q194 350 300 350Q406 350 406 370" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="2" marker-end="url(#ll-arrow-a)"></path><text x="154" y="397" text-anchor="middle" fill="var(--cds-text-primary)">A</text><text x="274" y="397" text-anchor="middle" fill="var(--cds-text-secondary)">B</text><text x="394" y="397" text-anchor="middle" fill="var(--cds-text-primary)">C</text><text x="470" y="386" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">A.next ← A.next.next</text><text x="470" y="404" font-size="11.5" fill="var(--cds-text-secondary)">B 没人指向，就从链上消失了</text></g></svg><figcaption>連結リスト · 结构、插入、删除（粗线是改过的 next）</figcaption></figure>
+<h3>7.1 三个基本操作（考试伪代码的写法）</h3>
+<pre><code class="language-text">// 从头走到尾（遍历）
+p ← listHead
+while (p が 未定義でない)
+    p.val を出力する
+    p ← p.next            // 往下一个走
+endwhile
+
+// 在 p 后面插入新要素 q
+q.next ← p.next           // ① 先让 q 接上 p 原来的下一个
+p.next ← q                // ② 再让 p 指向 q
+
+// 删除 p 后面的那个要素
+p.next ← p.next.next      // 跳过它
+</code></pre>
+<p><strong>关键</strong>：插入时 ①② 的顺序不能反。如果先做 <code>p.next ← q</code>，p 原来后面的要素就再也找不到了。</p>
+<h3>7.2 IPA 样题的形式：在末尾追加 (append)</h3>
+<pre><code class="language-text">大域: ListElement: listHead ← 未定義の値
+
+○append(文字型: qVal)
+  ListElement: prev, curr
+  curr ← ListElement(qVal)          // 新建一个要素，next 是未定義
+  if (listHead が 未定義)
+    listHead ← curr                 // 空表：它就是第一个
+  else
+    prev ← listHead
+    while (prev.next が 未定義でない)
+      prev ← prev.next              // 一直走到最后一个
+    endwhile
+    prev.next ← curr                // 最后一个接上新要素
+  endif
+</code></pre>
+<p><strong>手动走一遍</strong>：依次 <code>append(&quot;A&quot;)</code>、<code>append(&quot;B&quot;)</code>、<code>append(&quot;C&quot;)</code>。</p>
+<ol>
+<li>追加 A：表是空的，<code>listHead</code> → A。</li>
+<li>追加 B：prev 从 A 出发；A.next 是未定義，循环一次都不走；<code>A.next ← B</code>。表：A → B。</li>
+<li>追加 C：prev = A；A.next = B 不是未定義，prev 走到 B；B.next 是未定義，停；<code>B.next ← C</code>。表：A → B → C。</li>
+</ol>
+<p><strong>易考的坑</strong>：while 条件看的是 <code>prev.next</code>（下一个），不是 <code>prev</code> 自己。如果写成「<code>prev が 未定義でない</code>」，循环会走过头，prev 变成未定義，就没法接新要素了。</p>
+<h3>7.3 变种和对比</h3>
+<ul>
+<li><strong>双方向リスト (doubly linked list)</strong>：每个要素还多一个 prev（前一个）指针，可以往回走；插入、删除要改 4 个指针。</li>
+<li><strong>循環リスト (circular list)</strong>：最后一个的 next 指回第一个，绕成一圈。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>访问第 i 个</th>
+<th>在已知位置插入/删除</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>配列 (array)</td>
+<td>快，直接算地址 O(1)</td>
+<td>慢，要挪后面所有元素 O(n)</td>
+</tr>
+<tr>
+<td>連結リスト (linked list)</td>
+<td>慢，要从头走 O(n)</td>
+<td>快，只改指针 O(1)</td>
+</tr>
+</tbody></table>
+<h2>中日术语表</h2>
+<table>
+<thead>
+<tr>
+<th>日语</th>
+<th>读音</th>
+<th>英文</th>
+<th>中文</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>脅威</td>
+<td>きょうい</td>
+<td>threat</td>
+<td>威胁</td>
+</tr>
+<tr>
+<td>脆弱性</td>
+<td>ぜいじゃくせい</td>
+<td>vulnerability</td>
+<td>漏洞、弱点</td>
+</tr>
+<tr>
+<td>情報資産</td>
+<td>じょうほうしさん</td>
+<td>information asset</td>
+<td>信息资产</td>
+</tr>
+<tr>
+<td>機密性</td>
+<td>きみつせい</td>
+<td>confidentiality</td>
+<td>保密性</td>
+</tr>
+<tr>
+<td>完全性</td>
+<td>かんぜんせい</td>
+<td>integrity</td>
+<td>完整性</td>
+</tr>
+<tr>
+<td>可用性</td>
+<td>かようせい</td>
+<td>availability</td>
+<td>可用性</td>
+</tr>
+<tr>
+<td>真正性</td>
+<td>しんせいせい</td>
+<td>authenticity</td>
+<td>真实性</td>
+</tr>
+<tr>
+<td>責任追跡性</td>
+<td>せきにんついせきせい</td>
+<td>accountability</td>
+<td>可追溯性</td>
+</tr>
+<tr>
+<td>否認防止</td>
+<td>ひにんぼうし</td>
+<td>non-repudiation</td>
+<td>不可抵赖</td>
+</tr>
+<tr>
+<td>マルウェア</td>
+<td></td>
+<td>malware</td>
+<td>恶意软件</td>
+</tr>
+<tr>
+<td>ウイルス</td>
+<td></td>
+<td>virus</td>
+<td>病毒</td>
+</tr>
+<tr>
+<td>ワーム</td>
+<td></td>
+<td>worm</td>
+<td>蠕虫</td>
+</tr>
+<tr>
+<td>トロイの木馬</td>
+<td>トロイのもくば</td>
+<td>Trojan horse</td>
+<td>特洛伊木马</td>
+</tr>
+<tr>
+<td>ランサムウェア</td>
+<td></td>
+<td>ransomware</td>
+<td>勒索软件</td>
+</tr>
+<tr>
+<td>スパイウェア</td>
+<td></td>
+<td>spyware</td>
+<td>间谍软件</td>
+</tr>
+<tr>
+<td>キーロガー</td>
+<td></td>
+<td>keylogger</td>
+<td>键盘记录器</td>
+</tr>
+<tr>
+<td>ボット / ボットネット</td>
+<td></td>
+<td>bot / botnet</td>
+<td>僵尸程序 / 僵尸网络</td>
+</tr>
+<tr>
+<td>バックドア</td>
+<td></td>
+<td>backdoor</td>
+<td>后门</td>
+</tr>
+<tr>
+<td>ルートキット</td>
+<td></td>
+<td>rootkit</td>
+<td>隐藏入侵痕迹的工具包</td>
+</tr>
+<tr>
+<td>ファイルレスマルウェア</td>
+<td></td>
+<td>fileless malware</td>
+<td>无文件恶意软件</td>
+</tr>
+<tr>
+<td>パターンファイル</td>
+<td></td>
+<td>pattern file</td>
+<td>病毒特征库</td>
+</tr>
+<tr>
+<td>ビヘイビア法</td>
+<td>ビヘイビアほう</td>
+<td>behavior method</td>
+<td>行为检测法</td>
+</tr>
+<tr>
+<td>サンドボックス</td>
+<td></td>
+<td>sandbox</td>
+<td>沙箱</td>
+</tr>
+<tr>
+<td>ソーシャルエンジニアリング</td>
+<td></td>
+<td>social engineering</td>
+<td>社会工程学</td>
+</tr>
+<tr>
+<td>ショルダーハッキング</td>
+<td></td>
+<td>shoulder hacking</td>
+<td>偷看输入</td>
+</tr>
+<tr>
+<td>トラッシング</td>
+<td></td>
+<td>trashing</td>
+<td>翻垃圾找信息</td>
+</tr>
+<tr>
+<td>フィッシング</td>
+<td></td>
+<td>phishing</td>
+<td>网络钓鱼</td>
+</tr>
+<tr>
+<td>標的型攻撃</td>
+<td>ひょうてきがたこうげき</td>
+<td>targeted attack</td>
+<td>定向攻击</td>
+</tr>
+<tr>
+<td>水飲み場型攻撃</td>
+<td>みずのみばがたこうげき</td>
+<td>watering hole attack</td>
+<td>水坑攻击</td>
+</tr>
+<tr>
+<td>ビジネスメール詐欺</td>
+<td>ビジネスメールさぎ</td>
+<td>business email compromise (BEC)</td>
+<td>商务邮件诈骗</td>
+</tr>
+<tr>
+<td>ブルートフォース攻撃 / 総当たり攻撃</td>
+<td>そうあたりこうげき</td>
+<td>brute force attack</td>
+<td>暴力破解</td>
+</tr>
+<tr>
+<td>辞書攻撃</td>
+<td>じしょこうげき</td>
+<td>dictionary attack</td>
+<td>字典攻击</td>
+</tr>
+<tr>
+<td>リバースブルートフォース攻撃</td>
+<td></td>
+<td>reverse brute force attack</td>
+<td>反向暴力破解</td>
+</tr>
+<tr>
+<td>パスワードリスト攻撃</td>
+<td></td>
+<td>password list attack (credential stuffing)</td>
+<td>撞库</td>
+</tr>
+<tr>
+<td>レインボーテーブル</td>
+<td></td>
+<td>rainbow table</td>
+<td>彩虹表</td>
+</tr>
+<tr>
+<td>ソルト</td>
+<td></td>
+<td>salt</td>
+<td>盐值</td>
+</tr>
+<tr>
+<td>多要素認証</td>
+<td>たようそにんしょう</td>
+<td>multi-factor authentication</td>
+<td>多因素认证</td>
+</tr>
+<tr>
+<td>SQLインジェクション</td>
+<td></td>
+<td>SQL injection</td>
+<td>SQL 注入</td>
+</tr>
+<tr>
+<td>プレースホルダ</td>
+<td></td>
+<td>placeholder</td>
+<td>占位符（预编译参数）</td>
+</tr>
+<tr>
+<td>クロスサイトスクリプティング</td>
+<td></td>
+<td>cross-site scripting (XSS)</td>
+<td>跨站脚本</td>
+</tr>
+<tr>
+<td>エスケープ</td>
+<td></td>
+<td>escape</td>
+<td>转义</td>
+</tr>
+<tr>
+<td>クロスサイトリクエストフォージェリ</td>
+<td></td>
+<td>cross-site request forgery (CSRF)</td>
+<td>跨站请求伪造</td>
+</tr>
+<tr>
+<td>ディレクトリトラバーサル</td>
+<td></td>
+<td>directory traversal</td>
+<td>目录遍历</td>
+</tr>
+<tr>
+<td>セッションハイジャック</td>
+<td></td>
+<td>session hijacking</td>
+<td>会话劫持</td>
+</tr>
+<tr>
+<td>バッファオーバフロー</td>
+<td></td>
+<td>buffer overflow</td>
+<td>缓冲区溢出</td>
+</tr>
+<tr>
+<td>中間者攻撃</td>
+<td>ちゅうかんしゃこうげき</td>
+<td>man-in-the-middle attack</td>
+<td>中间人攻击</td>
+</tr>
+<tr>
+<td>DNSキャッシュポイズニング</td>
+<td></td>
+<td>DNS cache poisoning</td>
+<td>DNS 缓存投毒</td>
+</tr>
+<tr>
+<td>リプレイ攻撃</td>
+<td></td>
+<td>replay attack</td>
+<td>重放攻击</td>
+</tr>
+<tr>
+<td>ゼロデイ攻撃</td>
+<td></td>
+<td>zero-day attack</td>
+<td>零日攻击</td>
+</tr>
+<tr>
+<td>サイドチャネル攻撃</td>
+<td></td>
+<td>side-channel attack</td>
+<td>侧信道攻击</td>
+</tr>
+<tr>
+<td>不正のトライアングル</td>
+<td>ふせいのトライアングル</td>
+<td>fraud triangle</td>
+<td>舞弊三角（机会・动机・正当化）</td>
+</tr>
+<tr>
+<td>連結リスト</td>
+<td>れんけつリスト</td>
+<td>linked list</td>
+<td>链表</td>
+</tr>
+<tr>
+<td>双方向リスト</td>
+<td>そうほうこうリスト</td>
+<td>doubly linked list</td>
+<td>双向链表</td>
+</tr>
+<tr>
+<td>未定義</td>
+<td>みていぎ</td>
+<td>undefined / null</td>
+<td>未定义、空</td>
+</tr>
+</tbody></table>
+<h2>易错点</h2>
+<ol>
+<li><strong>脅威和脆弱性搞反</strong>：攻击者、病毒、地震 = 脅威；没打补丁、弱密码 = 脆弱性。问「脆弱性はどれか」时，选「自己这边的问题」。</li>
+<li><strong>トロイの木馬不会自我复制</strong>：会自我复制的是ウイルス和ワーム；ワーム不需要宿主文件。</li>
+<li><strong>リバースブルートフォース防不住账号锁定</strong>：它是「密码固定、换 ID」，每个 ID 只错一两次，锁定规则不会触发。</li>
+<li><strong>パスワードリスト攻撃的根本原因是「密码重复使用」</strong>，不是密码太短。对策选「サービスごとに異なるパスワード」。</li>
+<li><strong>SQLインジェクション的首选对策是プレースホルダ</strong>；XSS 的首选对策是<strong>输出时エスケープ</strong>；CSRF 的首选对策是<strong>トークン</strong>。三个别配错。</li>
+<li><strong>XSS 的脚本是在「受害用户的浏览器」里跑</strong>，不是在服务器上跑。</li>
+<li><strong>DoS 破坏的是可用性</strong>，不是機密性；数据泄露才是機密性，篡改是完全性。</li>
+<li><strong>水飲み場型攻撃是「等在目标常去的网站」</strong>，不是发邮件；发定制邮件的是標的型攻撃 / スピアフィッシング。</li>
+<li><strong>感染后第一步是断网隔离</strong>，不是先关机或先删病毒。</li>
+<li><strong>ゼロデイ = 补丁出来之前</strong>；补丁已经出了但用户没打，那叫「脆弱性を放置」，不是严格意义的ゼロデイ。</li>
+<li><strong>链表插入顺序</strong>：先 <code>q.next ← p.next</code>，后 <code>p.next ← q</code>。</li>
+<li><strong>append 的 while 条件看 <code>prev.next</code></strong>，走到最后一个要素就停；看 <code>prev</code> 会走过头。</li>
+</ol>
+<h2>易混点速查</h2>
+<table>
+<thead>
+<tr>
+<th>容易混的</th>
+<th>区别一句话</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ウイルス vs ワーム</td>
+<td>要不要宿主：ウイルス要寄生，ワーム自己就能跑、自己传播</td>
+</tr>
+<tr>
+<td>ワーム vs トロイの木馬</td>
+<td>会不会自我复制：ワーム会，トロイの木馬不会（靠伪装让你装）</td>
+</tr>
+<tr>
+<td>スパイウェア vs キーロガー</td>
+<td>キーロガー是专门记录键盘的一种スパイウェア</td>
+</tr>
+<tr>
+<td>ボット vs バックドア</td>
+<td>ボット等指令去干活；バックドア只是留个入口</td>
+</tr>
+<tr>
+<td>総当たり vs 辞書</td>
+<td>试所有组合 vs 只试常见单词</td>
+</tr>
+<tr>
+<td>リバースブルートフォース vs パスワードリスト</td>
+<td>固定密码换 ID vs 用别处泄露的「ID+密码」成对来试</td>
+</tr>
+<tr>
+<td>フィッシング vs スピアフィッシング</td>
+<td>广撒网 vs 瞄准特定的人</td>
+</tr>
+<tr>
+<td>標的型攻撃 vs 水飲み場型攻撃</td>
+<td>主动发邮件找上门 vs 在目标常去的网站埋伏</td>
+</tr>
+<tr>
+<td>SQLインジェクション vs OSコマンドインジェクション</td>
+<td>塞进去的是 SQL（攻数据库）vs OS 命令（攻服务器）</td>
+</tr>
+<tr>
+<td>XSS vs CSRF</td>
+<td>脚本在受害者浏览器里跑 vs 以受害者身份发请求</td>
+</tr>
+<tr>
+<td>中間者攻撃 vs リプレイ攻撃</td>
+<td>实时插在中间偷看/篡改 vs 录下来过后再发一次</td>
+</tr>
+<tr>
+<td>DoS vs DDoS</td>
+<td>一台发 vs 很多台（ボットネット）一起发</td>
+</tr>
+<tr>
+<td>DNSキャッシュポイズニング vs フィッシング</td>
+<td>都会把人带到假网站；前者改 DNS 缓存（输对网址也会被骗），后者靠假链接</td>
+</tr>
+<tr>
+<td>ファイアウォール vs WAF</td>
+<td>看 IP 和端口 vs 看 Web 请求的内容</td>
+</tr>
+<tr>
+<td>パターンマッチング vs ビヘイビア法</td>
+<td>比对已知特征（只抓已知）vs 看行为（能抓未知）</td>
+</tr>
+<tr>
+<td>配列 vs 連結リスト</td>
+<td>随机访问快、插入慢 vs 随机访问慢、插入快</td>
+</tr>
+</tbody></table>
+</body></html>
