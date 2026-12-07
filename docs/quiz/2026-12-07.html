@@ -1,0 +1,159 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FE 12/7 脅威・マルウェア・攻撃手法</title>
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--card:#f4f4f4;--bd:#bbb;--btn:#eee;--muted:#777;--acc:#2b6cb0;--key:#ebf4ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1b1b;--fg:#eee;--card:#262626;--bd:#555;--btn:#333;--muted:#999;--acc:#2b6cb0;--key:#1e2a3a}}
+:root[data-theme="dark"]{--bg:#1b1b1b;--fg:#eee;--card:#262626;--bd:#555;--btn:#333;--muted:#999;--acc:#2b6cb0;--key:#1e2a3a}
+html{background:var(--bg)}
+body{font-family:system-ui,sans-serif;max-width:720px;margin:0 auto;padding:16px;line-height:1.6;color:var(--fg);background:var(--bg)}
+nav{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+button{padding:8px 14px;border:1px solid var(--bd);border-radius:8px;background:var(--btn);color:var(--fg);cursor:pointer;font-size:15px}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid var(--bd);padding:6px;text-align:left;font-size:14px}
+.card{white-space:pre-line;border:1px solid var(--bd);background:var(--card);border-radius:12px;padding:30px 16px;text-align:center;font-size:22px;min-height:80px;cursor:pointer}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.ok{background:#c6f6d5!important;color:#111!important}.ng{background:#fed7d7!important;color:#111!important}
+.exp{padding:8px;border-left:4px solid #63b3ed;margin:8px 0}
+pre{background:var(--card);color:var(--fg);padding:10px;border-radius:8px;overflow:auto;font-size:13px}
+.v{display:none}.v.show{display:block}
+#logst{font-size:12px;color:#999;margin:-4px 0 8px}
+.key{background:var(--key);border-radius:10px;padding:10px 14px;margin:8px 0}
+.key ul{margin:4px 0;padding-left:20px}
+a{color:var(--acc)}
+td small{color:var(--muted);font-size:12px}
+</style><link rel="stylesheet" href="../assets/felog.css">
+<script src="../assets/felog.js"></script></head><body>
+<h2>12/7 脅威・マルウェア・攻撃手法 + 連結リスト</h2>
+<p class="top"><a href="../index.html">← 目录</a> · <a href="../notes/2026-12-07.html">知识点详解</a> · <a href="../mistakes.html">全部错题</a></p>
+<p id="logst"></p>
+<nav id="nav"></nav>
+
+<div id="p0" class="v show">
+<p>先看 <a href="../notes/2026-12-07.html">12/7 知识点详解</a>（带图），这里是浓缩版。</p>
+<div class="key"><b>核心记忆</b><ul>
+<li>リスク（risk）= 情報資産 × 脅威（threat，坏人/坏事）× 脆弱性（vulnerability，自己的漏洞）</li>
+<li>CIA：機密性（不让看）・完全性（不让改）・可用性（能用）；DoS 打的是<b>可用性</b></li>
+<li>ウイルス（virus）要宿主 / ワーム（worm）自己传 / トロイの木馬（Trojan horse）伪装、<b>不自我复制</b></li>
+<li>SQLインジェクション → プレースホルダ（placeholder）；XSS → エスケープ（escape）；CSRF → トークン（token）</li>
+<li>パスワードリスト攻撃 = 别处泄露的 ID+密码 → 每个网站不同密码；リバースブルートフォース = 密码固定换 ID → 账号锁定防不住</li>
+</ul></div>
+
+<h3>1. 脅威・脆弱性・CIA</h3>
+<div class="tw"><table><tr><th>词</th><th>一句话</th></tr>
+<tr><td>脅威 <small>threat</small></td><td>会带来坏事的：攻击者、病毒、地震、误操作</td></tr>
+<tr><td>脆弱性 <small>vulnerability</small></td><td>自己的弱点：没打补丁、弱密码、安全意识低</td></tr>
+<tr><td>機密性 / 完全性 / 可用性</td><td>泄露 / 篡改 / 用不了</td></tr>
+<tr><td>真正性・責任追跡性・否認防止・信頼性</td><td>是本人 / 查得到谁干的 / 不能抵赖 / 稳定工作</td></tr></table></div>
+
+<h3>2. マルウェア（malware）</h3>
+<div class="tw"><table><tr><th>种类</th><th>一句话</th></tr>
+<tr><td>ウイルス <small>virus</small></td><td>寄生在文件里，要宿主，会自我复制</td></tr>
+<tr><td>ワーム <small>worm</small></td><td>独立程序，自己复制、通过网络扩散</td></tr>
+<tr><td>トロイの木馬 <small>Trojan horse</small></td><td>装成好软件，不自我复制</td></tr>
+<tr><td>ランサムウェア <small>ransomware</small></td><td>加密文件要赎金 → 离线备份</td></tr>
+<tr><td>ボット <small>bot</small></td><td>听 C&amp;C サーバ（command and control server）指挥；成群叫ボットネット（botnet）</td></tr>
+<tr><td>ルートキット <small>rootkit</small> / バックドア <small>backdoor</small></td><td>隐藏入侵痕迹 / 留后门</td></tr>
+<tr><td>ファイルレスマルウェア <small>fileless malware</small></td><td>不落文件，只在内存里借正规工具运行</td></tr>
+<tr><td>パターンマッチング / ビヘイビア法</td><td>比对已知特征（只抓已知）/ 看行为（能抓未知）</td></tr></table></div>
+<p>感染后第一步：<b>断网隔离</b>，再报告。</p>
+
+<h3>3. 骗人的攻击・猜密码</h3>
+<div class="tw"><table><tr><th>攻击</th><th>一句话</th></tr>
+<tr><td>ソーシャルエンジニアリング <small>social engineering</small></td><td>不靠技术靠骗：冒充电话、ショルダーハッキング（偷看）、トラッシング（翻垃圾）</td></tr>
+<tr><td>標的型攻撃 <small>targeted attack</small></td><td>盯住某组织，发伪装成业务的邮件，长期潜伏</td></tr>
+<tr><td>水飲み場型攻撃 <small>watering hole</small></td><td>黑掉目标常去的网站，等目标来</td></tr>
+<tr><td>ビジネスメール詐欺 <small>BEC</small></td><td>冒充老板/客户骗转账</td></tr>
+<tr><td>総当たり / 辞書攻撃</td><td>固定 ID，试所有密码 / 只试常见词</td></tr>
+<tr><td>リバースブルートフォース</td><td>固定密码，换 ID 试 → 账号锁定无效</td></tr>
+<tr><td>パスワードリスト攻撃</td><td>用别处泄露的 ID+密码组合 → 不要重复用密码</td></tr>
+<tr><td>レインボーテーブル <small>rainbow table</small></td><td>哈希值反查表 → 加ソルト（salt）</td></tr></table></div>
+
+<h3>4. Web・网络攻击</h3>
+<div class="tw"><table><tr><th>攻击</th><th>一句话</th><th>对策</th></tr>
+<tr><td>SQLインジェクション</td><td>输入里混 SQL，攻数据库</td><td>プレースホルダ</td></tr>
+<tr><td>XSS</td><td>脚本在受害者浏览器里跑，偷 Cookie</td><td>输出时エスケープ</td></tr>
+<tr><td>CSRF</td><td>借已登录用户身份偷偷发请求</td><td>随机トークン</td></tr>
+<tr><td>ディレクトリトラバーサル</td><td>../ 读不该读的文件</td><td>不让指定路径</td></tr>
+<tr><td>DoS / DDoS</td><td>塞满服务器（一台 / 很多台）</td><td>限流、防护服务</td></tr>
+<tr><td>中間者攻撃 <small>MITM</small></td><td>插在中间偷看/篡改</td><td>TLS + 証明書</td></tr>
+<tr><td>DNSキャッシュポイズニング</td><td>往 DNS 缓存塞假 IP</td><td>DNSSEC</td></tr>
+<tr><td>リプレイ攻撃 <small>replay</small></td><td>录下认证通信再发一次</td><td>一次性的值</td></tr>
+<tr><td>ゼロデイ攻撃 <small>zero-day</small></td><td>补丁出来前就利用漏洞</td><td>多层防御</td></tr></table></div>
+<p>WAF（web application firewall）看请求<b>内容</b>；普通ファイアウォール只看 IP 和端口。不正のトライアングル（fraud triangle）= 機会・動機・正当化。</p>
+
+<h3>5. 科目B：連結リスト（linked list）</h3>
+<p>要素 = val + next。插入 q 到 p 后：<code>q.next ← p.next</code> 然后 <code>p.next ← q</code>（顺序不能反）。删除 p 的下一个：<code>p.next ← p.next.next</code>。走到最后一个：<code>while (prev.next が 未定義でない) prev ← prev.next</code>。</p>
+</div>
+
+<div id="p1" class="v"><div class="card" id="fc"></div><p id="fcn" style="text-align:center"></p>
+<div style="text-align:center"><button id="fk">记得</button> <button id="fn">不记得（进错题本）</button></div><p id="fcs"></p></div>
+
+<div id="p2" class="v"><div id="q"></div></div>
+
+<div id="p3" class="v">
+<h3>科目B：連結リストからの要素の削除</h3>
+<p>単方向リストを扱うプログラムである。リストの各要素はクラス ListElement で表し、メンバ変数 val（要素の値）と next（次の要素への参照。次の要素がないときは未定義）をもつ。大域変数 listHead はリストの先頭の要素を参照している。<br>
+手続 delete は、リストの先頭から数えて <b>pos 番目</b>の要素をリストから取り除く。pos は 1 以上リストの要素数以下とする。<b>a</b> に入れる正しい答えはどれか。</p>
+<pre>大域: ListElement: listHead
+
+○delete(整数型: pos)
+  ListElement: prev
+  整数型: i
+  if (pos が 1 と等しい)
+    listHead ← listHead.next
+  else
+    prev ← listHead
+    for (i を 2 から pos − 1 まで 1 ずつ増やす)
+      prev ← prev.next
+    endfor
+         a
+  endif</pre>
+<p style="color:var(--muted);font-size:13px">提示：先想 for 结束时 prev 指的是第几个要素（拿 pos = 3 代进去试）。要删的是 prev 的下一个。</p>
+<div id="b"></div></div>
+
+<div id="p4" class="v"><div id="fl"></div></div>
+
+<script>
+const LOG_DAY="2026-12-07";const _st=()=>document.getElementById("logst");
+if(_st())_st().textContent=(window.FELog&&FELog.ok())?"✓ 答题记录保存在本浏览器，可在「错题记录」标签查看、导出":"⚠ 本浏览器禁用了本地存储，答题记录不会保存";
+function logRec(r){r.date=LOG_DAY;r.at=new Date().toISOString();if(!(window.FELog&&FELog.add(r))&&_st())_st().textContent="⚠ 有一条记录没保存上（本地存储不可用）"}
+const KANA=["ア","イ","ウ","エ"];
+
+const tabs=["要点","闪卡","科目A 小测","科目B","错题记录"];
+const nav=document.getElementById("nav");
+tabs.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>show(i);nav.appendChild(b)});
+function show(i){tabs.forEach((_,j)=>{document.getElementById("p"+j).classList.toggle("show",i==j);nav.children[j].classList.toggle("on",i==j)})}
+show(0);
+
+const cards=[["脅威（きょうい）\n(threat)","威胁：会带来坏事的东西（攻击者、病毒、地震、误操作）"],["脆弱性（ぜいじゃくせい）\n(vulnerability)","漏洞、弱点：没打补丁、弱密码、安全意识低"],["情報資産（じょうほうしさん）\n(information asset)","值得保护的信息和设备"],["機密性（きみつせい）\n(confidentiality)","只有被允许的人能看；被破坏 = 泄露"],["完全性（かんぜんせい）\n(integrity)","内容正确没被改；被破坏 = 篡改"],["可用性（かようせい）\n(availability)","需要时能用；被破坏 = DoS、宕机"],["否認防止（ひにんぼうし）\n(non-repudiation)","事后不能抵赖说不是我做的"],["責任追跡性（せきにんついせきせい）\n(accountability)","能追查出是谁做的"],["マルウェア\n(malware)","恶意软件的总称"],["ウイルス\n(virus)","寄生在别的文件里（要宿主），会自我复制"],["ワーム\n(worm)","独立程序，自己复制、通过网络扩散"],["トロイの木馬（もくば）\n(Trojan horse)","伪装成有用的软件，不自我复制"],["ランサムウェア\n(ransomware)","加密文件后索要赎金；对策：离线备份"],["スパイウェア\n(spyware)","偷偷收集信息并发出去"],["キーロガー\n(keylogger)","记录键盘输入，偷密码"],["ボット / C&Cサーバ\n(bot / command and control server)","被感染的电脑听指挥服务器的命令；成群叫ボットネット"],["バックドア\n(backdoor)","入侵后留下的后门"],["ルートキット\n(rootkit)","隐藏入侵痕迹、保住权限的工具包"],["ファイルレスマルウェア\n(fileless malware)","不落文件，只在内存里借正规工具运行"],["マクロウイルス\n(macro virus)","藏在 Word/Excel 的宏里，打开文档就运行"],["ビヘイビア法\n(behavior method)","按行为检测，能发现未知病毒"],["サンドボックス\n(sandbox)","隔离环境里先运行可疑程序看行为"],["ソーシャルエンジニアリング\n(social engineering)","不靠技术、靠骗人拿到信息"],["ショルダーハッキング\n(shoulder hacking)","在背后偷看输入的密码"],["トラッシング\n(trashing)","翻垃圾桶找密码、客户信息"],["標的型攻撃（ひょうてきがた）\n(targeted attack)","盯住特定组织，发伪装邮件，长期潜伏"],["水飲み場型攻撃（みずのみば）\n(watering hole attack)","黑掉目标常去的网站，等目标访问时感染"],["ビジネスメール詐欺（さぎ）\n(business email compromise, BEC)","冒充老板或客户骗财务转账"],["総当たり攻撃（そうあたり）\n(brute force attack)","固定 ID，把所有密码组合都试一遍"],["辞書攻撃（じしょ）\n(dictionary attack)","只试常用单词、常见密码"],["リバースブルートフォース攻撃\n(reverse brute force attack)","固定一个常用密码，换着 ID 试；账号锁定防不住"],["パスワードリスト攻撃\n(password list attack)","用别的网站泄露的 ID+密码组合登录；对策：每个网站不同密码"],["レインボーテーブル / ソルト\n(rainbow table / salt)","哈希值反查表 / 哈希前加的随机串，让反查表失效"],["多要素認証（たようそにんしょう）\n(multi-factor authentication)","知道的（密码）+ 拥有的（手机）+ 身体特征，两种以上"],["SQLインジェクション\n(SQL injection)","输入里混进 SQL，操纵数据库；对策：プレースホルダ"],["プレースホルダ\n(placeholder)","先定死 SQL 形状，输入只当数据填进去"],["クロスサイトスクリプティング\n(cross-site scripting, XSS)","让脚本在受害者浏览器里运行；对策：输出时エスケープ"],["CSRF\n(cross-site request forgery)","借已登录用户的身份偷偷发请求；对策：随机トークン"],["ディレクトリトラバーサル\n(directory traversal)","用 ../ 访问不该访问的文件"],["セッションハイジャック\n(session hijacking)","偷到会话 ID 冒充别人"],["バッファオーバフロー\n(buffer overflow)","输入超长覆盖内存，执行恶意代码"],["中間者攻撃（ちゅうかんしゃ）\n(man-in-the-middle attack)","插在通信双方中间偷看或篡改"],["DNSキャッシュポイズニング\n(DNS cache poisoning)","往 DNS 缓存塞假 IP，把人带到假网站"],["リプレイ攻撃\n(replay attack)","录下正规认证通信，原样再发一次"],["ゼロデイ攻撃\n(zero-day attack)","漏洞补丁出来之前就利用它"],["サイドチャネル攻撃\n(side-channel attack)","测处理时间、耗电、电磁波推算密钥"],["WAF\n(web application firewall)","检查 Web 请求内容，挡 SQL 注入和 XSS"],["不正のトライアングル\n(fraud triangle)","機会・動機・正当化 三个凑齐就容易舞弊"],["連結リスト（れんけつ）\n(linked list)","每个要素有值和指向下一个的 next；插入删除只改指针"],["双方向リスト\n(doubly linked list)","每个要素还有指向前一个的指针，能往回走"]];
+let ci=0,sh=false,known=0,miss=[];
+function rc(){const c=document.getElementById("fc");if(ci>=cards.length){c.textContent="完成";document.getElementById("fcn").textContent="";document.getElementById("fcs").textContent="记得 "+known+" / "+cards.length+(miss.length?"；错题本："+miss.join("、"):"");return}c.textContent=sh?cards[ci][1]:cards[ci][0];document.getElementById("fcn").textContent=(ci+1)+"/"+cards.length+(sh?"":"（点卡片翻面）")}
+document.getElementById("fc").onclick=()=>{sh=!sh;rc()};
+function nx(k){if(ci>=cards.length)return;if(k)known++;else{miss.push(cards[ci][0]);logRec({kind:"card",no:ci+1,term:cards[ci][0],meaning:cards[ci][1]})}ci++;sh=false;rc()}
+document.getElementById("fk").onclick=()=>nx(1);document.getElementById("fn").onclick=()=>nx(0);rc();
+
+const Q=[
+["情報セキュリティにおける「脆弱性（vulnerability）」に該当するものはどれか。",["システムへの侵入を試みる攻撃者","電子メールで送られてくるコンピュータウイルス","セキュリティパッチ（security patch）が適用されていない OS","サーバ室のある地域で発生する地震"],2,"脆弱性 = 自己这边的弱点。ア 攻击者、イ 病毒、エ 地震都是「脅威（threat）」。没打补丁的 OS 是自己的漏洞 → 脆弱性。"],
+["ワーム（worm）の説明として、適切なものはどれか。",["他のプログラムに寄生し、そのプログラムが実行されたときに感染を広げる","自己複製する機能をもち、ネットワークを介して他のコンピュータに感染を広げる独立したプログラムである","有用なソフトウェアに見せかけて利用者にインストールさせるが、自己複製はしない","ファイルを暗号化して使用できなくし、元に戻すことと引換えに金銭を要求する"],1,"ワーム = 独立程序 + 自我复制 + 网络传播。ア 是ウイルス（要宿主），ウ 是トロイの木馬（不自我复制），エ 是ランサムウェア。"],
+["ランサムウェア（ransomware）の被害に備える対策として、最も有効なものはどれか。",["ファイアウォールのログを毎日確認する","利用者のパスワードを長くする","無線 LAN の SSID ステルスを有効にする","定期的にバックアップを取得し、ネットワークから切り離して保管する"],3,"ランサムウェア会把文件加密。只要有<b>离线保存</b>的备份，就能不付钱恢复。备份如果一直连着网络，也可能一起被加密，所以要切离保管。"],
+["パスワードリスト攻撃（password list attack）の手口として、適切なものはどれか。",["辞書に載っている単語を順にパスワードとして試す","パスワードとして考えられる全ての文字の組合せを試す","他のサービスから流出した利用者 ID とパスワードの組を使って、ログインを試みる","よく使われるパスワードを一つ決め、利用者 ID を変えながらログインを試みる"],2,"パスワードリスト攻撃 = 拿别处泄露的「ID+密码」组合来登录，前提是用户在多个网站用同一个密码。ア 辞書攻撃，イ 総当たり（ブルートフォース），エ リバースブルートフォース。"],
+["一定回数パスワードを間違えると利用者 ID をロックする仕組みは、ID を固定してパスワードを次々に試す攻撃には有効だが、ある攻撃には効果が薄い。その攻撃はどれか。",["リバースブルートフォース攻撃（reverse brute force attack）","ブルートフォース攻撃（brute force attack）","辞書攻撃（dictionary attack）","同一 ID に対するパスワード推測"],0,"リバースブルートフォース = 密码固定、ID 一直换。每个 ID 只错一次，永远到不了锁定次数，所以账号锁定防不住。对策是禁止弱密码、多要素認証。"],
+["SQL インジェクション（SQL injection）の対策として、最も適切なものはどれか。",["Web ページに出力する文字列中の &lt; や &gt; をエスケープ（escape）する","プレースホルダ（placeholder）を利用して SQL 文を組み立てる","入力フォームに推測困難なトークン（token）を埋め込む","パスワードをソルト（salt）付きのハッシュ値で保存する"],1,"SQL 注入 → プレースホルダ（先定死 SQL 形状，输入只当数据）。ア 是 XSS 的对策，ウ 是 CSRF 的对策，エ 是对付レインボーテーブル的。"],
+["クロスサイトスクリプティング（XSS）の説明として、適切なものはどれか。",["Web サイトの脆弱性を利用して、利用者のブラウザ上で攻撃者が用意したスクリプトを実行させる","入力値に OS のコマンドを紛れ込ませ、Web サーバ上で実行させる","ログイン中の利用者に罠のページを開かせ、利用者の意図しないリクエストを正規のサイトに送信させる","ファイル名に「../」を含めて、公開されていないファイルにアクセスする"],0,"XSS = 脚本在<b>受害者的浏览器</b>里运行。イ 是 OSコマンドインジェクション，ウ 是 CSRF，エ 是ディレクトリトラバーサル。XSS 和 CSRF 最容易混：一个是脚本，一个是请求。"],
+["水飲み場型攻撃（watering hole attack）の説明として、適切なものはどれか。",["取引先や上司を装った電子メールを送り、偽の口座に送金させる","通信経路の途中に入り込み、通信内容を盗聴したり改ざんしたりする","標的の組織の従業員がよく利用する Web サイトを改ざんし、アクセスした従業員をマルウェアに感染させる","DNS キャッシュサーバに偽の情報を登録し、利用者を偽サイトに誘導する"],2,"水飲み場 = 在目标常去的「水坑」边等着。ア 是ビジネスメール詐欺（BEC），イ 是中間者攻撃，エ 是 DNS キャッシュポイズニング。"],
+["DoS 攻撃（denial of service attack）によって主に損なわれる情報セキュリティの要素はどれか。",["機密性（confidentiality）","完全性（integrity）","可用性（availability）","真正性（authenticity）"],2,"DoS 让服务器忙不过来、正常用户用不了 → 破坏的是「需要时能用」= 可用性。泄露是機密性，篡改是完全性。"],
+["内部不正が発生する要因を説明する「不正のトライアングル（fraud triangle）」の三つの要素はどれか。",["脅威・脆弱性・資産","機密性・完全性・可用性","計画・実行・評価","機会・動機・正当化"],3,"不正のトライアングル = 機会（能做到）・動機（想做）・正当化（给自己找理由）。ア 是リスクの三要素，イ 是 CIA，ウ 是 PDCA 的一部分。最好控制的是「機会」：最小权限、留日志、双人确认。"]];
+let qi=0,sc=0,wr=[];
+function rq(){const d=document.getElementById("q");if(qi>=Q.length){d.innerHTML="<h3>得分 "+sc+" / "+Q.length+"</h3>"+(wr.length?"<p>错题：第 "+wr.join("、")+" 题</p>":"<p>全对</p>");return}
+const x=Q[qi];d.innerHTML="<p><b>第 "+(qi+1)+" 题：</b>"+x[0]+"</p>";
+x[1].forEach((o,i)=>{const b=document.createElement("button");b.className="opt";b.innerHTML=KANA[i]+". "+o;b.onclick=()=>{if(d.dataset.done==qi)return;d.dataset.done=qi;const bs=d.querySelectorAll(".opt");bs[x[2]].classList.add("ok");const ok=i==x[2];if(ok)sc++;else{b.classList.add("ng");wr.push(qi+1)}
+logRec({kind:"quiz",no:qi+1,stem:x[0].replace(/<br>/g," "),options:x[1].map((t,k)=>KANA[k]+". "+t),chosen:KANA[i]+". "+o,answer:KANA[x[2]]+". "+x[1][x[2]],explanation:x[3].replace(/<\/?b>/g,""),correct:ok});
+if(!ok)d.insertAdjacentHTML("beforeend","<div class='exp'>"+x[3]+"</div>");else d.insertAdjacentHTML("beforeend","<div class='exp'>✓ 正确。"+x[3]+"</div>");const n=document.createElement("button");n.textContent="下一题";n.onclick=()=>{qi++;rq()};d.appendChild(n)};d.appendChild(b)})}
+rq();
+
+const bd=document.getElementById("b");const BO=["prev ← prev.next.next","prev.next ← prev.next.next","prev.next ← prev","prev.next.next ← prev.next"];const BA=1;let bDone=false;
+BO.forEach((o,i)=>{const b=document.createElement("button");b.className="opt";b.textContent=KANA[i]+". "+o;b.onclick=()=>{if(bDone)return;bDone=true;bd.querySelectorAll(".opt")[BA].classList.add("ok");if(i!=BA)b.classList.add("ng");
+logRec({kind:"quiz",no:"B1",stem:"科目B 連結リスト：delete(pos) で pos 番目の要素を削除。for で prev を pos−1 番目まで進めた後の空欄 a は？",options:BO.map((t,k)=>KANA[k]+". "+t),chosen:KANA[i]+". "+o,answer:KANA[BA]+". "+BO[BA],explanation:"for 終了時 prev は pos−1 番目。削除対象は prev.next なので prev.next ← prev.next.next で飛ばす。ア は prev を動かすだけでリストは変わらない。",correct:i==BA});
+bd.insertAdjacentHTML("beforeend","<div class='exp'>答案 イ（prev.next ← prev.next.next）。<br>拿 A→B→C→D、pos = 3（删 C）试：<pre>prev ← listHead          → prev = A（第 1 个）\nfor i = 2 から 2 まで     → prev ← prev.next = B（第 2 个）\n空欄 a: prev.next ← prev.next.next\n        B.next ← C.next = D\n结果：A → B → D（C 被跳过）</pre>for 结束时 prev 总是第 pos − 1 个，也就是「要删的那个的前一个」。pos = 2 时 for 一次都不走，prev = 第 1 个，同样成立。<br>ア 只是把变量 prev 往后挪，链表本身一个指针都没改；ウ 让 prev 指向自己，后面的全部丢了；エ 改的是被删要素的 next，前一个仍然指着它，删不掉。</div>")};bd.appendChild(b)});
+</script>
+<script>(function(){var n=document.getElementById("nav"),b=n.children[n.children.length-1];b.addEventListener("click",function(){FELog.render(document.getElementById("fl"),LOG_DAY)})})();</script></body></html>
