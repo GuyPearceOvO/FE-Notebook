@@ -1,0 +1,170 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FE 12/8 暗号・ハッシュ・デジタル署名・PKI・認証</title>
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--card:#f4f4f4;--bd:#bbb;--btn:#eee;--muted:#777;--acc:#2b6cb0;--key:#ebf4ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1b1b;--fg:#eee;--card:#262626;--bd:#555;--btn:#333;--muted:#999;--acc:#2b6cb0;--key:#1e2a3a}}
+:root[data-theme="dark"]{--bg:#1b1b1b;--fg:#eee;--card:#262626;--bd:#555;--btn:#333;--muted:#999;--acc:#2b6cb0;--key:#1e2a3a}
+html{background:var(--bg)}
+body{font-family:system-ui,sans-serif;max-width:720px;margin:0 auto;padding:16px;line-height:1.6;color:var(--fg);background:var(--bg)}
+nav{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+button{padding:8px 14px;border:1px solid var(--bd);border-radius:8px;background:var(--btn);color:var(--fg);cursor:pointer;font-size:15px}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid var(--bd);padding:6px;text-align:left;font-size:14px}
+.card{white-space:pre-line;border:1px solid var(--bd);background:var(--card);border-radius:12px;padding:30px 16px;text-align:center;font-size:22px;min-height:80px;cursor:pointer}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.ok{background:#c6f6d5!important;color:#111!important}.ng{background:#fed7d7!important;color:#111!important}
+.exp{padding:8px;border-left:4px solid #63b3ed;margin:8px 0}
+pre{background:var(--card);color:var(--fg);padding:10px;border-radius:8px;overflow:auto;font-size:13px}
+.v{display:none}.v.show{display:block}
+#logst{font-size:12px;color:#999;margin:-4px 0 8px}
+.key{background:var(--key);border-radius:10px;padding:10px 14px;margin:8px 0}
+.key ul{margin:4px 0;padding-left:20px}
+a{color:var(--acc)}
+td small{color:var(--muted);font-size:12px}
+</style><link rel="stylesheet" href="../assets/felog.css">
+<script src="../assets/felog.js"></script></head><body>
+<h2>12/8 暗号・ハッシュ・デジタル署名・PKI・認証 + スタック・キュー</h2>
+<p class="top"><a href="../index.html">← 目录</a> · <a href="../notes/2026-12-08.html">知识点详解</a> · <a href="../mistakes.html">全部错题</a></p>
+<p id="logst"></p>
+<nav id="nav"></nav>
+
+<div id="p0" class="v show">
+<p>先看 <a href="../notes/2026-12-08.html">12/8 知识点详解</a>（带图），这里是浓缩版。</p>
+<div class="key"><b>核心记忆</b><ul>
+<li>共通鍵暗号（common key）：一把钥匙、<b>快</b>、钥匙难送、n(n−1)/2 把（AES）；公開鍵暗号（public key）：一对钥匙、<b>慢</b>、2n 把（RSA・楕円曲線暗号）</li>
+<li><b>加密用收件人的公開鍵；签名用发件人的秘密鍵</b>（验证用发件人的公開鍵）</li>
+<li>ハッシュ関数（hash function）：固定长度、不可还原、难碰撞 → 查篡改；MAC = 共通鍵 + ハッシュ，<b>做不到否認防止</b></li>
+<li>デジタル署名 = 真正性 + 完全性 + 否認防止；<b>不保密</b></li>
+<li>CA 用自己的秘密鍵给「公開鍵 + 持有者」签名 = デジタル証明書；CRL = <b>有效期内被作废</b>的证书序列号</li>
+<li>科目B：スタック（stack）后进先出 LIFO，キュー（queue）先进先出 FIFO</li>
+</ul></div>
+
+<h3>1. 共通鍵 vs 公開鍵</h3>
+<div class="tw"><table><tr><th></th><th>共通鍵暗号</th><th>公開鍵暗号</th></tr>
+<tr><td>钥匙</td><td>加密解密同一把</td><td>公開鍵 + 秘密鍵</td></tr>
+<tr><td>速度</td><td>快</td><td>慢</td></tr>
+<tr><td>n 人需要</td><td>n(n−1)/2</td><td>2n</td></tr>
+<tr><td>代表</td><td>AES</td><td>RSA、楕円曲線暗号 <small>ECC</small></td></tr></table></div>
+<p>ハイブリッド暗号 <small>hybrid</small>：正文用セッション鍵（session key，共通鍵）加密，セッション鍵用<b>收件人的公開鍵</b>加密后送。TLS 就这么做。</p>
+
+<h3>2. 谁的哪把钥匙</h3>
+<div class="tw"><table><tr><th>目的</th><th>发件人用</th><th>收件人用</th></tr>
+<tr><td>加密（保密）</td><td>收件人的公開鍵</td><td>收件人的秘密鍵</td></tr>
+<tr><td>デジタル署名</td><td>发件人的秘密鍵</td><td>发件人的公開鍵</td></tr></table></div>
+
+<h3>3. ハッシュ・署名・证书</h3>
+<div class="tw"><table><tr><th>词</th><th>一句话</th></tr>
+<tr><td>ハッシュ関数 <small>hash function</small></td><td>任意长 → 固定长；一方向性（推不回）、衝突発生困難性；SHA-256。MD5・SHA-1 已危殆化</td></tr>
+<tr><td>ソルト <small>salt</small></td><td>存密码哈希前加的随机串，防レインボーテーブル</td></tr>
+<tr><td>MAC <small>message authentication code</small></td><td>共通鍵 + 消息 → 防篡改、防伪造；不能否認防止</td></tr>
+<tr><td>デジタル署名 <small>digital signature</small></td><td>平文 → ハッシュ → 发件人秘密鍵加密；收件人用公開鍵解出 A，自己算 B，A = B 即成功</td></tr>
+<tr><td>タイムスタンプ <small>time stamp</small></td><td>证明那个时刻已存在、之后没改</td></tr>
+<tr><td>デジタル証明書 <small>digital certificate</small></td><td>持有者的<b>公開鍵</b> + CA 的签名（X.509）</td></tr>
+<tr><td>ルート認証局 <small>root CA</small></td><td>自己署名，证书预装在浏览器；中間 CA 由它签名</td></tr>
+<tr><td>CRL / OCSP</td><td>有效期内被作废的证书序列号清单 / 在线实时查询</td></tr></table></div>
+
+<h3>4. 認証</h3>
+<div class="tw"><table><tr><th>方式</th><th>一句话</th></tr>
+<tr><td>多要素認証 <small>MFA</small></td><td>知识・所持・生体中<b>不同类</b>组合（密码 + 秘密问题 不算）</td></tr>
+<tr><td>ワンタイムパスワード <small>OTP</small></td><td>只能用一次，防重放</td></tr>
+<tr><td>チャレンジレスポンス <small>challenge-response</small></td><td>服务器发随机数，回传 hash（随机数 + 密码）；<b>密码不上网</b></td></tr>
+<tr><td>シングルサインオン <small>SSO</small></td><td>一次登录多系统通用</td></tr>
+<tr><td>リスクベース認証 <small>risk-based</small></td><td>陌生环境登录时追加认证</td></tr>
+<tr><td>FAR / FRR</td><td>他人受入率 / 本人拒否率；判定调严 → FAR 降、FRR 升</td></tr></table></div>
+
+<h3>5. 科目B：スタック・キュー（stack / queue）</h3>
+<p>スタック：push = <code>top ← top + 1; stack[top] ← x</code>，pop = 先取 <code>stack[top]</code> 再 <code>top ← top − 1</code>。キュー用環状バッファ（ring buffer）：<code>tail ← (tail mod N) + 1</code> 绕回。逆ポーランド記法（reverse Polish notation）：数字 push，运算符 pop 两个（<b>先 pop 的是右边</b>），算完 push。</p>
+<p style="color:var(--muted);font-size:13px">排除法：问「为了保密用自己的秘密鍵加密」→ 错；问「从哈希值还原原文」→ 错；问依次放入 A、B、C 先取出谁 → スタック C、キュー A，B 先排除。</p>
+</div>
+
+<div id="p1" class="v"><div class="card" id="fc"></div><p id="fcn" style="text-align:center"></p>
+<div style="text-align:center"><button id="fk">记得</button> <button id="fn">不记得（进错题本）</button></div><p id="fcs"></p></div>
+
+<div id="p2" class="v"><div id="q"></div></div>
+
+<div id="p3" class="v">
+<h3>科目B：スタックによる逆ポーランド記法の計算</h3>
+<p>逆ポーランド記法（reverse Polish notation）で書かれた式を、スタック（stack）を使って計算するプログラムである。式は字句ごとに文字列型の配列 tokens に格納されている。例えば (6 − 2) × 3 は {"6", "2", "−", "3", "×"} となる。配列の要素番号は 1 から始まる。<br>
+プログラム中の <b>a</b> に入れる字句と、calc({"6", "2", "−", "3", "×"}) の戻り値の正しい組合せはどれか。</p>
+<pre>大域: 整数型の配列: stack ← {0, 0, 0, 0, 0}
+大域: 整数型: top ← 0
+
+○push(整数型: x)
+  top ← top + 1
+  stack[top] ← x
+
+○整数型: pop()
+  整数型: v ← stack[top]
+  top ← top − 1
+  return v
+
+○整数型: calc(文字列型の配列: tokens)
+  整数型: i, a1, a2
+  for (i を 1 から tokens の要素数 まで 1 ずつ増やす)
+    if (tokens[i] が "+" と等しい)
+      a2 ← pop()
+      a1 ← pop()
+      push(a1 + a2)
+    elseif (tokens[i] が "−" と等しい)
+      a2 ← pop()
+      a1 ← pop()
+      push(   a   )
+    elseif (tokens[i] が "×" と等しい)
+      a2 ← pop()
+      a1 ← pop()
+      push(a1 × a2)
+    else
+      push(tokens[i] を整数に変換した値)
+    endif
+  endfor
+  return pop()</pre>
+<p style="color:var(--muted);font-size:13px">提示：先 pop 出来的 a2 是栈顶，也就是后放进去的那个数。拿 "6 2 −" 代进去，看 a1、a2 分别是几。</p>
+<div id="b"></div></div>
+
+<div id="p4" class="v"><div id="fl"></div></div>
+
+<script>
+const LOG_DAY="2026-12-08";const _st=()=>document.getElementById("logst");
+if(_st())_st().textContent=(window.FELog&&FELog.ok())?"✓ 答题记录保存在本浏览器，可在「错题记录」标签查看、导出":"⚠ 本浏览器禁用了本地存储，答题记录不会保存";
+function logRec(r){r.date=LOG_DAY;r.at=new Date().toISOString();if(!(window.FELog&&FELog.add(r))&&_st())_st().textContent="⚠ 有一条记录没保存上（本地存储不可用）"}
+const KANA=["ア","イ","ウ","エ"];
+
+const tabs=["要点","闪卡","科目A 小测","科目B","错题记录"];
+const nav=document.getElementById("nav");
+tabs.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>show(i);nav.appendChild(b)});
+function show(i){tabs.forEach((_,j)=>{document.getElementById("p"+j).classList.toggle("show",i==j);nav.children[j].classList.toggle("on",i==j)})}
+show(0);
+
+const cards=[["共通鍵暗号（きょうつうかぎあんごう）\n(common key cryptography)", "加密、解密用同一把钥匙。快，但钥匙难安全送达；n 人要 n(n−1)/2 把。代表 AES"], ["公開鍵暗号（こうかいかぎあんごう）\n(public key cryptography)", "公開鍵 + 秘密鍵一对，一把锁上只能用另一把开。慢；n 人要 2n 把。代表 RSA"], ["秘密鍵（ひみつかぎ）\n(private key)", "只有本人持有的那把钥匙。用于解密（收件人）和デジタル署名（发件人）"], ["ハイブリッド暗号\n(hybrid cryptography)", "正文用共通鍵（セッション鍵）加密，セッション鍵用收件人的公開鍵加密后送；兼顾速度和钥匙配送"], ["セッション鍵\n(session key)", "一次通信临时生成的共通鍵"], ["RSA", "公開鍵暗号的代表；依赖「大数素因数分解很难」"], ["楕円曲線暗号（だえんきょくせんあんごう）\n(elliptic curve cryptography, ECC)", "公開鍵暗号；同等强度下钥匙比 RSA 短"], ["AES\n(advanced encryption standard)", "共通鍵暗号的现行标准（DES 已危殆化）"], ["危殆化（きたいか）\n(compromise)", "算法因被破解或算力提升而不再安全（如 MD5、SHA-1、DES）"], ["ハッシュ関数\n(hash function)", "任意长数据 → 固定长ハッシュ値；不可还原，改一点就全变 → 用于查篡改"], ["一方向性（いちほうこうせい）\n(one-wayness)", "从ハッシュ値推不回原数据"], ["衝突発生困難性（しょうとつはっせいこんなんせい）\n(collision resistance)", "很难找到两个不同输入得到同一ハッシュ値"], ["ソルト\n(salt)", "存密码哈希前给每人加的不同随机串，防レインボーテーブル攻撃"], ["メッセージ認証符号（MAC）\n(message authentication code)", "共通鍵 + 消息算出的值；能查篡改和伪造，但做不到否認防止"], ["デジタル署名（しょめい）\n(digital signature)", "发件人用自己的秘密鍵签名、收件人用发件人的公開鍵验证；证明本人 + 没被改 + 不能抵赖"], ["否認防止（ひにんぼうし）\n(non-repudiation)", "事后不能说「不是我发的」"], ["タイムスタンプ\n(time stamp)", "由 TSA 发放，证明文件在某时刻已存在、之后没被改"], ["認証局（にんしょうきょく）\n(certification authority, CA)", "审核并给公開鍵发デジタル証明書的可信第三方"], ["デジタル証明書（しょうめいしょ）\n(digital certificate)", "持有者信息 + 持有者的公開鍵 + CA 的デジタル署名（X.509 格式）"], ["ルート認証局\n(root CA)", "最上级 CA；证书是自己署名的，预装在浏览器 / OS"], ["CRL（証明書失効リスト）\n(certificate revocation list)", "有效期内被提前作废的证书序列号清单"], ["OCSP\n(online certificate status protocol)", "在线实时查询一张证书是否有效"], ["多要素認証（たようそにんしょう）\n(multi-factor authentication)", "知识・所持・生体中两种以上不同要素组合（密码 + 秘密问题不算）"], ["チャレンジレスポンス認証\n(challenge-response authentication)", "服务器发随机数，客户端回传「随机数 + 密码」的哈希；密码本身不上网"], ["ワンタイムパスワード\n(one-time password)", "只能用一次的密码；防偷看后重复使用、防リプレイ攻撃"], ["シングルサインオン\n(single sign-on, SSO)", "登录一次，多个系统都能用"], ["リスクベース認証\n(risk-based authentication)", "陌生设备 / IP 等异常时才追加认证"], ["他人受入率 / 本人拒否率\n(FAR / FRR)", "别人被放进来的比率 / 本人被拒的比率；判定调严 → FAR 降、FRR 升"], ["スタック\n(stack)", "后进先出 LIFO；push 放、pop 取"], ["キュー\n(queue)", "先进先出 FIFO；enqueue 放、dequeue 取"], ["逆ポーランド記法（ぎゃくポーランドきほう）\n(reverse Polish notation)", "运算符写在后面（3 4 +）；用スタック计算：数字 push，运算符 pop 两个算完 push"]];
+let ci=0,sh=false,known=0,miss=[];
+function rc(){const c=document.getElementById("fc");if(ci>=cards.length){c.textContent="完成";document.getElementById("fcn").textContent="";document.getElementById("fcs").textContent="记得 "+known+" / "+cards.length+(miss.length?"；错题本："+miss.join("、"):"");return}c.textContent=sh?cards[ci][1]:cards[ci][0];document.getElementById("fcn").textContent=(ci+1)+"/"+cards.length+(sh?"":"（点卡片翻面）")}
+document.getElementById("fc").onclick=()=>{sh=!sh;rc()};
+function nx(k){if(ci>=cards.length)return;if(k)known++;else{miss.push(cards[ci][0]);logRec({kind:"card",no:ci+1,term:cards[ci][0],meaning:cards[ci][1]})}ci++;sh=false;rc()}
+document.getElementById("fk").onclick=()=>nx(1);document.getElementById("fn").onclick=()=>nx(0);rc();
+
+const Q=[
+["共通鍵暗号方式（common key cryptography）で、100 人が互いに異なる鍵を使って 1 対 1 で通信できるようにするとき、必要な鍵の総数はどれか。", ["100", "200", "4,950", "9,900"], 2, "共通鍵：每两人一把 → <b>n(n−1)/2 = 100 × 99 ÷ 2 = 4,950</b>。200 是公開鍵暗号的数量（每人一对 = 2n）。9,900 是忘了除以 2。"],
+["公開鍵暗号方式を用いて、A さんが B さんだけが読めるように電子メールを暗号化して送る。暗号化に使う鍵はどれか。", ["A さんの秘密鍵", "A さんの公開鍵", "B さんの公開鍵", "B さんの秘密鍵"], 2, "要只有 B 能解开 → 用 <b>B 的公開鍵</b>加密，B 用自己的秘密鍵解密。用 A 的秘密鍵加密谁都能用 A 的公開鍵解开，保不了密（那是签名）。"],
+["デジタル署名（digital signature）付きのメッセージを受け取った受信者が、署名を検証するために使う鍵はどれか。", ["送信者の公開鍵", "送信者の秘密鍵", "受信者の公開鍵", "受信者の秘密鍵"], 0, "签名用<b>发件人的秘密鍵</b>，验证用<b>发件人的公開鍵</b>。秘密鍵只在本人手里，收件人不可能有发件人的秘密鍵。"],
+["デジタル署名によって実現できることとして、適切なものはどれか。", ["通信内容が第三者に盗聴されることを防ぐ", "送信者が本人であること、及びメッセージが改ざんされていないことを確認する", "通信経路全体を暗号化する", "受信したファイルのウイルス感染を防ぐ"], 1, "署名 = 真正性（本人）+ 完全性（没被改）+ 否認防止。<b>署名不保密</b>，所以ア（防窃听）、ウ（加密通路）都不是署名的作用。"],
+["ハッシュ関数（hash function）の性質として、適切なものはどれか。", ["ハッシュ値から元のデータを復元できる", "入力データが長いほど、ハッシュ値も長くなる", "同じハッシュ値となる異なる二つの入力データを見つけることが困難である", "鍵がなければハッシュ値を計算できない"], 2, "这是<b>衝突発生困難性（collision resistance）</b>。ア 错（一方向性，推不回）；イ 错（输出固定长度）；エ 错（ハッシュ没有钥匙，要钥匙的是 MAC）。"],
+["ハイブリッド暗号方式（hybrid cryptography）の説明として、適切なものはどれか。", ["データを公開鍵暗号で暗号化し、その公開鍵を共通鍵暗号で暗号化して送る", "データを二つの異なる共通鍵で二重に暗号化する", "データのハッシュ値を送信者の秘密鍵で暗号化して添付する", "データを共通鍵暗号で暗号化し、その共通鍵を受信者の公開鍵で暗号化して送る"], 3, "正文量大 → 用<b>快的共通鍵</b>；共通鍵很小 → 用<b>收件人的公開鍵</b>加密送过去。ア 反了。ウ 是デジタル署名。"],
+["CRL（certificate revocation list）に掲載されるものはどれか。", ["有効期限が切れたデジタル証明書", "有効期限内に失効したデジタル証明書のシリアル番号", "認証局（CA）の秘密鍵", "信頼できるルート証明書の一覧"], 1, "CRL = <b>有效期内被提前作废</b>的证书的<b>序列号</b>（比如秘密鍵泄露了）。过期的证书本来就无效，不用列。CA 的秘密鍵绝不会公开。"],
+["認証局（CA）が発行するデジタル証明書（digital certificate）に含まれるものとして、適切なものはどれか。", ["証明書の所有者の公開鍵と、それに対する認証局のデジタル署名", "証明書の所有者の秘密鍵と、認証局の公開鍵", "証明書の所有者のパスワードのハッシュ値", "認証局の秘密鍵"], 0, "证书 = 持有者信息 + <b>持有者的公開鍵</b> + <b>CA 的デジタル署名</b>。秘密鍵（不管是谁的）都不会放进证书。"],
+["チャレンジレスポンス認証（challenge-response authentication）の特徴として、適切なものはどれか。", ["一度の認証で複数のシステムを利用できる", "利用者は毎回異なるパスワードを紙のリストから選んで入力する", "指紋などの身体的特徴を用いて本人を確認する", "サーバから送られた乱数とパスワードから計算した値を返すので、パスワードそのものがネットワーク上を流れない"], 3, "服务器每次发不同的随机数（チャレンジ），客户端回传 hash(随机数 + 密码)（レスポンス）→ <b>密码本身不上网</b>，录下来重放也没用。ア 是 SSO，ウ 是生体認証。"],
+["多要素認証（multi-factor authentication）に該当するものはどれか。", ["パスワードと秘密の質問への回答", "指紋と静脈パターン", "IC カードの所持と PIN の入力", "二つの異なるパスワード"], 2, "多要素 = <b>不同类</b>要素：IC 卡（所持）+ PIN（知识）。ア、エ 都是知识要素；イ 都是生体要素，只能算二段階。"],
+];
+let qi=0,sc=0,wr=[];
+function rq(){const d=document.getElementById("q");if(qi>=Q.length){d.innerHTML="<h3>得分 "+sc+" / "+Q.length+"</h3>"+(wr.length?"<p>错题：第 "+wr.join("、")+" 题</p>":"<p>全对</p>");return}
+const x=Q[qi];d.innerHTML="<p><b>第 "+(qi+1)+" 题：</b>"+x[0]+"</p>";
+x[1].forEach((o,i)=>{const b=document.createElement("button");b.className="opt";b.innerHTML=KANA[i]+". "+o;b.onclick=()=>{if(d.dataset.done==qi)return;d.dataset.done=qi;const bs=d.querySelectorAll(".opt");bs[x[2]].classList.add("ok");const ok=i==x[2];if(ok)sc++;else{b.classList.add("ng");wr.push(qi+1)}
+logRec({kind:"quiz",no:qi+1,stem:x[0].replace(/<br>/g," "),options:x[1].map((t,k)=>KANA[k]+". "+t),chosen:KANA[i]+". "+o,answer:KANA[x[2]]+". "+x[1][x[2]],explanation:x[3].replace(/<\/?b>/g,""),correct:ok});
+if(!ok)d.insertAdjacentHTML("beforeend","<div class='exp'>"+x[3]+"</div>");else d.insertAdjacentHTML("beforeend","<div class='exp'>✓ 正确。"+x[3]+"</div>");const n=document.createElement("button");n.textContent="下一题";n.onclick=()=>{qi++;rq()};d.appendChild(n)};d.appendChild(b)})}
+rq();
+
+const bd=document.getElementById("b");const BO=["a: a2 − a1　　戻り値: −12", "a: a2 − a1　　戻り値: 12", "a: a1 − a2　　戻り値: 12", "a: a1 − a2　　戻り値: −12"];const BA=2;let bDone=false;
+BO.forEach((o,i)=>{const b=document.createElement("button");b.className="opt";b.textContent=KANA[i]+". "+o;b.onclick=()=>{if(bDone)return;bDone=true;bd.querySelectorAll(".opt")[BA].classList.add("ok");if(i!=BA)b.classList.add("ng");
+logRec({kind:"quiz",no:"B1",stem:"科目B スタック：逆ポーランド記法の計算。\"−\" のときの空欄 a と calc({6,2,−,3,×}) の戻り値の組合せは？",options:BO.map((t,k)=>KANA[k]+". "+t),chosen:KANA[i]+". "+o,answer:KANA[BA]+". "+BO[BA],explanation:"先に pop される a2 はスタックの最上段（右側の数）。6 2 − は 6 − 2 なので a1 − a2。(6−2)×3 = 12。",correct:i==BA});
+bd.insertAdjacentHTML("beforeend","<div class='exp'>"+"答案 ウ（a1 − a2，戻り値 12）。<br>先 pop 出来的 a2 是栈顶（后放进的数，也就是右边的数），a1 是左边的数。「6 2 −」要算 6 − 2，所以是 a1 − a2。<pre>\"6\" → push 6        stack: 6\n\"2\" → push 2        stack: 6, 2\n\"−\" → a2 = 2, a1 = 6, push(6 − 2 = 4)   stack: 4\n\"3\" → push 3        stack: 4, 3\n\"×\" → a2 = 3, a1 = 4, push(4 × 3 = 12)  stack: 12\nreturn pop() → 12</pre>ア 是把顺序弄反算出的 (2 − 6) × 3 = −12，组合自洽但公式错。イ、エ 公式和结果对不上，可以先排除（排除法：先检查组合是否自洽）。"+"</div>")};bd.appendChild(b)});
+</script>
+<script>(function(){var n=document.getElementById("nav"),b=n.children[n.children.length-1];b.addEventListener("click",function(){FELog.render(document.getElementById("fl"),LOG_DAY)})})();</script></body></html>

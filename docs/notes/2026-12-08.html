@@ -1,0 +1,865 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FE 12/8 知识点详解：暗号・ハッシュ・デジタル署名・PKI・認証 + スタック・キュー</title>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--muted:#666;--bd:#ccc;--code:#f4f4f4;--acc:#2b6cb0;
+--cds-text-primary:#1a1a1a;--cds-text-secondary:#666;--cds-chart-axis:#777;--cds-chart-grid:#e2e2e2;--cds-chart-categorical-1:#2b6cb0;--cds-chart-categorical-2:#c05621;--cds-chart-categorical-3:#2f855a;--cds-chart-status-critical:#c53030;--cds-chart-status-good:#2f855a;--cds-chart-status-warning:#b7791f;--cds-chart-reference-tint:#f2f4f7}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1b1b;--fg:#eee;--muted:#aaa;--bd:#555;--code:#262626;--acc:#63b3ed;
+--cds-text-primary:#eee;--cds-text-secondary:#aaa;--cds-chart-axis:#999;--cds-chart-grid:#3a3a3a;--cds-chart-categorical-1:#63b3ed;--cds-chart-categorical-2:#f6ad55;--cds-chart-categorical-3:#68d391;--cds-chart-status-critical:#fc8181;--cds-chart-status-good:#68d391;--cds-chart-status-warning:#f6e05e;--cds-chart-reference-tint:#252a31}}
+html{background:var(--bg)}body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans CJK SC",sans-serif;max-width:780px;margin:0 auto;padding:16px;line-height:1.7;color:var(--fg);background:var(--bg)}
+a{color:var(--acc)}h1{font-size:1.5em;line-height:1.35}h2{margin-top:1.8em;border-bottom:1px solid var(--bd);padding-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:10px 0;display:block;overflow-x:auto}td,th{border:1px solid var(--bd);padding:6px 8px;text-align:left;font-size:14px;vertical-align:top}th{background:var(--code)}
+pre{background:var(--code);padding:10px;border-radius:8px;overflow:auto;font-size:13px}code{font-family:ui-monospace,Menlo,Consolas,monospace}
+figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{font-size:12px;color:var(--muted);text-align:center}
+.top{font-size:13px;color:var(--muted)}.math{overflow-x:auto;padding:6px 0}
+</style></head><body>
+<p class="top"><a href="../index.html">← 目录</a> · <a href="../quiz/2026-12-08.html">去做题（闪卡 / 小测）</a></p>
+<h1>FE 12/8 知识点详解：暗号・ハッシュ・デジタル署名・PKI・認証 + スタック・キュー</h1>
+<p>对应笔记第6章（情報セキュリティ）的暗号・認証部分，以及科目B 的スタック・キュー。先读这份再去做 12/8 的闪卡和小测。片假名术语都附了英文原词。</p>
+<h2>核心记忆（先背这几条）</h2>
+<p>今天讲的是「怎么让网上传的东西不被偷看、不被篡改、能确认是谁发的」。先记住下面这些，后面每一节都会展开。</p>
+<ul>
+<li><strong>共通鍵暗号 (common key cryptography)</strong>：加密、解密用<strong>同一把</strong>钥匙。快，但钥匙怎么安全送给对方是难题。n 个人两两通信要 n(n−1)/2 把钥匙。代表：AES。</li>
+<li><strong>公開鍵暗号 (public key cryptography)</strong>：一对钥匙，<strong>公開鍵 (public key)</strong> 公开给大家，<strong>秘密鍵 (private key)</strong> 只有自己有。用一把锁上的，只能用另一把打开。慢，n 个人只要 2n 把。代表：RSA。</li>
+<li><strong>加密用「收件人的公開鍵」，签名用「发件人的秘密鍵」</strong>。这一条是今天最常考的。</li>
+<li><strong>ハッシュ関数 (hash function)</strong>：把任意长的数据压成固定长度的「指纹」。不能还原，改一个字指纹就全变 → 用来查<strong>有没有被篡改</strong>。</li>
+<li><strong>デジタル署名 (digital signature)</strong> = 证明「确实是本人发的」+「中途没被改过」+「事后赖不掉」。</li>
+<li><strong>認証局 (CA)</strong> 给「这把公開鍵确实属于谁」盖章，盖了章的东西叫<strong>デジタル証明書 (digital certificate)</strong>；作废的证书列在 <strong>CRL</strong> 里。</li>
+<li>科目B：<strong>スタック (stack)</strong> 后进先出（LIFO），<strong>キュー (queue)</strong> 先进先出（FIFO）。</li>
+<li>排除法小技巧：选项里出现「为了保密，用自己的秘密鍵加密后发送」基本都是错的。秘密鍵加密谁都能用公開鍵解开，保不了密。</li>
+</ul>
+<h2>1 暗号的基本：平文・暗号文・鍵</h2>
+<p><strong>是什么</strong>：暗号化 (encryption) 就是把谁都看得懂的<strong>平文 (plaintext)</strong> 变成看不懂的<strong>暗号文 (ciphertext)</strong>；反过来变回平文叫<strong>復号 (decryption)</strong>。变的时候要用一个秘密的参数，叫<strong>鍵 (key)</strong>。</p>
+<p><strong>生活例子</strong>：密码箱。箱子是什么牌子、锁的原理大家都知道（算法公开），但钥匙只在你手里（钥匙保密）。小偷拿到箱子也打不开。</p>
+<p><strong>解决什么问题</strong>：网上传的数据会经过很多台别人的机器，中途可能被偷看（盗聴, eavesdropping）。加密后就算被截走，没有钥匙也看不懂，守住的是<strong>機密性 (confidentiality)</strong>。</p>
+<p>几个要点：</p>
+<ul>
+<li><strong>算法公开，秘密只在钥匙里</strong>。现代密码不靠「藏起算法」来保证安全。</li>
+<li><strong>钥匙越长越难破</strong>。总当たり（把所有钥匙都试一遍）的次数随钥匙位数指数级增长。</li>
+<li><strong>加密只管「不被看懂」，不管「有没有被改」</strong>。暗号文被人乱改，收件人解出来一堆乱码也未必发现。查篡改要靠第 3 节的ハッシュ和第 4 节的署名。</li>
+<li><strong>危殆化 (compromise)</strong>：算法因为被找到破解方法、或者计算机变快而不再安全。比如 DES、MD5、SHA-1 都已经危殆化，考试里会出现「换成更安全的算法」这类选项。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>日语</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>平文（ひらぶん）</td>
+<td>加密前的原文</td>
+</tr>
+<tr>
+<td>暗号文</td>
+<td>加密后的数据</td>
+</tr>
+<tr>
+<td>暗号化 / 復号</td>
+<td>加密 / 解密（注意日语是「復号」不是「解密」）</td>
+</tr>
+<tr>
+<td>鍵</td>
+<td>钥匙，加密用的秘密参数</td>
+</tr>
+<tr>
+<td>盗聴</td>
+<td>窃听、偷看通信内容</td>
+</tr>
+</tbody></table>
+<h2>2 共通鍵暗号 vs 公開鍵暗号</h2>
+<p><strong>是什么</strong>：加密的方法按「钥匙怎么用」分两大类。<strong>共通鍵暗号 (common key cryptography)</strong> 加密和解密用同一把钥匙，也叫秘密鍵暗号、対称鍵暗号 (symmetric key)。<strong>公開鍵暗号 (public key cryptography)</strong> 用一对钥匙：公開鍵 (public key) 大方公开，秘密鍵 (private key) 自己藏好，一把锁上的只能用另一把开，也叫非対称鍵暗号 (asymmetric key)。</p>
+<p><strong>生活例子</strong>：共通鍵像家门钥匙，要配一把给家人，配钥匙的路上丢了就麻烦。公開鍵像邮局的投信口：谁都能把信塞进去（用公開鍵加密），但只有拿着邮箱钥匙的人能取出来（用秘密鍵解密）。</p>
+<figure><svg viewBox="0 0 760 310" role="img" aria-label="共通鍵和公開鍵暗号的区别" font-size="13"><defs><marker id="w1-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker></defs><text x="24" y="32" font-size="15" font-weight="600" fill="var(--cds-text-primary)">共通鍵：同一把钥匙锁和开；公開鍵：锁和开用一对不同的钥匙</text><text x="210" y="64" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">发件人这边</text><text x="445" y="64" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">网上传输（被截也看不懂）</text><text x="680" y="64" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">收件人这边</text><g><text x="24" y="114" font-weight="600" fill="var(--cds-text-primary)">共通鍵暗号</text><text x="24" y="132" font-size="11.5" fill="var(--cds-text-secondary)">AES 等</text><g fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"><path d="M266 112H389" marker-end="url(#w1-arrow)"></path><path d="M501 112H624" marker-end="url(#w1-arrow)"></path></g><rect x="154" y="90" width="112" height="44" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="389" y="90" width="112" height="44" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><rect x="624" y="90" width="112" height="44" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="210" y="116" text-anchor="middle" fill="var(--cds-text-primary)">平文</text><text x="445" y="116" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">暗号文</text><text x="680" y="116" text-anchor="middle" fill="var(--cds-text-primary)">平文</text><text x="327" y="88" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)"><tspan>用共通鍵 K</tspan><tspan x="327" dy="15">加密</tspan></text><text x="563" y="88" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)"><tspan>用同一把 K</tspan><tspan x="563" dy="15">解密</tspan></text><text x="154" y="158" font-size="11.5" fill="var(--cds-text-secondary)">难点：K 要事先安全地交给对方；n 个人两两通信要 n(n−1)/2 把</text></g><line x1="24" x2="736" y1="182" y2="182" stroke="var(--cds-chart-grid)"></line><g><text x="24" y="242" font-weight="600" fill="var(--cds-text-primary)">公開鍵暗号</text><text x="24" y="260" font-size="11.5" fill="var(--cds-text-secondary)">RSA 等</text><g fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"><path d="M266 240H389" marker-end="url(#w1-arrow)"></path><path d="M501 240H624" marker-end="url(#w1-arrow)"></path></g><rect x="154" y="218" width="112" height="44" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="389" y="218" width="112" height="44" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><rect x="624" y="218" width="112" height="44" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="210" y="244" text-anchor="middle" fill="var(--cds-text-primary)">平文</text><text x="445" y="244" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">暗号文</text><text x="680" y="244" text-anchor="middle" fill="var(--cds-text-primary)">平文</text><text x="327" y="216" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)"><tspan>用收件人的</tspan><tspan x="327" dy="15">公開鍵加密</tspan></text><text x="563" y="216" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)"><tspan>用收件人的</tspan><tspan x="563" dy="15">秘密鍵解密</tspan></text><text x="154" y="286" font-size="11.5" fill="var(--cds-text-secondary)">公開鍵谁都可以拿，秘密鍵只在收件人手里；n 个人只要 2n 把</text></g></svg><figcaption>共通鍵 vs 公開鍵 · 加密和解密分别用哪把钥匙</figcaption></figure>
+<h3>2.1 两者对比</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>共通鍵暗号</th>
+<th>公開鍵暗号</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>钥匙</td>
+<td>加密、解密同一把</td>
+<td>一对：公開鍵 + 秘密鍵</td>
+</tr>
+<tr>
+<td>速度</td>
+<td><strong>快</strong>，适合大量数据</td>
+<td><strong>慢</strong>（计算复杂）</td>
+</tr>
+<tr>
+<td>难点</td>
+<td>钥匙怎么安全送到对方手里（鍵配送問題）</td>
+<td>公開鍵是不是真的属于那个人（→ 第 5 节 PKI）</td>
+</tr>
+<tr>
+<td>n 人两两通信需要的钥匙数</td>
+<td>n(n−1)/2</td>
+<td>2n（每人一对）</td>
+</tr>
+<tr>
+<td>代表</td>
+<td>AES、（旧）DES、トリプルDES (triple DES)</td>
+<td>RSA、楕円曲線暗号 (elliptic curve cryptography, ECC)</td>
+</tr>
+</tbody></table>
+<p>钥匙数是计算题的常客：</p>
+<div class="math"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>共通鍵</mtext><mo>:</mo><mfrac><mrow><mi>n</mi><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></mfrac><mspace width="2em"/><mtext>公開鍵</mtext><mo>:</mo><mn>2</mn><mi>n</mi></mrow><annotation encoding="application/x-tex">\text{共通鍵}: \frac{n(n-1)}{2} \qquad \text{公開鍵}: 2n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">共通鍵</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.113em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:2em;"></span><span class="mord text"><span class="mord cjk_fallback">公開鍵</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mord mathnormal">n</span></span></span></span></span></div>
+<p>例：100 人。共通鍵要 100 × 99 ÷ 2 = 4,950 把；公開鍵只要 200 把（每人一个公開鍵一个秘密鍵）。</p>
+<ul>
+<li><strong>RSA</strong>：利用「两个大素数相乘很容易，反过来把乘积分解回素数（素因数分解）极难」。</li>
+<li><strong>楕円曲線暗号</strong>：同样安全程度下钥匙比 RSA 短很多，适合手机、IC卡。</li>
+</ul>
+<h3>2.2 ハイブリッド暗号：两种一起用</h3>
+<p><strong>问题</strong>：公開鍵暗号解决了「钥匙怎么送」，但太慢；共通鍵暗号快，但钥匙难送。</p>
+<p><strong>解法</strong>：ハイブリッド暗号 (hybrid cryptography)，取两者之长：</p>
+<ol>
+<li>发件人临时生成一把共通鍵，叫<strong>セッション鍵 (session key)</strong>。</li>
+<li>用<strong>收件人的公開鍵</strong>把这把セッション鍵加密后送过去（数据很小，慢也无所谓）。</li>
+<li>收件人用自己的秘密鍵解出セッション鍵。</li>
+<li>之后正文都用セッション鍵（共通鍵）加密，速度快。</li>
+</ol>
+<p>HTTPS 用的 TLS 就是这个思路。考试问「共通鍵暗号的鍵を安全に配送するには」，答案就是「用公開鍵暗号加密后送」。</p>
+<blockquote>
+<p>排除法：问「公開鍵暗号的特点」时，带「处理速度快」「n 人需要 n(n−1)/2 把」的选项可以直接排除，那是共通鍵的特点。</p>
+</blockquote>
+<h2>3 ハッシュ関数・メッセージ認証符号</h2>
+<p><strong>是什么</strong>：<strong>ハッシュ関数 (hash function)</strong> 把任意长度的数据，算成一个<strong>固定长度</strong>的短值，叫<strong>ハッシュ値 (hash value)</strong>，也叫<strong>メッセージダイジェスト (message digest)</strong>。</p>
+<p><strong>生活例子</strong>：指纹。看指纹能确认是不是同一个人，但光凭指纹造不出一个人来。一份文件改了一个字，它的「指纹」就会变得面目全非。</p>
+<p><strong>解决什么问题</strong>：确认数据<strong>有没有被篡改（改ざん, tampering）</strong>，也就是守住<strong>完全性 (integrity)</strong>。发件人把ハッシュ値一起发过来，收件人自己再算一次，两个值一样就说明没被改过。</p>
+<h3>3.1 ハッシュ関数的四个性质</h3>
+<table>
+<thead>
+<tr>
+<th>性质</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>固定长度</td>
+<td>输入 1 字节还是 1GB，输出长度都一样（SHA-256 永远是 256 位）</td>
+</tr>
+<tr>
+<td>同输入同输出</td>
+<td>同一份数据算多少次结果都一样</td>
+</tr>
+<tr>
+<td><strong>一方向性 (one-wayness)</strong></td>
+<td>从ハッシュ値<strong>推不回</strong>原数据</td>
+</tr>
+<tr>
+<td><strong>衝突発生困難性 (collision resistance)</strong></td>
+<td>很难找到两份不同的数据算出同一个ハッシュ値</td>
+</tr>
+</tbody></table>
+<p><strong>注意：ハッシュ不是加密</strong>。加密有钥匙、能还原；ハッシュ没有钥匙、不能还原。</p>
+<h3>3.2 主要用途</h3>
+<ol>
+<li><strong>改ざん検知 (tamper detection)</strong>：下载软件时官网给的 SHA-256 值，就是让你对比文件有没有被动过。</li>
+<li><strong>パスワードの保存</strong>：服务器不存密码原文，只存ハッシュ値。登录时把你输入的密码算一次ハッシュ再比对。为了防止第 7 天学过的レインボーテーブル攻撃，存之前给每个人加一段不同的随机串，叫<strong>ソルト (salt)</strong>；反复算很多次叫<strong>ストレッチング (stretching)</strong>。</li>
+<li><strong>デジタル署名的第一步</strong>（第 4 节）：先把正文算成短短的ハッシュ値，再对它签名，比对整篇正文签名快得多。</li>
+</ol>
+<p>代表算法：<strong>SHA-256</strong>（SHA-2 家族）、SHA-3 是现在的主流。<strong>MD5、SHA-1 已经危殆化</strong>，不应再用。</p>
+<h3>3.3 メッセージ認証符号 (MAC)</h3>
+<p><strong>是什么</strong>：<strong>メッセージ認証符号 (message authentication code, MAC)</strong> = 把「共通鍵 + 消息」一起算成一个值。常见的做法叫 <strong>HMAC (hash-based MAC)</strong>。</p>
+<p><strong>它比单纯ハッシュ多了什么</strong>：单纯ハッシュ谁都能算，攻击者改了正文、再把ハッシュ也重算一份换上，收件人发现不了。MAC 必须有共通鍵才能算，攻击者没钥匙就伪造不出来。所以 MAC 能证明「没被改」+「是持有同一把钥匙的人发的」。</p>
+<p><strong>它做不到什么</strong>：双方都有同一把钥匙，收件人自己也能造出一样的 MAC。所以发件人可以抵赖说「是你自己做的」，MAC <strong>做不到否認防止 (non-repudiation)</strong>。要做到就得用下一节的デジタル署名。</p>
+<blockquote>
+<p>排除法：选项里出现「从ハッシュ値可以还原出原文」「ハッシュ用于保密」的，直接排除。</p>
+</blockquote>
+<h2>4 デジタル署名</h2>
+<p><strong>是什么</strong>：<strong>デジタル署名 (digital signature)</strong> 是电子版的「亲笔签名 + 盖章」。附在电子文件上，用来证明三件事：</p>
+<ol>
+<li><strong>確かに本人が送った</strong>（真正性 (authenticity)，不是别人冒充）</li>
+<li><strong>途中で改ざんされていない</strong>（完全性 (integrity)）</li>
+<li><strong>後から「送っていない」と言えない</strong>（否認防止 (non-repudiation)）</li>
+</ol>
+<p><strong>生活例子</strong>：你的私人印章（秘密鍵）只有你有；印鉴登记证明（公開鍵）谁都能查。别人拿到盖了章的合同，对照印鉴证明一看就知道是不是你盖的，你也没法说「不是我盖的」。</p>
+<p><strong>解决什么问题</strong>：第 3 节的 MAC 双方共用一把钥匙，收件人自己也能伪造，所以赖得掉。デジタル署名用的是<strong>只有发件人自己有的秘密鍵</strong>，别人谁都造不出来，所以赖不掉。</p>
+<figure><svg viewBox="0 0 760 430" role="img" aria-label="数字签名的签名和验证流程" font-size="13"><defs><marker id="w2-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker></defs><text x="24" y="30" font-size="15" font-weight="600" fill="var(--cds-text-primary)">签名用发件人的秘密鍵，验证用发件人的公開鍵</text><rect x="24" y="50" width="712" height="104" rx="8" fill="var(--cds-chart-reference-tint)"></rect><rect x="24" y="208" width="712" height="172" rx="8" fill="var(--cds-chart-reference-tint)"></rect><text x="36" y="70" font-size="11.5" font-weight="600" fill="var(--cds-text-secondary)">发件人</text><text x="36" y="228" font-size="11.5" font-weight="600" fill="var(--cds-text-secondary)">收件人</text><g fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"><path d="M200 110H295" marker-end="url(#w2-arrow)"></path><path d="M435 110H530" marker-end="url(#w2-arrow)"></path><path d="M130 132V240" marker-end="url(#w2-arrow)"></path><path d="M600 132V240" marker-end="url(#w2-arrow)"></path><path d="M200 262H295" marker-end="url(#w2-arrow)"></path><path d="M600 284V320" marker-end="url(#w2-arrow)"></path><path d="M365 284V316" marker-end="url(#w2-arrow)"></path><path d="M530 342H427" marker-end="url(#w2-arrow)"></path><path d="M303 342H200" marker-end="url(#w2-arrow)"></path></g><g><rect x="60" y="88" width="140" height="44" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="295" y="88" width="140" height="44" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="530" y="88" width="140" height="44" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><text x="130" y="114" text-anchor="middle" fill="var(--cds-text-primary)">平文</text><text x="365" y="114" text-anchor="middle" fill="var(--cds-text-primary)">ハッシュ値</text><text x="600" y="114" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">デジタル署名</text><text x="247" y="102" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">ハッシュ関数</text><text x="482" y="86" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)"><tspan>用发件人的</tspan><tspan x="482" dy="15">秘密鍵加密</tspan></text></g><text x="365" y="186" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">平文 + 署名 一起发出去</text><g><rect x="60" y="240" width="140" height="44" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="295" y="240" width="140" height="44" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="530" y="240" width="140" height="44" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><rect x="530" y="320" width="140" height="44" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="60" y="320" width="140" height="44" rx="8" fill="var(--cds-chart-status-good)" fill-opacity="0.12" stroke="var(--cds-chart-status-good)" stroke-width="2"></rect><text x="130" y="266" text-anchor="middle" fill="var(--cds-text-primary)">收到的平文</text><text x="365" y="266" text-anchor="middle" fill="var(--cds-text-primary)">ハッシュ値 B</text><text x="600" y="266" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">收到的署名</text><text x="600" y="346" text-anchor="middle" fill="var(--cds-text-primary)">ハッシュ値 A</text><text x="247" y="254" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">ハッシュ関数</text><text x="608" y="298" font-size="11.5" fill="var(--cds-text-primary)"><tspan>用发件人的</tspan><tspan x="608" dy="15">公開鍵解密</tspan></text><polygon points="303,342 365,316 427,342 365,368" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></polygon><text x="365" y="346" text-anchor="middle" fill="var(--cds-text-primary)">A = B ?</text><text x="130" y="346" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">一致：验证成功</text><text x="247" y="334" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">一致</text></g><text x="24" y="408" font-size="11.5" fill="var(--cds-text-secondary)">验证成功 = ① 确实是发件人发的（只有他有那把秘密鍵） ② 中途没被改过（改了 B 就对不上 A）</text></svg><figcaption>デジタル署名 · 签名和验证的流程</figcaption></figure>
+<h3>4.1 流程（照着图看）</h3>
+<p><strong>发件人（签名）</strong></p>
+<ol>
+<li>把平文用ハッシュ関数算成ハッシュ値。</li>
+<li>用<strong>发件人自己的秘密鍵</strong>把这个ハッシュ値加密，得到的就是デジタル署名。</li>
+<li>把「平文 + 署名」一起发出去。</li>
+</ol>
+<p><strong>收件人（验证）</strong></p>
+<ol>
+<li>用<strong>发件人的公開鍵</strong>把署名解密，得到ハッシュ値 A（发件人当时算的）。</li>
+<li>自己把收到的平文用同一个ハッシュ関数算一次，得到ハッシュ値 B。</li>
+<li><strong>A = B</strong> → 验证成功。不一致 → 要么不是本人签的，要么正文被改过。</li>
+</ol>
+<p><strong>注意</strong>：署名只证明「谁发的、没被改」，<strong>不保密</strong>。平文是明着发的，要保密还得另外加密。</p>
+<h3>4.2 「谁的哪把钥匙」总表（最常考）</h3>
+<table>
+<thead>
+<tr>
+<th>目的</th>
+<th>发件人用</th>
+<th>收件人用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>加密（保密）</strong></td>
+<td><strong>收件人</strong>的公開鍵</td>
+<td><strong>收件人</strong>的秘密鍵</td>
+</tr>
+<tr>
+<td><strong>デジタル署名</strong></td>
+<td><strong>发件人</strong>的秘密鍵</td>
+<td><strong>发件人</strong>的公開鍵</td>
+</tr>
+</tbody></table>
+<p>记法：<strong>秘密鍵永远只在本人手里用</strong>。保密时，能解开的只能是收件人，所以用收件人的那一对；签名时，能签出来的只能是发件人，所以用发件人的那一对。</p>
+<h3>4.3 タイムスタンプ</h3>
+<p><strong>タイムスタンプ (time stamp)</strong> 由可信的第三方 <strong>TSA (time stamping authority, 時刻認証局)</strong> 发放，证明「<strong>这份文件在这个时刻已经存在，而且之后没被改过</strong>」。デジタル署名只能证明谁签的，证明不了什么时候签的；加上タイムスタンプ就能证明时间。</p>
+<blockquote>
+<p>排除法：问デジタル署名「能做到什么」，选项说「防止被窃听」「保证机密性」的可以排除，署名不保密。</p>
+</blockquote>
+<h2>5 PKI・認証局・デジタル証明書</h2>
+<p><strong>问题从哪来</strong>：公開鍵暗号和デジタル署名都依赖「这把公開鍵确实是对方的」。如果中间人把自己的公開鍵冒充成银行的公開鍵发给你，你用它加密的内容就全被中间人解开了（第 7 天学的中間者攻撃）。</p>
+<p><strong>是什么</strong>：<strong>PKI (public key infrastructure, 公開鍵基盤)</strong> 就是为了解决这个问题的一整套机制。核心是一个大家都信任的第三方<strong>認証局 (certification authority, CA)</strong>：它审核「这把公開鍵确实属于 example.com」，然后用<strong>CA 自己的秘密鍵</strong>签名，发出一张<strong>デジタル証明書 (digital certificate)</strong>，也叫公開鍵証明書。</p>
+<p><strong>生活例子</strong>：身份证。你不认识我，但你信政府；政府在身份证上盖了章，你就相信证上这个人是我。CA 就是「政府」，证书就是「身份证」，证书里的公開鍵就是「照片」。</p>
+<h3>5.1 デジタル証明書里有什么</h3>
+<p>国际标准格式叫 <strong>X.509</strong>。主要内容：</p>
+<ul>
+<li>持有者的名字（网站的域名等）</li>
+<li><strong>持有者的公開鍵</strong>（最重要）</li>
+<li>有效期、序列号</li>
+<li>发证 CA 的名字</li>
+<li><strong>CA 的デジタル署名</strong>（证明这张证书没被改、确实是 CA 发的）</li>
+</ul>
+<p><strong>注意</strong>：证书里放的是<strong>公開鍵</strong>，秘密鍵永远不会出现在证书里。</p>
+<figure><svg viewBox="0 0 760 340" role="img" aria-label="证书链和 CRL" font-size="13"><defs><marker id="w3-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker></defs><text x="24" y="30" font-size="15" font-weight="600" fill="var(--cds-text-primary)">上一级 CA 用自己的秘密鍵给下一级签名，一路担保到网站的证书</text><g fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"><path d="M224 102H280" marker-end="url(#w3-arrow)"></path><path d="M480 102H536" marker-end="url(#w3-arrow)"></path><path d="M636 140V216" marker-end="url(#w3-arrow)"></path><path d="M536 254H480" marker-end="url(#w3-arrow)"></path></g><text x="252" y="94" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">签名</text><text x="508" y="94" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">签名</text><g><rect x="24" y="64" width="200" height="76" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="36" y="88" font-weight="600" fill="var(--cds-text-primary)">ルート認証局 (root CA)</text><text x="36" y="110" font-size="11.5" fill="var(--cds-text-primary)">证书是自己签自己的（自己署名）</text><text x="36" y="126" font-size="11.5" fill="var(--cds-text-primary)">预装在浏览器 / OS 里</text></g><g><rect x="280" y="64" width="200" height="76" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="292" y="88" font-weight="600" fill="var(--cds-text-primary)">中間認証局</text><text x="292" y="110" font-size="11.5" fill="var(--cds-text-primary)">证书由ルート CA 签名</text><text x="292" y="126" font-size="11.5" fill="var(--cds-text-primary)">负责给网站发证书</text></g><g><rect x="536" y="64" width="200" height="76" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><text x="548" y="88" font-weight="600" fill="var(--cds-text-primary)">サーバ証明書</text><text x="548" y="110" font-size="11.5" fill="var(--cds-text-primary)">内容：example.com 的公開鍵</text><text x="548" y="126" font-size="11.5" fill="var(--cds-text-primary)">+ 中間 CA 的デジタル署名</text></g><text x="628" y="184" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">打开 HTTPS 网站时收到</text><g><rect x="536" y="216" width="200" height="76" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="548" y="240" font-weight="600" fill="var(--cds-text-primary)">浏览器（用户）</text><text x="548" y="262" font-size="11.5" fill="var(--cds-text-primary)">沿链往上逐级验证签名</text><text x="548" y="278" font-size="11.5" fill="var(--cds-text-primary)">直到预装的ルート証明書</text></g><text x="508" y="246" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">还要查</text><g><rect x="280" y="216" width="200" height="76" rx="8" fill="var(--cds-chart-status-warning)" fill-opacity="0.12" stroke="var(--cds-chart-status-warning)" stroke-width="2"></rect><text x="292" y="240" font-weight="600" fill="var(--cds-text-primary)">CRL / OCSP</text><text x="292" y="262" font-size="11.5" fill="var(--cds-text-primary)">CRL：被作废证书的序列号清单</text><text x="292" y="278" font-size="11.5" fill="var(--cds-text-primary)">OCSP：在线实时查一张证书</text></g><text x="24" y="324" font-size="11.5" fill="var(--cds-text-secondary)">CRL 只列「还在有效期内、却被提前作废」的证书（例如秘密鍵泄露）；到期的证书不用列。</text></svg><figcaption>証明書チェーン · 从ルート CA 一路担保到网站，再查 CRL / OCSP</figcaption></figure>
+<h3>5.2 証明書チェーン：信任是一级一级传下来的</h3>
+<p><strong>証明書チェーン (certificate chain)</strong>：网站的证书由<strong>中間認証局 (intermediate CA)</strong> 签名，中間 CA 的证书又由<strong>ルート認証局 (root CA)</strong> 签名。ルート CA 的证书是自己给自己签的（<strong>自己署名証明書, self-signed certificate</strong>），浏览器和 OS 出厂时就预装了一批可信的ルート証明書。浏览器验证时沿着链一级一级往上查，查到预装的ルート证书就信任。</p>
+<h3>5.3 证书作废：CRL 和 OCSP</h3>
+<p>证书有有效期，但有时还没到期就必须作废，比如服务器的秘密鍵泄露了、公司改名了。</p>
+<ul>
+<li><strong>CRL (certificate revocation list, 証明書失効リスト)</strong>：CA 定期发布的「<strong>有效期内被提前作废</strong>的证书<strong>序列号</strong>清单」。已经过期的证书本来就无效，不用列进去。</li>
+<li><strong>OCSP (online certificate status protocol)</strong>：不用下载整张清单，在线问一张证书现在是否有效，更及时。</li>
+</ul>
+<h3>5.4 实际应用：HTTPS (TLS) 的大致流程</h3>
+<ol>
+<li>浏览器连到服务器，服务器把自己的<strong>サーバ証明書</strong>发过来。</li>
+<li>浏览器用 CA 的公開鍵验证证书上的签名、看有效期和 CRL/OCSP → 确认「这真的是 example.com 的公開鍵」。</li>
+<li>浏览器生成<strong>セッション鍵</strong>（共通鍵），用服务器的公開鍵加密后送过去（第 2 节的ハイブリッド暗号）。</li>
+<li>之后的通信全部用セッション鍵加密。</li>
+</ol>
+<p>另外还有 <strong>S/MIME</strong>：给电子邮件加密和デジタル署名，同样用证书。</p>
+<blockquote>
+<p>排除法：问 CRL 里登记的是什么，选「有效期已过的证书」或「CA 的秘密鍵」的都错，正确的是「有效期内被作废的证书的序列号」。</p>
+</blockquote>
+<h2>6 認証：确认「你就是你」</h2>
+<p><strong>是什么</strong>：<strong>認証 (authentication)</strong> 就是确认对方确实是他自称的那个人（或那份数据确实是真的）。考试里常分三类：</p>
+<table>
+<thead>
+<tr>
+<th>种类</th>
+<th>确认什么</th>
+<th>用什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>利用者認証 (user authentication)</strong></td>
+<td>登录的人是不是本人</td>
+<td>密码、IC卡、指纹等（本节）</td>
+</tr>
+<tr>
+<td><strong>メッセージ認証 (message authentication)</strong></td>
+<td>消息有没有被改、是不是对方发的</td>
+<td>MAC、デジタル署名（第 3、4 节）</td>
+</tr>
+<tr>
+<td><strong>時刻認証 (time authentication)</strong></td>
+<td>文件在某时刻已存在、之后没改</td>
+<td>タイムスタンプ（4.3）</td>
+</tr>
+</tbody></table>
+<p><strong>生活例子</strong>：进公司大楼。保安问暗号（知道的东西）、要你刷工牌（拿着的东西）、或者刷脸（身体特征）。</p>
+<h3>6.1 利用者認証的三要素</h3>
+<table>
+<thead>
+<tr>
+<th>要素</th>
+<th>日语</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>知识（你知道的）</td>
+<td>知識情報</td>
+<td>パスワード (password)、PIN、秘密の質問</td>
+</tr>
+<tr>
+<td>持有物（你拿着的）</td>
+<td>所持情報</td>
+<td>IC カード、スマートフォン、ハードウェアトークン (hardware token)</td>
+</tr>
+<tr>
+<td>身体特征（你本身）</td>
+<td>生体情報</td>
+<td>指紋、静脈、顔、虹彩 (iris)、声紋</td>
+</tr>
+</tbody></table>
+<p><strong>多要素認証 (multi-factor authentication, MFA)</strong> = 用<strong>两种以上不同要素</strong>。注意：「密码 + 秘密の質問」都是知识要素，只算<strong>二段階認証 (two-step)</strong>，<strong>不算</strong>多要素。</p>
+<h3>6.2 常考的认证方式</h3>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>怎么做</th>
+<th>防什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>ワンタイムパスワード (one-time password, OTP)</strong></td>
+<td>每次登录用一个只能用一次的密码（手机 App、短信、令牌生成）</td>
+<td>密码被偷看后重复使用、リプレイ攻撃</td>
+</tr>
+<tr>
+<td><strong>チャレンジレスポンス認証 (challenge-response)</strong></td>
+<td>服务器发一个每次都不同的随机数（チャレンジ），客户端把「随机数 + 密码」算成ハッシュ回传（レスポンス），服务器同样算一遍对比</td>
+<td><strong>密码本身不在网上传</strong>，被窃听也拿不到；随机数每次不同所以重放无效</td>
+</tr>
+<tr>
+<td><strong>シングルサインオン (single sign-on, SSO)</strong></td>
+<td>登录一次，多个系统都能用。实现方式有 Cookie 型、リバースプロキシ (reverse proxy) 型、<strong>SAML</strong> 等</td>
+<td>少记密码；但一个账号被盗，所有系统都危险</td>
+</tr>
+<tr>
+<td><strong>リスクベース認証 (risk-based authentication)</strong></td>
+<td>平时照常登录，遇到陌生设备、陌生 IP、异常时间时<strong>追加</strong>认证（比如再问一个问题）</td>
+<td>密码被盗后被人从别处登录</td>
+</tr>
+<tr>
+<td><strong>CAPTCHA</strong></td>
+<td>让人识别扭曲的文字、点选图片，区分人和程序</td>
+<td>程序自动大量注册、登录</td>
+</tr>
+<tr>
+<td><strong>パスキー (passkey) / FIDO</strong></td>
+<td>用公開鍵暗号：设备里存秘密鍵，服务器只存公開鍵；本机用指纹或 PIN 解锁</td>
+<td>服务器被入侵也不会漏密码；防钓鱼</td>
+</tr>
+</tbody></table>
+<h3>6.3 生体認証的两个错误率</h3>
+<p>生体認証不可能 100% 准，会出两种错：</p>
+<ul>
+<li><strong>本人拒否率 (false rejection rate, FRR)</strong>：本人却被拒绝。</li>
+<li><strong>他人受入率 (false acceptance rate, FAR)</strong>：别人却被放进来。</li>
+</ul>
+<p>两者是<strong>此消彼长</strong>的：把判定标准调严，FAR 下降（别人难进），但 FRR 上升（本人也常被拒）。安全要求高的地方优先压低 FAR。</p>
+<p><strong>生体認証的特点</strong>：不会忘、不会丢；但<strong>一旦泄露没法更换</strong>（你不能换指纹），而且会随年龄、受伤变化。</p>
+<blockquote>
+<p>排除法：问「多要素認証的例子」，两个都是同一类的（密码 + 秘密問題、指纹 + 静脉）都不对，要找「不同类」的组合。问チャレンジレスポンス的优点，答案一定是「パスワードそのものがネットワークを流れない」。</p>
+</blockquote>
+<h2>7 科目B：スタック・キュー</h2>
+<p><strong>是什么</strong>：两种「按顺序存、按规则取」的数据结构。</p>
+<ul>
+<li><strong>スタック (stack)</strong>：只能从顶上放、从顶上取。<strong>后进先出 (LIFO, last in first out)</strong>。放叫 <strong>push</strong>，取叫 <strong>pop</strong>。</li>
+<li><strong>キュー (queue)</strong>：从队尾放、从队头取。<strong>先进先出 (FIFO, first in first out)</strong>。放叫 <strong>enqueue</strong>，取叫 <strong>dequeue</strong>。</li>
+</ul>
+<p><strong>生活例子</strong>：スタック像一摞盘子，最后洗好放上去的盘子最先被拿走；キュー像便利店排队，先来的人先结账。</p>
+<p><strong>解决什么问题</strong>：程序里很多事情天然有顺序。函数调用要「最后调用的先返回」（スタック）；打印任务要「先提交的先打印」（キュー）。</p>
+<figure><svg viewBox="0 0 760 284" role="img" aria-label="スタックは後入れ先出し、キューは先入れ先出し" font-size="13"><defs><marker id="w4-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker></defs><text x="24" y="30" font-size="15" font-weight="600" fill="var(--cds-text-primary)">依次放入 A、B、C：スタック先取出 C，キュー先取出 A</text><line x1="380" x2="380" y1="50" y2="266" stroke="var(--cds-chart-grid)"></line><g><text x="24" y="68" font-weight="600" fill="var(--cds-text-primary)">スタック (stack)</text><path d="M130 84V208H250V84" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></path><rect x="134" y="100" width="112" height="34" rx="4" fill="var(--cds-chart-categorical-1)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><rect x="134" y="136" width="112" height="34" rx="4" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="134" y="172" width="112" height="34" rx="4" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="190" y="121" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">C（最后放）</text><text x="190" y="157" text-anchor="middle" fill="var(--cds-text-primary)">B</text><text x="190" y="193" text-anchor="middle" fill="var(--cds-text-primary)">A（最先放）</text><path d="M165 52V94" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25" marker-end="url(#w4-arrow)"></path><path d="M215 94V52" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25" marker-end="url(#w4-arrow)"></path><text x="157" y="54" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">push（放）</text><text x="223" y="70" font-size="11.5" fill="var(--cds-text-primary)">pop（取）→ 拿到 C</text><text x="122" y="121" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">top →</text><text x="24" y="240" font-weight="600" fill="var(--cds-text-primary)">后进先出 LIFO (last in, first out)</text><text x="24" y="260" font-size="11.5" fill="var(--cds-text-secondary)">一直 pop 的顺序：C → B → A（像一摞盘子）</text></g><g><text x="404" y="68" font-weight="600" fill="var(--cds-text-primary)">キュー (queue)</text><path d="M476 118H656M476 158H656" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></path><rect x="488" y="121" width="52" height="34" rx="4" fill="var(--cds-chart-categorical-2)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-2)" stroke-width="2"></rect><rect x="540" y="121" width="52" height="34" rx="4" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="592" y="121" width="52" height="34" rx="4" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="514" y="143" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">A</text><text x="566" y="143" text-anchor="middle" fill="var(--cds-text-primary)">B</text><text x="618" y="143" text-anchor="middle" fill="var(--cds-text-primary)">C</text><path d="M474 138H420" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25" marker-end="url(#w4-arrow)"></path><path d="M716 138H662" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25" marker-end="url(#w4-arrow)"></path><text x="447" y="108" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">dequeue</text><text x="447" y="182" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">→ 拿到 A</text><text x="690" y="108" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">enqueue</text><text x="514" y="178" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">head（队头）</text><text x="618" y="178" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">tail（队尾）</text><text x="404" y="240" font-weight="600" fill="var(--cds-text-primary)">先进先出 FIFO (first in, first out)</text><text x="404" y="260" font-size="11.5" fill="var(--cds-text-secondary)">一直 dequeue 的顺序：A → B → C（像排队）</text></g></svg><figcaption>スタック vs キュー · 依次放入 A、B、C 后先取出哪个</figcaption></figure>
+<h3>7.1 常见用途</h3>
+<table>
+<thead>
+<tr>
+<th>スタック</th>
+<th>キュー</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>函数调用、再帰（12/4 学过）的返回地址</td>
+<td>打印机的待打印任务</td>
+</tr>
+<tr>
+<td>浏览器「返回」按钮、编辑器「撤销」</td>
+<td>键盘输入缓冲 (buffer)、消息队列</td>
+</tr>
+<tr>
+<td>括号是否配对的检查</td>
+<td>幅優先探索 (breadth-first search)</td>
+</tr>
+<tr>
+<td>逆ポーランド記法 (reverse Polish notation) 的计算、深さ優先探索 (depth-first search)</td>
+<td>CPU 的待执行进程排队</td>
+</tr>
+</tbody></table>
+<h3>7.2 用数组实现スタック（擬似言語）</h3>
+<p>科目B 常见写法：用一个数组 + 一个记录「现在有几个」的变量 <code>top</code>。数组下标从 1 开始。</p>
+<pre><code class="language-text">大域: 整数型の配列: stack ← {0, 0, 0, 0, 0}   // 最多放 5 个
+大域: 整数型: top ← 0                          // 现在有几个，0 = 空
+
+○push(整数型: x)
+  top ← top + 1          // ① 先把 top 往上挪一格
+  stack[top] ← x         // ② 再放进去
+
+○整数型: pop()
+  整数型: v ← stack[top] // ① 先取出顶上的值
+  top ← top − 1          // ② 再把 top 往下挪
+  return v
+</code></pre>
+<p><strong>手动走一遍</strong>：push(1)、push(2)、push(3)、pop()、push(4)、pop()、pop()</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>stack[1..top]</th>
+<th>top</th>
+<th>返回</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>push(1)</td>
+<td>1</td>
+<td>1</td>
+<td></td>
+</tr>
+<tr>
+<td>push(2)</td>
+<td>1, 2</td>
+<td>2</td>
+<td></td>
+</tr>
+<tr>
+<td>push(3)</td>
+<td>1, 2, 3</td>
+<td>3</td>
+<td></td>
+</tr>
+<tr>
+<td>pop()</td>
+<td>1, 2</td>
+<td>2</td>
+<td><strong>3</strong></td>
+</tr>
+<tr>
+<td>push(4)</td>
+<td>1, 2, 4</td>
+<td>3</td>
+<td></td>
+</tr>
+<tr>
+<td>pop()</td>
+<td>1, 2</td>
+<td>2</td>
+<td><strong>4</strong></td>
+</tr>
+<tr>
+<td>pop()</td>
+<td>1</td>
+<td>1</td>
+<td><strong>2</strong></td>
+</tr>
+</tbody></table>
+<p>取出顺序：3 → 4 → 2。</p>
+<h3>7.3 用数组实现キュー：環状バッファ</h3>
+<p><strong>问题</strong>：キュー一直从头取、往尾放，用普通数组的话，头部会空出来越来越多的位置却用不上。</p>
+<p><strong>解法</strong>：把数组首尾相连当成一个圈用，叫<strong>環状バッファ (ring buffer)</strong>。下标走到末尾就用 <strong>mod（余数）</strong> 绕回 1。</p>
+<pre><code class="language-text">大域: 整数型: N ← 5
+大域: 整数型の配列: q ← {0, 0, 0, 0, 0}
+大域: 整数型: head ← 1    // 下一个要取的位置
+大域: 整数型: tail ← 1    // 下一个要放的位置
+大域: 整数型: count ← 0   // 现在有几个
+
+○enqueue(整数型: x)
+  q[tail] ← x
+  tail ← (tail mod N) + 1   // 5 的下一个是 1
+  count ← count + 1
+
+○整数型: dequeue()
+  整数型: v ← q[head]
+  head ← (head mod N) + 1
+  count ← count − 1
+  return v
+</code></pre>
+<p><strong>关键</strong>：<code>(i mod N) + 1</code> 是「1〜N 绕圈」的标准写法。i = 1, 2, 3, 4 时结果是 2, 3, 4, 5；i = 5 时 5 mod 5 = 0，结果是 1，回到开头。</p>
+<h3>7.4 逆ポーランド記法：スタック的经典考法</h3>
+<p><strong>是什么</strong>：<strong>逆ポーランド記法 (reverse Polish notation)</strong> 把运算符写在两个数的<strong>后面</strong>。比如 <code>3 + 4</code> 写成 <code>3 4 +</code>。好处是不需要括号，用スタック从左往右一次就能算完。</p>
+<p><strong>算法</strong>：从左往右读，<strong>遇到数字就 push；遇到运算符就 pop 两个数，算完把结果 push 回去</strong>。注意先 pop 出来的是<strong>右边</strong>的数。</p>
+<p>例：<code>3 4 + 2 ×</code>（也就是 (3 + 4) × 2）</p>
+<ol>
+<li>3 → push，栈：3</li>
+<li>4 → push，栈：3, 4</li>
+<li><ul>
+<li>→ pop 4、pop 3，算 3 + 4 = 7，push，栈：7</li>
+</ul>
+</li>
+<li>2 → push，栈：7, 2</li>
+<li>× → pop 2、pop 7，算 7 × 2 = 14，push，栈：14</li>
+</ol>
+<p>答案 14。</p>
+<p><strong>易考坑</strong>：减法和除法要注意顺序。<code>8 2 −</code> 是 8 − 2 = 6，不是 2 − 8。先 pop 出来的 2 是右边的数。</p>
+<blockquote>
+<p>排除法：题目问「依次放入 A、B、C 后第一个取出的」，スタック选最后放的 C，キュー选最先放的 A。选项里出现 B 的基本可以先排除。</p>
+</blockquote>
+<h2>中日术语表</h2>
+<table>
+<thead>
+<tr>
+<th>日语</th>
+<th>读音</th>
+<th>英文</th>
+<th>中文</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>暗号化</td>
+<td>あんごうか</td>
+<td>encryption</td>
+<td>加密</td>
+</tr>
+<tr>
+<td>復号</td>
+<td>ふくごう</td>
+<td>decryption</td>
+<td>解密</td>
+</tr>
+<tr>
+<td>平文</td>
+<td>ひらぶん</td>
+<td>plaintext</td>
+<td>明文</td>
+</tr>
+<tr>
+<td>暗号文</td>
+<td>あんごうぶん</td>
+<td>ciphertext</td>
+<td>密文</td>
+</tr>
+<tr>
+<td>鍵</td>
+<td>かぎ</td>
+<td>key</td>
+<td>密钥</td>
+</tr>
+<tr>
+<td>共通鍵暗号</td>
+<td>きょうつうかぎあんごう</td>
+<td>common key cryptography</td>
+<td>对称加密</td>
+</tr>
+<tr>
+<td>公開鍵暗号</td>
+<td>こうかいかぎあんごう</td>
+<td>public key cryptography</td>
+<td>非对称加密</td>
+</tr>
+<tr>
+<td>公開鍵 / 秘密鍵</td>
+<td>こうかいかぎ / ひみつかぎ</td>
+<td>public key / private key</td>
+<td>公钥 / 私钥</td>
+</tr>
+<tr>
+<td>鍵配送問題</td>
+<td>かぎはいそうもんだい</td>
+<td>key distribution problem</td>
+<td>密钥分发问题</td>
+</tr>
+<tr>
+<td>ハイブリッド暗号</td>
+<td></td>
+<td>hybrid cryptography</td>
+<td>混合加密</td>
+</tr>
+<tr>
+<td>セッション鍵</td>
+<td>セッションかぎ</td>
+<td>session key</td>
+<td>会话密钥</td>
+</tr>
+<tr>
+<td>楕円曲線暗号</td>
+<td>だえんきょくせんあんごう</td>
+<td>elliptic curve cryptography (ECC)</td>
+<td>椭圆曲线密码</td>
+</tr>
+<tr>
+<td>素因数分解</td>
+<td>そいんすうぶんかい</td>
+<td>prime factorization</td>
+<td>质因数分解</td>
+</tr>
+<tr>
+<td>危殆化</td>
+<td>きたいか</td>
+<td>compromise</td>
+<td>算法变得不安全</td>
+</tr>
+<tr>
+<td>ハッシュ関数</td>
+<td>ハッシュかんすう</td>
+<td>hash function</td>
+<td>哈希函数</td>
+</tr>
+<tr>
+<td>ハッシュ値</td>
+<td>ハッシュち</td>
+<td>hash value</td>
+<td>哈希值</td>
+</tr>
+<tr>
+<td>メッセージダイジェスト</td>
+<td></td>
+<td>message digest</td>
+<td>消息摘要</td>
+</tr>
+<tr>
+<td>一方向性</td>
+<td>いちほうこうせい</td>
+<td>one-wayness</td>
+<td>单向性</td>
+</tr>
+<tr>
+<td>衝突発生困難性</td>
+<td>しょうとつはっせいこんなんせい</td>
+<td>collision resistance</td>
+<td>抗碰撞性</td>
+</tr>
+<tr>
+<td>改ざん</td>
+<td>かいざん</td>
+<td>tampering</td>
+<td>篡改</td>
+</tr>
+<tr>
+<td>ソルト</td>
+<td></td>
+<td>salt</td>
+<td>盐值</td>
+</tr>
+<tr>
+<td>ストレッチング</td>
+<td></td>
+<td>stretching</td>
+<td>多次哈希（拉伸）</td>
+</tr>
+<tr>
+<td>メッセージ認証符号</td>
+<td>メッセージにんしょうふごう</td>
+<td>message authentication code (MAC)</td>
+<td>消息认证码</td>
+</tr>
+<tr>
+<td>デジタル署名</td>
+<td>デジタルしょめい</td>
+<td>digital signature</td>
+<td>数字签名</td>
+</tr>
+<tr>
+<td>否認防止</td>
+<td>ひにんぼうし</td>
+<td>non-repudiation</td>
+<td>不可抵赖</td>
+</tr>
+<tr>
+<td>タイムスタンプ</td>
+<td></td>
+<td>time stamp</td>
+<td>时间戳</td>
+</tr>
+<tr>
+<td>公開鍵基盤</td>
+<td>こうかいかぎきばん</td>
+<td>public key infrastructure (PKI)</td>
+<td>公钥基础设施</td>
+</tr>
+<tr>
+<td>認証局</td>
+<td>にんしょうきょく</td>
+<td>certification authority (CA)</td>
+<td>证书颁发机构</td>
+</tr>
+<tr>
+<td>デジタル証明書</td>
+<td>デジタルしょうめいしょ</td>
+<td>digital certificate</td>
+<td>数字证书</td>
+</tr>
+<tr>
+<td>ルート認証局 / 中間認証局</td>
+<td></td>
+<td>root CA / intermediate CA</td>
+<td>根 CA / 中间 CA</td>
+</tr>
+<tr>
+<td>自己署名証明書</td>
+<td>じこしょめいしょうめいしょ</td>
+<td>self-signed certificate</td>
+<td>自签名证书</td>
+</tr>
+<tr>
+<td>証明書失効リスト</td>
+<td>しょうめいしょしっこうリスト</td>
+<td>certificate revocation list (CRL)</td>
+<td>证书吊销列表</td>
+</tr>
+<tr>
+<td>利用者認証</td>
+<td>りようしゃにんしょう</td>
+<td>user authentication</td>
+<td>用户认证</td>
+</tr>
+<tr>
+<td>多要素認証</td>
+<td>たようそにんしょう</td>
+<td>multi-factor authentication (MFA)</td>
+<td>多因素认证</td>
+</tr>
+<tr>
+<td>生体認証</td>
+<td>せいたいにんしょう</td>
+<td>biometric authentication</td>
+<td>生物识别认证</td>
+</tr>
+<tr>
+<td>本人拒否率</td>
+<td>ほんにんきょひりつ</td>
+<td>false rejection rate (FRR)</td>
+<td>错误拒绝率</td>
+</tr>
+<tr>
+<td>他人受入率</td>
+<td>たにんうけいれりつ</td>
+<td>false acceptance rate (FAR)</td>
+<td>错误接受率</td>
+</tr>
+<tr>
+<td>ワンタイムパスワード</td>
+<td></td>
+<td>one-time password (OTP)</td>
+<td>一次性密码</td>
+</tr>
+<tr>
+<td>チャレンジレスポンス認証</td>
+<td></td>
+<td>challenge-response authentication</td>
+<td>挑战应答认证</td>
+</tr>
+<tr>
+<td>シングルサインオン</td>
+<td></td>
+<td>single sign-on (SSO)</td>
+<td>单点登录</td>
+</tr>
+<tr>
+<td>リスクベース認証</td>
+<td></td>
+<td>risk-based authentication</td>
+<td>基于风险的认证</td>
+</tr>
+<tr>
+<td>スタック</td>
+<td></td>
+<td>stack</td>
+<td>栈</td>
+</tr>
+<tr>
+<td>キュー</td>
+<td></td>
+<td>queue</td>
+<td>队列</td>
+</tr>
+<tr>
+<td>環状バッファ</td>
+<td>かんじょうバッファ</td>
+<td>ring buffer</td>
+<td>环形缓冲区</td>
+</tr>
+<tr>
+<td>逆ポーランド記法</td>
+<td>ぎゃくポーランドきほう</td>
+<td>reverse Polish notation</td>
+<td>逆波兰表示法（后缀表达式）</td>
+</tr>
+</tbody></table>
+<h2>易错点</h2>
+<ol>
+<li><strong>加密用收件人的公開鍵，签名用发件人的秘密鍵</strong>。最常见的错是把「签名」也说成用收件人的钥匙。</li>
+<li><strong>秘密鍵加密的东西谁都能用公開鍵解开</strong>，所以秘密鍵加密不是为了保密，而是为了「证明是我」（签名）。</li>
+<li><strong>共通鍵暗号快、公開鍵暗号慢</strong>。别记反。</li>
+<li><strong>钥匙数</strong>：共通鍵 n(n−1)/2，公開鍵 2n。50 人：共通鍵 1,225 把，公開鍵 100 把。</li>
+<li><strong>ハッシュ不是加密</strong>：没有钥匙，也不能还原。</li>
+<li><strong>MAC 做不到否認防止</strong>（双方同一把钥匙），デジタル署名才可以。</li>
+<li><strong>デジタル署名不保密</strong>，平文照样能看。</li>
+<li><strong>证书里放的是公開鍵</strong>，不是秘密鍵；证书上签名的是 <strong>CA 的秘密鍵</strong>。</li>
+<li><strong>CRL 列的是有效期内被作废的证书</strong>，不是过期证书。</li>
+<li><strong>同一类要素两个 = 二段階認証，不是多要素認証</strong>。</li>
+<li><strong>判定调严 → FAR 降、FRR 升</strong>，两者此消彼长。</li>
+<li><strong>スタック的 push 先 top+1 再放；pop 先取再 top−1</strong>。顺序反了会覆盖或取错。</li>
+<li><strong>環状バッファ用 (i mod N) + 1 绕回</strong>，不是 i mod N（那样会出现下标 0）。</li>
+<li><strong>逆ポーランド先 pop 出来的是右边的数</strong>：<code>8 2 −</code> = 6。</li>
+</ol>
+<h2>易混点速查</h2>
+<table>
+<thead>
+<tr>
+<th>容易混的</th>
+<th>区别一句话</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>共通鍵暗号 vs 公開鍵暗号</td>
+<td>一把钥匙、快、难送 vs 一对钥匙、慢、公開鍵随便给</td>
+</tr>
+<tr>
+<td>加密 vs デジタル署名</td>
+<td>用收件人的钥匙、为了保密 vs 用发件人的钥匙、为了证明是谁且没被改</td>
+</tr>
+<tr>
+<td>ハッシュ vs 暗号化</td>
+<td>不可还原、无钥匙、查篡改 vs 可还原、有钥匙、保密</td>
+</tr>
+<tr>
+<td>ハッシュ vs MAC</td>
+<td>谁都能算 vs 要共通鍵才能算（能防伪造）</td>
+</tr>
+<tr>
+<td>MAC vs デジタル署名</td>
+<td>共通鍵、不能否認防止 vs 秘密鍵、能否認防止</td>
+</tr>
+<tr>
+<td>デジタル署名 vs タイムスタンプ</td>
+<td>证明谁签的、没被改 vs 证明那个时刻已存在</td>
+</tr>
+<tr>
+<td>デジタル証明書 vs デジタル署名</td>
+<td>CA 担保「这把公開鍵属于谁」的文件 vs 发件人对文件做的签名</td>
+</tr>
+<tr>
+<td>CRL vs OCSP</td>
+<td>下载作废清单 vs 在线实时查一张</td>
+</tr>
+<tr>
+<td>ルート CA vs 中間 CA</td>
+<td>自己签自己、预装在浏览器 vs 由ルート CA 签名、给网站发证</td>
+</tr>
+<tr>
+<td>多要素認証 vs 二段階認証</td>
+<td>不同类要素 vs 只是分两步（可能同类）</td>
+</tr>
+<tr>
+<td>ワンタイムパスワード vs チャレンジレスポンス</td>
+<td>每次换密码 vs 密码不上网，只传随机数算出的值</td>
+</tr>
+<tr>
+<td>SSO vs リスクベース認証</td>
+<td>一次登录多处通用 vs 异常时才追加认证</td>
+</tr>
+<tr>
+<td>FAR vs FRR</td>
+<td>他人被放进来 vs 本人被拒绝</td>
+</tr>
+<tr>
+<td>スタック vs キュー</td>
+<td>后进先出 LIFO（push/pop）vs 先进先出 FIFO（enqueue/dequeue）</td>
+</tr>
+</tbody></table>
+</body></html>
