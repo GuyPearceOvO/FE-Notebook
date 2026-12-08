@@ -1,0 +1,153 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FE 12/9 ISMS・リスクアセスメント・セキュリティ対策・プロトコル・法規 + 科目B セキュリティ</title>
+<meta name="claude:search" content="基本情報技術者試験の一日分の復習ページ。情報セキュリティ管理（ISMS、リスクアセスメント、CSIRT、ファイアウォール、セキュリティプロトコル、関連法規）の要点表、めくれる単語カード、四択の小テスト、科目Bのシナリオ問題がタブで並ぶ。">
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--card:#f4f4f4;--bd:#bbb;--btn:#eee;--muted:#777;--acc:#2b6cb0;--key:#ebf4ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1b1b;--fg:#eee;--card:#262626;--bd:#555;--btn:#333;--muted:#999;--acc:#2b6cb0;--key:#1e2a3a}}
+:root[data-theme="dark"]{--bg:#1b1b1b;--fg:#eee;--card:#262626;--bd:#555;--btn:#333;--muted:#999;--acc:#2b6cb0;--key:#1e2a3a}
+html{background:var(--bg)}
+body{font-family:system-ui,sans-serif;max-width:720px;margin:0 auto;padding:16px;line-height:1.6;color:var(--fg);background:var(--bg)}
+nav{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+button{padding:8px 14px;border:1px solid var(--bd);border-radius:8px;background:var(--btn);color:var(--fg);cursor:pointer;font-size:15px}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid var(--bd);padding:6px;text-align:left;font-size:14px}
+.card{white-space:pre-line;border:1px solid var(--bd);background:var(--card);border-radius:12px;padding:30px 16px;text-align:center;font-size:22px;min-height:80px;cursor:pointer}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.ok{background:#c6f6d5!important;color:#111!important}.ng{background:#fed7d7!important;color:#111!important}
+.exp{padding:8px;border-left:4px solid #63b3ed;margin:8px 0}
+pre{background:var(--card);color:var(--fg);padding:10px;border-radius:8px;overflow:auto;font-size:13px}
+.v{display:none}.v.show{display:block}
+#logst{font-size:12px;color:#999;margin:-4px 0 8px}
+.key{background:var(--key);border-radius:10px;padding:10px 14px;margin:8px 0}
+.key ul{margin:4px 0;padding-left:20px}
+a{color:var(--acc)}
+td small{color:var(--muted);font-size:12px}
+</style><link rel="stylesheet" href="../assets/felog.css">
+<script src="../assets/felog.js"></script></head><body>
+<h2>12/9 ISMS・リスクアセスメント・セキュリティ対策・プロトコル・法規 + 科目B セキュリティ</h2>
+<p class="top"><a href="../index.html">← 目录</a> · <a href="../notes/2026-12-09.html">知识点详解</a> · <a href="../mistakes.html">全部错题</a></p>
+<p id="logst"></p>
+<nav id="nav"></nav>
+
+<div id="p0" class="v show">
+<p>先看 <a href="../notes/2026-12-09.html">12/9 知识点详解</a>（带图），这里是浓缩版。</p>
+<div class="key"><b>核心记忆</b><ul>
+<li>CIA：機密性（confidentiality）看不见、完全性（integrity）改不了、可用性（availability）用得了；+ 真正性・責任追跡性・否認防止・信頼性 = 7 要素</li>
+<li>情報セキュリティポリシー（security policy）= 基本方針（经营层定、公开）→ 対策基準 → 実施手順；ISMS 按 PDCA 转，认证按 <b>JIS Q 27001</b></li>
+<li>リスクアセスメント（risk assessment）= <b>特定 → 分析 → 評価</b>；対応 4 种：回避・低減・<b>移転（保险、外包）</b>・保有</li>
+<li>CSIRT 出事后应对；SOC 24h 监视；SIEM 日志集中关联分析；フォレンジックス（forensics）事后取证</li>
+<li>IDS 只报警、IPS 会拦；WAF 看 HTTP 内容；公开服务器放 DMZ；TLS 传输层之上、IPsec 网络层</li>
+<li>SPF 看 IP、DKIM 看署名、DMARC 定失败处理；S/MIME 才加密邮件内容</li>
+<li>不正アクセス禁止法：冒用 ID 登录、<b>把别人 ID 密码告诉第三方</b>都违法；做病毒是刑法（ウイルス作成罪）</li>
+</ul></div>
+
+<h3>1. ISMS 和 7 要素</h3>
+<div class="tw"><table><tr><th>要素</th><th>一句话</th><th>破坏例</th></tr>
+<tr><td>機密性 <small>confidentiality</small></td><td>只有被允许的人能看</td><td>盗聴、漏えい</td></tr>
+<tr><td>完全性 <small>integrity</small></td><td>正确、没被篡改</td><td>改ざん</td></tr>
+<tr><td>可用性 <small>availability</small></td><td>需要时能用</td><td>DoS 攻撃、停电</td></tr>
+<tr><td>真正性 <small>authenticity</small></td><td>确实是本人 / 真数据</td><td>なりすまし</td></tr>
+<tr><td>責任追跡性 <small>accountability</small></td><td>能查出谁做了什么</td><td>没日志</td></tr>
+<tr><td>否認防止 <small>non-repudiation</small></td><td>事后不能抵赖</td><td>没签名</td></tr>
+<tr><td>信頼性 <small>reliability</small></td><td>按预期稳定运行</td><td>bug</td></tr></table></div>
+<p>ISMS認証：第三方按 JIS Q 27001 审核；プライバシーマーク（privacy mark）是个人信息保护的认证（JIS Q 15001），别混。</p>
+
+<h3>2. リスクアセスメントとリスク対応</h3>
+<p>风险 = 情報資産 × 脅威（threat，外来的）× 脆弱性（vulnerability，自己的弱点）。</p>
+<div class="tw"><table><tr><th>対応</th><th>做法</th><th>例</th></tr>
+<tr><td>回避 <small>avoidance</small></td><td>停掉业务，风险归零</td><td>不再保存信用卡号</td></tr>
+<tr><td>低減 <small>reduction</small></td><td>加对策</td><td>加密、打补丁、备份</td></tr>
+<tr><td>移転 <small>transfer</small></td><td>转给别人</td><td>サイバー保険（cyber insurance）、外包</td></tr>
+<tr><td>保有・受容 <small>acceptance</small></td><td>影响小，接受</td><td>不额外处理</td></tr></table></div>
+<p>定量的（金额，年损失 = 一次损失 × 年发生次数）vs 定性的（高中低）。</p>
+
+<h3>3. 组织・技术・物理对策</h3>
+<div class="tw"><table><tr><th>名称</th><th>一句话</th></tr>
+<tr><td>CSIRT <small>incident response team</small></td><td>インシデント（incident）发生时应对、调查、对外联络</td></tr>
+<tr><td>SOC <small>security operation center</small></td><td>24 小时监视</td></tr>
+<tr><td>SIEM <small>security information and event management</small></td><td>多设备日志集中、关联分析</td></tr>
+<tr><td>デジタルフォレンジックス <small>digital forensics</small></td><td>事后收集、保全电子证据</td></tr>
+<tr><td>ペネトレーションテスト <small>penetration test</small></td><td>事前模拟攻击找漏洞</td></tr>
+<tr><td>ファイアウォール / WAF</td><td>看 IP・端口 / 看 HTTP 内容（防 SQLインジェクション）</td></tr>
+<tr><td>IDS / IPS</td><td>检测报警 / 检测并拦截</td></tr>
+<tr><td>検疫ネットワーク <small>quarantine network</small></td><td>接入前先检查补丁、病毒定义</td></tr>
+<tr><td>DLP / MDM</td><td>防机密数据外流 / 管理公司手机（远程擦除）</td></tr>
+<tr><td>アンチパスバック <small>anti-passback</small></td><td>没有进入记录就出不去，防共連れ（tailgating）</td></tr></table></div>
+<p>感染时：<b>先断网（不关机）→ 按规定报告</b>。</p>
+
+<h3>4. プロトコルと法規</h3>
+<div class="tw"><table><tr><th>名称</th><th>一句话</th></tr>
+<tr><td>TLS / HTTPS</td><td>传输层之上加密 + 服务器证书认证</td></tr>
+<tr><td>SSH / IPsec</td><td>替代 telnet / 网络层加密（VPN）</td></tr>
+<tr><td>S/MIME</td><td>证书给邮件加密 + 署名</td></tr>
+<tr><td>SPF / DKIM / DMARC</td><td>IP 对照 / 署名验证 / 失败时的处理规则（防发件人冒充）</td></tr>
+<tr><td>不正アクセス禁止法</td><td>冒用 ID、提供他人 ID 密码、钓鱼网站；没损害也算</td></tr>
+<tr><td>刑法（ウイルス作成罪）</td><td>无正当理由制作、提供、保管病毒</td></tr>
+<tr><td>個人情報保護法</td><td>要配慮個人情報（病历等）取得要同意；匿名加工可给第三方、仮名加工只内部</td></tr>
+<tr><td>特定電子メール法</td><td>广告邮件要オプトイン（opt-in）</td></tr></table></div>
+
+<h3>5. 科目B：情報セキュリティ题</h3>
+<p>先看问句 → 圈出题目里的「规定」→ 圈出发生了什么 → 逐个选项问「能解决题里这个问题吗」。</p>
+<p style="color:var(--muted);font-size:13px">排除法：「全部禁止」「立即关机」「自己处理完再报告」这类先划掉；和题目事故无关的「好对策」也划掉；问保险选移転、问加密邮件内容选 S/MIME、问 IP 对照选 SPF。</p>
+</div>
+
+<div id="p1" class="v"><div class="card" id="fc"></div><p id="fcn" style="text-align:center"></p>
+<div style="text-align:center"><button id="fk">记得</button> <button id="fn">不记得（进错题本）</button></div><p id="fcs"></p></div>
+
+<div id="p2" class="v"><div id="q"></div></div>
+
+<div id="p3" class="v">
+<h3>科目B：マルウェア感染が疑われるときの初動</h3>
+<p>A 社の情報セキュリティ規程では、マルウェア（malware）感染が疑われる場合、利用者は<b>直ちに PC をネットワークから切り離し</b>、<b>情報セキュリティ責任者に報告する</b>ことになっている。また、責任者の指示があるまで PC の電源は切らないこととしている。</p>
+<p>営業部の C さんは、取引先を名乗る差出人から届いた電子メールの添付ファイルを開いた。その直後から PC の動作が遅くなり、見覚えのないウィンドウが一瞬表示された。</p>
+<p>C さんが<b>最初に</b>取るべき行動として、最も適切なものはどれか。</p>
+<p style="color:var(--muted);font-size:13px">提示：先圈出题目里写的「规定」，答案通常就是照规定做。</p>
+<div id="b"></div></div>
+
+<div id="p4" class="v"><div id="fl"></div></div>
+
+<script>
+const LOG_DAY="2026-12-09";const _st=()=>document.getElementById("logst");
+if(_st())_st().textContent=(window.FELog&&FELog.ok())?"✓ 答题记录保存在本浏览器，可在「错题记录」标签查看、导出":"⚠ 本浏览器禁用了本地存储，答题记录不会保存";
+function logRec(r){r.date=LOG_DAY;r.at=new Date().toISOString();if(!(window.FELog&&FELog.add(r))&&_st())_st().textContent="⚠ 有一条记录没保存上（本地存储不可用）"}
+const KANA=["ア","イ","ウ","エ"];
+
+const tabs=["要点","闪卡","科目A 小测","科目B","错题记录"];
+const nav=document.getElementById("nav");
+tabs.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>show(i);nav.appendChild(b)});
+function show(i){tabs.forEach((_,j)=>{document.getElementById("p"+j).classList.toggle("show",i==j);nav.children[j].classList.toggle("on",i==j)})}
+show(0);
+
+const cards=[["ISMS\n(information security management system)", "公司管理信息安全的整套机制；按 PDCA 循环；认证按 JIS Q 27001"], ["機密性（きみつせい）\n(confidentiality)", "只有被允许的人能看。被盗聴、漏えい就被破坏"], ["完全性（かんぜんせい）\n(integrity)", "内容正确、没被篡改"], ["可用性（かようせい）\n(availability)", "需要的时候随时能用。DoS 攻撃、停电破坏它"], ["真正性（しんせいせい）\n(authenticity)", "确实是声称的那个人 / 那份数据（防なりすまし）"], ["責任追跡性（せきにんついせきせい）\n(accountability)", "能查出谁在什么时候做了什么（靠日志）"], ["情報セキュリティポリシー\n(information security policy)", "基本方針（经营层定、公开）→ 対策基準 → 実施手順 三层"], ["JIS Q 27001 / 27002 / 27000", "ISMS 的要求事项（认证依据）/ 管理策指南 / 用语"], ["プライバシーマーク\n(privacy mark)", "个人信息保护体制的认证（JIS Q 15001），不是 ISMS 认证"], ["脅威 / 脆弱性\n(threat / vulnerability)", "外来可能造成伤害的原因 / 资产自身的弱点"], ["リスクアセスメント\n(risk assessment)", "リスク特定 → リスク分析 → リスク評価（不含対応）"], ["リスク分析 / リスク評価\n(risk analysis / evaluation)", "估算发生可能性和损失 / 和リスク基準比，定优先级"], ["リスク回避（かいひ）\n(risk avoidance)", "停止产生风险的业务，风险归零"], ["リスク低減（ていげん）\n(risk reduction)", "加对策降低概率或损失（加密、打补丁、备份）"], ["リスク移転（いてん）\n(risk transfer)", "把损失转给别人：买保险、外包"], ["リスク保有・受容\n(risk acceptance)", "影响小，接受它，不额外处理"], ["CSIRT（シーサート）\n(computer security incident response team)", "安全事故发生时负责应对、调查、对内外联络的团队"], ["SOC（ソック）\n(security operation center)", "24 小时监视网络和设备、分析告警的部门"], ["SIEM（シーム）\n(security information and event management)", "把多种设备的日志集中、关联分析，自动发现异常"], ["デジタルフォレンジックス\n(digital forensics)", "事后收集、保全电子证据，查明原因"], ["ペネトレーションテスト\n(penetration test)", "事前模拟黑客真的去攻击自己的系统，找漏洞"], ["DMZ（非武装地帯）\n(demilitarized zone)", "外部与内部之间的隔离区，放对外公开的服务器"], ["WAF\n(web application firewall)", "检查 HTTP 请求内容，防 SQLインジェクション、XSS"], ["IDS / IPS\n(intrusion detection / prevention system)", "检测到可疑通信只报警 / 检测到并直接拦截"], ["検疫ネットワーク（けんえき）\n(quarantine network)", "电脑接入前先在隔离区检查补丁和病毒定义，合格才放行"], ["DLP\n(data loss prevention)", "发现机密数据要被发出去、拷走就拦截"], ["MDM\n(mobile device management)", "统一管理公司手机；丢了可远程锁定、擦除"], ["共連れ（ともづれ）\n(tailgating / piggybacking)", "跟在别人后面混进门禁区域"], ["アンチパスバック\n(anti-passback)", "没有「进入」记录就不能刷「出去」，防共連れ"], ["IPsec", "网络层（IP 层）的加密 + 认证，常用于 VPN"], ["S/MIME\n(secure/multipurpose internet mail extensions)", "用证书给邮件本身加密 + 署名"], ["SPF\n(sender policy framework)", "DNS 公开正规发件服务器 IP，收件方对照（防发件人冒充）"], ["DKIM\n(domainkeys identified mail)", "发件服务器给邮件加署名，公開鍵放 DNS，收件方验证"], ["DMARC", "规定 SPF/DKIM 失败时怎么处理（放行/隔离/拒收）+ 报告"], ["不正アクセス禁止法（ふせいアクセスきんしほう）", "冒用他人 ID 密码登录、把他人 ID 密码告诉第三方、钓鱼网站；没损害也违法"], ["不正指令電磁的記録に関する罪\n（ウイルス作成罪）", "刑法：无正当理由制作、提供、取得、保管病毒"], ["要配慮個人情報（ようはいりょ）\n(special care-required personal information)", "人种、信仰、病历、犯罪记录等；取得时原则上要本人同意"], ["匿名加工情報 / 仮名加工情報\n(anonymously / pseudonymously processed)", "还原不了、可给第三方 / 对照可认出、原则只内部分析用"], ["特定電子メール法", "广告邮件：オプトイン（opt-in，事先同意）才可发"]];
+let ci=0,sh=false,known=0,miss=[];
+function rc(){const c=document.getElementById("fc");if(ci>=cards.length){c.textContent="完成";document.getElementById("fcn").textContent="";document.getElementById("fcs").textContent="记得 "+known+" / "+cards.length+(miss.length?"；错题本："+miss.join("、"):"");return}c.textContent=sh?cards[ci][1]:cards[ci][0];document.getElementById("fcn").textContent=(ci+1)+"/"+cards.length+(sh?"":"（点卡片翻面）")}
+document.getElementById("fc").onclick=()=>{sh=!sh;rc()};
+function nx(k){if(ci>=cards.length)return;if(k)known++;else{miss.push(cards[ci][0]);logRec({kind:"card",no:ci+1,term:cards[ci][0],meaning:cards[ci][1]})}ci++;sh=false;rc()}
+document.getElementById("fk").onclick=()=>nx(1);document.getElementById("fn").onclick=()=>nx(0);rc();
+
+const Q=[
+["情報セキュリティの要素のうち、可用性（availability）を説明したものはどれか。", ["認可された者だけが情報にアクセスできる特性", "情報が正確であり、改ざんされていない特性", "認可された者が、必要なときに情報にアクセスし使用できる特性", "ある主体の行動を、その主体に一意に追跡できる特性"], 2, "可用性 = <b>需要时能用</b>。ア 是機密性，イ 是完全性，エ 是責任追跡性。"],
+["JIS Q 31000 に基づくリスクアセスメント（risk assessment）を構成するプロセスの順序として、適切なものはどれか。", ["リスク特定 → リスク分析 → リスク評価", "リスク分析 → リスク特定 → リスク評価", "リスク特定 → リスク評価 → リスク対応", "リスク分析 → リスク評価 → リスク対応"], 0, "<b>特定 → 分析 → 評価</b>。「リスク対応」不属于アセスメント，带它的ウ・エ直接排除；第一步一定是「特定」，イ 排除。"],
+["情報セキュリティリスクへの対応のうち、リスク移転（risk transfer）に該当するものはどれか。", ["ノート PC の紛失に備えて、ハードディスクを暗号化する", "情報漏えい時の損害を補償するサイバー保険に加入する", "個人情報を扱う通信販売事業から撤退する", "発生しても損失が小さいので、特に対策を講じない"], 1, "<b>保险 = 移転</b>。ア 是低減，ウ 是回避（停掉业务），エ 是保有・受容。"],
+["CSIRT（computer security incident response team）の説明として、適切なものはどれか。", ["組織内で発生した情報セキュリティインシデントに対応するための組織であり、報告の受付、調査、対応、関係者との連絡調整を行う", "ファイアウォールやサーバなど複数の機器のログを一元的に収集し、相関分析する仕組み", "ISMS が規格に適合しているかどうかを審査し、認証する第三者機関", "疑わしいプログラムを隔離された環境で実行し、挙動を観察する仕組み"], 0, "CSIRT = <b>出事后应对的团队</b>。イ 是 SIEM，ウ 是 ISMS 認証機関，エ 是サンドボックス（sandbox）。"],
+["SIEM（security information and event management）の機能として、適切なものはどれか。", ["社内ネットワークに接続する PC のパッチ適用状況を、接続前に検査する", "機密情報が電子メールなどで外部に送信されるのを検知して遮断する", "複数の機器のログを収集して相関分析し、インシデントの兆候を検知する", "紛失したスマートフォン内のデータを遠隔から消去する"], 2, "SIEM = <b>日志集中 + 关联分析</b>。ア 検疫ネットワーク，イ DLP，エ MDM。"],
+["IPS（intrusion prevention system）の説明として、適切なものはどれか。", ["不正な通信を検知して管理者に通知するが、通信の遮断は行わない", "不正な通信を検知し、自動的にその通信を遮断する", "IP アドレスとポート番号だけで通信の通過可否を判断する", "Web アプリケーションに特化し、HTTP リクエストの内容を検査して SQL インジェクションを防ぐ"], 1, "IPS = <b>检测并拦截</b>。ア 是 IDS（只报警），ウ 是パケットフィルタリング型ファイアウォール，エ 是 WAF。"],
+["インターネットに公開する Web サーバの設置場所として、最も適切なものはどれか。", ["社員の PC と同じ内部 LAN", "DMZ（demilitarized zone）", "顧客データベースサーバと同じセグメント", "ファイアウォールを介さず、インターネットに直接接続する"], 1, "公开服务器放 <b>DMZ</b>：外部能访问，被攻破也碰不到内部 LAN。ア・ウ 放内部太危险，エ 完全没保护。"],
+["送信ドメイン認証の SPF（sender policy framework）の仕組みとして、適切なものはどれか。", ["送信側メールサーバが電子メールにデジタル署名を付与し、受信側が DNS で公開された公開鍵で検証する", "受信側が、送信元ドメインの DNS に登録された送信サーバの IP アドレスと、実際の送信元 IP アドレスを照合する", "電子メールの本文を受信者の公開鍵で暗号化する", "認証に失敗したメールの取扱いを、送信ドメイン側が DNS で宣言する"], 1, "<b>SPF 看 IP</b>。ア 是 DKIM（署名），ウ 是 S/MIME（加密），エ 是 DMARC（失败处理规则）。"],
+["不正アクセス禁止法で規制されている行為はどれか。", ["他人の利用者 ID とパスワードを、正当な理由なく本人以外の第三者に提供する", "コンピュータウイルスを作成して保管する", "受信者の同意を得ずに広告の電子メールを大量に送信する", "他人の著作物を無断で Web サイトに掲載する"], 0, "<b>提供他人 ID 密码</b>也违反不正アクセス禁止法。イ 是刑法（ウイルス作成罪），ウ 是特定電子メール法，エ 是著作権法。"],
+["個人情報保護法における要配慮個人情報に該当するものはどれか。", ["氏名と住所", "病歴", "メールアドレス", "商品の購買履歴"], 1, "要配慮個人情報 = 人种、信仰、<b>病历</b>、犯罪记录等容易引起歧视的信息。其他三项是普通个人信息（或可能是），不是「要配慮」。"],
+];
+let qi=0,sc=0,wr=[];
+function rq(){const d=document.getElementById("q");if(qi>=Q.length){d.innerHTML="<h3>得分 "+sc+" / "+Q.length+"</h3>"+(wr.length?"<p>错题：第 "+wr.join("、")+" 题</p>":"<p>全对</p>");return}
+const x=Q[qi];d.innerHTML="<p><b>第 "+(qi+1)+" 题：</b>"+x[0]+"</p>";
+x[1].forEach((o,i)=>{const b=document.createElement("button");b.className="opt";b.innerHTML=KANA[i]+". "+o;b.onclick=()=>{if(d.dataset.done==qi)return;d.dataset.done=qi;const bs=d.querySelectorAll(".opt");bs[x[2]].classList.add("ok");const ok=i==x[2];if(ok)sc++;else{b.classList.add("ng");wr.push(qi+1)}
+logRec({kind:"quiz",no:qi+1,stem:x[0].replace(/<br>/g," "),options:x[1].map((t,k)=>KANA[k]+". "+t),chosen:KANA[i]+". "+o,answer:KANA[x[2]]+". "+x[1][x[2]],explanation:x[3].replace(/<\/?b>/g,""),correct:ok});
+if(!ok)d.insertAdjacentHTML("beforeend","<div class='exp'>"+x[3]+"</div>");else d.insertAdjacentHTML("beforeend","<div class='exp'>✓ 正确。"+x[3]+"</div>");const n=document.createElement("button");n.textContent="下一题";n.onclick=()=>{qi++;rq()};d.appendChild(n)};d.appendChild(b)})}
+rq();
+
+const bd=document.getElementById("b");const BO=["PC の電源を直ちに切り、翌日に情報システム部へ持ち込む", "LAN ケーブルを抜くなどして PC をネットワークから切り離し、情報セキュリティ責任者に報告する", "ウイルス対策ソフトでフルスキャンを実行し、駆除できたらそのまま業務を続ける", "取引先に電話してメールが本物かどうかを確認し、偽物と分かってから報告する"];const BA=1;let bDone=false;
+BO.forEach((o,i)=>{const b=document.createElement("button");b.className="opt";b.textContent=KANA[i]+". "+o;b.onclick=()=>{if(bDone)return;bDone=true;bd.querySelectorAll(".opt")[BA].classList.add("ok");if(i!=BA)b.classList.add("ng");
+logRec({kind:"quiz",no:"B1",stem:"科目B セキュリティ：マルウェア感染が疑われるときの初動。規程は「直ちにネットワークから切り離し、情報セキュリティ責任者に報告。指示まで電源は切らない」。C さんが最初に取るべき行動は？",options:BO.map((t,k)=>KANA[k]+". "+t),chosen:KANA[i]+". "+o,answer:KANA[BA]+". "+BO[BA],explanation:"規程どおり「直ちにネットワークから切り離し、情報セキュリティ責任者に報告」が正解。電源を切る（証拠消失・規程違反）、自分で駆除して続行（報告しない）、確認してから報告（遅延）はいずれも不適切。",correct:i==BA});
+bd.insertAdjacentHTML("beforeend","<div class='exp'>"+"答案 イ。题目里写了规定：<b>直ちに切り離し + 情報セキュリティ責任者に報告</b>，还写了「指示があるまで電源は切らない」。<br>ア 违反「不关电源」的规定，内存里的证据也会丢，而且报告拖到第二天；ウ 自己处理、不报告，违反规定，病毒可能已经扩散到别处；エ 先确认再报告 = 报告延迟，期间 PC 还连着网络。<br>排除法：「关机」「自己处理」「晚点报告」都是科目B 安全题的典型错选项。"+"</div>")};bd.appendChild(b)});
+</script>
+<script>(function(){var n=document.getElementById("nav"),b=n.children[n.children.length-1];b.addEventListener("click",function(){FELog.render(document.getElementById("fl"),LOG_DAY)})})();</script></body></html>
