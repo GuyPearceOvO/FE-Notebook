@@ -28,6 +28,13 @@
 | [第十一章](11_FE-Strategic/Strategic.md) | **经营战略与商业模式** (経営戦略とビジネスモデル) | ✅ 已完成 |
 
 
+## 🚇 刷题网站（docs/app/）
+
+**[FE 刷题本](https://guypearceovo.github.io/FE-Notebook/app/)**：按章节练习、模拟考（不计时）、中日英术语卡、错题本、收藏、笔记、搜索。不用登录，也可以下载 `docs/` 后双击 `docs/app/index.html`。
+
+- 题库：`docs/app/data/bank.js`（来自每日小测和闪卡）、`docs/app/data/extra.js`（第 9〜11 章和科目B 的补充题）。加题时在 `extra.js` 照格式加一行，编号不要重复
+- 做题记录保存在浏览器里，换设备用「记录」页的备份和恢复
+
 ## 🗓️ 每日复习页（docs/）
 
 [`docs/`](docs/) 里是每天的**知识点详解**和**闪卡 / 小测**，都是独立 HTML，不需要登录任何服务：
