@@ -30,12 +30,6 @@
 
 学習の記録は、お使いのブラウザの中だけに保存されます。閲覧データを消すと記録も消えます。別の端末に移すときは、[「記録」](https://guypearceovo.github.io/FE-Notebook/app/#log)でバックアップをコピーし、移行先で貼り付けて復元してください。
 
-## 使う前に
-
-**ここの問題は過去問ではありません。** ノートをまとめながら作った練習問題と、IPA のシラバスに合わせて補った問題です。公式機関や講師の確認は受けていないため、誤りがあるかもしれません。試験前には必ず本物の問題も解いてください。IPA の[公開問題](https://www.ipa.go.jp/shiken/mondai-kaiotu/sg_fe/koukai/index.html)や[基本情報技術者試験ドットコム](https://www.fe-siken.com/)があります。
-
-出題範囲や試験の決まりは [IPA の公式ページ](https://www.ipa.go.jp/shiken/kubun/fe.html)が正です。誤りや分かりにくいところを見つけたら、[Issue](https://github.com/GuyPearceOvO/FE-Notebook/issues) で教えてください。日本語でかまいません。
-
 ## 章ごとに読む
 
 | 章 | 解説 |
