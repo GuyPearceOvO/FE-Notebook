@@ -318,6 +318,50 @@ code{overflow-wrap:anywhere}
 </tbody></table>
 <p>「推移」就是「传递」：顧客名并不直接属于这笔订单，它属于顧客，只是通过顧客番号间接连过来。</p>
 <p>看到了吗？「ペン」「山田商事」在表里重复出现，<strong>正是因为部分依赖和推移依赖</strong>。下一节的正規化就是把它们拆出去。</p>
+<figure><svg viewBox="0 0 760 226" role="img" aria-label="三种函数依赖对比" font-size="13">
+<defs>
+  <marker id="ch4f-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-categorical-1)"></path></marker>
+  <marker id="ch4f-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-categorical-2)"></path></marker>
+  <marker id="ch4f-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-status-critical)"></path></marker>
+</defs>
+<text x="24" y="28" font-size="15" font-weight="600" fill="var(--cds-text-primary)">三种関数従属：主キー = {受注番号, 商品番号}</text>
+<!-- Full FD -->
+<rect x="24" y="48" width="224" height="158" rx="8" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"></rect>
+<text x="136" y="72" text-anchor="middle" font-weight="600" fill="var(--cds-chart-categorical-1)">完全関数従属 ✓</text>
+<rect x="44" y="92" width="84" height="58" rx="6" fill="var(--cds-chart-categorical-1)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25"></rect>
+<text x="86" y="116" text-anchor="middle" font-size="11" fill="var(--cds-text-primary)">受注番号</text>
+<text x="86" y="136" text-anchor="middle" font-size="11" fill="var(--cds-text-primary)">商品番号</text>
+<rect x="164" y="104" width="66" height="34" rx="6" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect>
+<text x="197" y="125" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">数量</text>
+<path d="M128 121H160" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="1.75" marker-end="url(#ch4f-b)"></path>
+<text x="136" y="176" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">两个一起才能定「数量」</text>
+<text x="136" y="194" text-anchor="middle" font-size="10.5" fill="var(--cds-chart-categorical-1)">保留在明细表</text>
+<!-- Partial FD -->
+<rect x="268" y="48" width="224" height="158" rx="8" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"></rect>
+<text x="380" y="72" text-anchor="middle" font-weight="600" fill="var(--cds-chart-categorical-2)">部分関数従属 → 拆成 2NF</text>
+<rect x="288" y="92" width="84" height="26" rx="5" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1"></rect>
+<text x="330" y="109" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">受注番号</text>
+<rect x="288" y="124" width="84" height="26" rx="5" fill="var(--cds-chart-categorical-2)" fill-opacity="0.16" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"></rect>
+<text x="330" y="141" text-anchor="middle" font-size="11" font-weight="600" fill="var(--cds-text-primary)">商品番号</text>
+<rect x="408" y="120" width="66" height="34" rx="6" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect>
+<text x="441" y="141" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">商品名</text>
+<path d="M372 137H404" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.75" marker-end="url(#ch4f-o)"></path>
+<text x="380" y="176" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">只看「商品番号」就能定商品名</text>
+<text x="380" y="194" text-anchor="middle" font-size="10.5" fill="var(--cds-chart-categorical-2)">拆出「商品」表</text>
+<!-- Transitive FD -->
+<rect x="512" y="48" width="224" height="158" rx="8" fill="none" stroke="var(--cds-chart-status-critical)" stroke-width="1.5"></rect>
+<text x="624" y="72" text-anchor="middle" font-weight="600" fill="var(--cds-chart-status-critical)">推移関数従属 → 拆成 3NF</text>
+<rect x="524" y="104" width="60" height="34" rx="5" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect>
+<text x="554" y="125" text-anchor="middle" font-size="10.5" fill="var(--cds-text-primary)">受注番号</text>
+<rect x="598" y="104" width="60" height="34" rx="5" fill="var(--cds-chart-status-critical)" fill-opacity="0.14" stroke="var(--cds-chart-status-critical)" stroke-width="1.5"></rect>
+<text x="628" y="125" text-anchor="middle" font-size="10.5" fill="var(--cds-text-primary)">顧客番号</text>
+<rect x="672" y="104" width="54" height="34" rx="5" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect>
+<text x="699" y="125" text-anchor="middle" font-size="10.5" fill="var(--cds-text-primary)">顧客名</text>
+<path d="M584 121H595" fill="none" stroke="var(--cds-chart-status-critical)" stroke-width="1.5" marker-end="url(#ch4f-r)"></path>
+<path d="M658 121H669" fill="none" stroke="var(--cds-chart-status-critical)" stroke-width="1.5" marker-end="url(#ch4f-r)"></path>
+<text x="624" y="176" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">非主キー之间也有依赖链</text>
+<text x="624" y="194" text-anchor="middle" font-size="10.5" fill="var(--cds-chart-status-critical)">拆出「顧客」表</text>
+</svg><figcaption>完全 / 部分 / 推移関数従属 · 正规化拆表的依据</figcaption></figure>
 <h2>5. 正規化（せいきか，normalization）：把大表拆成小表</h2>
 <h3>5.1 先看不拆会出什么问题</h3>
 <p>还是上一节那张订单明细表。因为商品名、顧客名都重复存了很多遍，会出现三种「异常」，统称<strong>更新時異状</strong>（こうしんじいじょう，update anomaly）：</p>
@@ -484,6 +528,29 @@ endfor
 </tbody></table>
 <h2>补充：三層スキーマ（三层结构）</h2>
 <p><strong>解决什么问题</strong>：硬盘换了、表多加了一列，难道所有程序都要重写？把「怎么看」「有什么」「怎么存」分成三层，改一层不影响别的层，这叫<strong>データの独立性 (data independence)</strong>。</p>
+<figure><svg viewBox="0 0 760 228" role="img" aria-label="三层模式结构" font-size="13">
+<defs><marker id="ch4s-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker></defs>
+<text x="24" y="28" font-size="15" font-weight="600" fill="var(--cds-text-primary)">三層スキーマ：改下面一层，不影响上面一层（データ独立性）</text>
+<!-- External -->
+<rect x="70" y="50" width="160" height="38" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"></rect>
+<text x="150" y="73" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">外部スキーマ（営業）</text>
+<rect x="260" y="50" width="160" height="38" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"></rect>
+<text x="340" y="73" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">外部スキーマ（人事）</text>
+<rect x="450" y="50" width="140" height="38" rx="7" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect>
+<text x="520" y="73" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">各程序的视图</text>
+<line x1="150" y1="88" x2="260" y2="112" stroke="var(--cds-chart-axis)" stroke-width="1.2"></line>
+<line x1="340" y1="88" x2="330" y2="112" stroke="var(--cds-chart-axis)" stroke-width="1.2"></line>
+<line x1="520" y1="88" x2="400" y2="112" stroke="var(--cds-chart-axis)" stroke-width="1.2"></line>
+<text x="612" y="104" font-size="11" font-weight="600" fill="var(--cds-chart-categorical-1)">論理的データ独立性</text>
+<!-- Conceptual -->
+<rect x="70" y="114" width="520" height="38" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-3)" stroke-width="1.5"></rect>
+<text x="330" y="137" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">概念スキーマ：数据库里有哪些表、哪些列、什么关系（逻辑设计）</text>
+<line x1="330" y1="152" x2="330" y2="176" stroke="var(--cds-chart-axis)" stroke-width="1.5" marker-end="url(#ch4s-arr)" marker-start="url(#ch4s-arr)"></line>
+<text x="612" y="168" font-size="11" font-weight="600" fill="var(--cds-chart-categorical-2)">物理的データ独立性</text>
+<!-- Internal -->
+<rect x="70" y="178" width="520" height="38" rx="7" fill="var(--cds-chart-categorical-2)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"></rect>
+<text x="330" y="201" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">内部スキーマ：怎么存到硬盘上、索引和压缩方式（物理设计）</text>
+</svg><figcaption>三層スキーマ · 逻辑与物理的数据独立性</figcaption></figure>
 <p>用银行来想：</p>
 <table>
 <thead>

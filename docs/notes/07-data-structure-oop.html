@@ -251,6 +251,45 @@ code{overflow-wrap:anywhere}
 </ul>
 </li>
 </ol>
+<figure><svg viewBox="0 0 760 228" role="img" aria-label="面向对象三大特征" font-size="13">
+<defs><marker id="ch7o-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker></defs>
+<text x="24" y="28" font-size="15" font-weight="600" fill="var(--cds-text-primary)">オブジェクト指向 3 大特征（以自动售货机为例）</text>
+<!-- 1. Encapsulation -->
+<rect x="24" y="50" width="224" height="158" rx="8" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"></rect>
+<text x="136" y="72" text-anchor="middle" font-weight="600" fill="var(--cds-chart-categorical-1)">① カプセル化（封装）</text>
+<rect x="52" y="88" width="168" height="72" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.1" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5" stroke-dasharray="4 3"></rect>
+<text x="136" y="109" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">隐藏：库存・零钱</text>
+<rect x="66" y="122" width="140" height="26" rx="5" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-categorical-1)" stroke-width="1.2"></rect>
+<text x="136" y="139" text-anchor="middle" font-size="11" font-weight="600" fill="var(--cds-text-primary)">公开：投币()/选货()</text>
+<text x="136" y="182" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">不能直接改内部数据</text>
+<text x="136" y="198" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">只能通过「方法」操作</text>
+
+<!-- 2. Inheritance -->
+<rect x="268" y="50" width="224" height="158" rx="8" fill="none" stroke="var(--cds-chart-categorical-3)" stroke-width="1.5"></rect>
+<text x="380" y="72" text-anchor="middle" font-weight="600" fill="var(--cds-chart-categorical-3)">② 継承（继承）</text>
+<rect x="318" y="86" width="124" height="32" rx="6" fill="var(--cds-chart-categorical-3)" fill-opacity="0.16" stroke="var(--cds-chart-categorical-3)" stroke-width="1.5"></rect>
+<text x="380" y="106" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">售货机（父类）</text>
+<path d="M326 146L364 120" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.3" marker-end="url(#ch7o-arr)"></path>
+<path d="M434 146L396 120" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.3" marker-end="url(#ch7o-arr)"></path>
+<rect x="282" y="148" width="90" height="28" rx="5" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-categorical-3)" stroke-width="1.25"></rect>
+<text x="327" y="166" text-anchor="middle" font-size="11" fill="var(--cds-text-primary)">饮料机</text>
+<rect x="388" y="148" width="90" height="28" rx="5" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-categorical-3)" stroke-width="1.25"></rect>
+<text x="433" y="166" text-anchor="middle" font-size="11" fill="var(--cds-text-primary)">零食机</text>
+<text x="380" y="196" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">is-a：共用投币・找零</text>
+
+<!-- 3. Polymorphism -->
+<rect x="512" y="50" width="224" height="158" rx="8" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"></rect>
+<text x="624" y="72" text-anchor="middle" font-weight="600" fill="var(--cds-chart-categorical-2)">③ ポリモーフィズム（多态）</text>
+<rect x="562" y="86" width="124" height="28" rx="14" fill="var(--cds-chart-categorical-2)" fill-opacity="0.16" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"></rect>
+<text x="624" y="104" text-anchor="middle" font-size="11" font-weight="600" fill="var(--cds-text-primary)">同一指令：出货()</text>
+<path d="M598 114L568 144" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.4" marker-end="url(#ch7o-arr)"></path>
+<path d="M650 114L680 144" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.4" marker-end="url(#ch7o-arr)"></path>
+<rect x="524" y="146" width="90" height="30" rx="5" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.2"></rect>
+<text x="569" y="165" text-anchor="middle" font-size="10.5" fill="var(--cds-text-primary)">→ 掉出一瓶水</text>
+<rect x="634" y="146" width="90" height="30" rx="5" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.2"></rect>
+<text x="679" y="165" text-anchor="middle" font-size="10.5" fill="var(--cds-text-primary)">→ 掉出一包薯片</text>
+<text x="624" y="196" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">靠オーバーライド实现</text>
+</svg><figcaption>オブジェクト指向 3 大特征 · 封装、继承、多态</figcaption></figure>
 <h3>4.3 两种「组合」关系</h3>
 <ul>
 <li><strong>集約 (aggregation，聚合)</strong> 和 <strong>コンポジション (composition，组合)</strong> 都是 <strong>part-of</strong>（「A 是 B 的一部分」）。<ul>
@@ -424,6 +463,41 @@ code{overflow-wrap:anywhere}
 <h3>从源代码到能运行</h3>
 <p>源程序要翻译成机器语言。<strong>コンパイラ (compiler)</strong> 像笔译，先整本翻完再运行，跑得快；<strong>インタプリタ (interpreter)</strong> 像同声传译，一句一句边翻边跑，方便调试但慢。</p>
 <p>用编译器时的步骤：源程序 →（コンパイラ）→ 目标程序 →（<strong>リンカ (linker)</strong> 把几个目标程序和<strong>ライブラリ (library)</strong> 连成一个）→ 可执行程序 →（<strong>ローダ (loader)</strong> 放进内存）→ 运行。</p>
+<figure><svg viewBox="0 0 760 206" role="img" aria-label="编译器与解释器对比" font-size="13">
+<defs><marker id="ch7c-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker></defs>
+<text x="24" y="28" font-size="15" font-weight="600" fill="var(--cds-text-primary)">从源代码到运行：コンパイラ（先全译再跑）vs インタプリタ（边译边跑）</text>
+<!-- Compiler row -->
+<text x="24" y="64" font-size="12" font-weight="600" fill="var(--cds-chart-categorical-1)">コンパイラ型（快）</text>
+<rect x="24" y="76" width="106" height="40" rx="6" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect>
+<text x="77" y="100" text-anchor="middle" font-size="11" fill="var(--cds-text-primary)">源程序</text>
+<path d="M130 96H164" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.4" marker-end="url(#ch7c-arr)"></path>
+<text x="147" y="88" text-anchor="middle" font-size="9.5" fill="var(--cds-chart-categorical-1)">编译</text>
+
+<rect x="168" y="76" width="110" height="40" rx="6" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25"></rect>
+<text x="223" y="100" text-anchor="middle" font-size="11" fill="var(--cds-text-primary)">目标程序</text>
+<path d="M278 96H328" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.4" marker-end="url(#ch7c-arr)"></path>
+<text x="303" y="88" text-anchor="middle" font-size="9.5" fill="var(--cds-chart-categorical-2)">リンカ</text>
+<text x="303" y="114" text-anchor="middle" font-size="9" fill="var(--cds-text-secondary)">+ライブラリ</text>
+
+<rect x="332" y="76" width="114" height="40" rx="6" fill="var(--cds-chart-categorical-2)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></rect>
+<text x="389" y="100" text-anchor="middle" font-size="11" fill="var(--cds-text-primary)">可执行程序</text>
+<path d="M446 96H494" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.4" marker-end="url(#ch7c-arr)"></path>
+<text x="470" y="88" text-anchor="middle" font-size="9.5" fill="var(--cds-chart-categorical-3)">ローダ</text>
+
+<rect x="498" y="76" width="110" height="40" rx="6" fill="var(--cds-chart-categorical-3)" fill-opacity="0.16" stroke="var(--cds-chart-categorical-3)" stroke-width="1.5"></rect>
+<text x="553" y="100" text-anchor="middle" font-size="11" font-weight="600" fill="var(--cds-text-primary)">主存・运行</text>
+<text x="626" y="100" font-size="10.5" fill="var(--cds-text-secondary)">C・Java 等</text>
+
+<!-- Interpreter row -->
+<line x1="24" y1="134" x2="736" y2="134" stroke="var(--cds-chart-grid)"></line>
+<text x="24" y="158" font-size="12" font-weight="600" fill="var(--cds-chart-categorical-2)">インタプリタ型（易调试）</text>
+<rect x="24" y="168" width="106" height="30" rx="6" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect>
+<text x="77" y="187" text-anchor="middle" font-size="11" fill="var(--cds-text-primary)">源程序</text>
+<path d="M130 183H204" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5" marker-end="url(#ch7c-arr)"></path>
+<rect x="208" y="168" width="238" height="30" rx="6" fill="var(--cds-chart-categorical-2)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"></rect>
+<text x="327" y="187" text-anchor="middle" font-size="11" font-weight="600" fill="var(--cds-text-primary)">逐句翻译并立刻执行（1 行ずつ）</text>
+<text x="466" y="187" font-size="10.5" fill="var(--cds-text-secondary)">Python・JavaScript 等（运行较慢）</text>
+</svg><figcaption>コンパイラ（含リンカ・ローダ）vs インタプリタ</figcaption></figure>
 <p><strong>マークアップ言語 (markup language)</strong> 如 HTML、XML，用标签说明「这是标题」，描述结构，不是命令电脑做事的编程语言。</p>
 <h3>再认识一种排序</h3>
 <p><strong>シェルソート (shell sort)</strong>：插入排序的改良版。先隔几个取一个分组排序，间隔越来越小，最后间隔为 1 时已经基本有序，所以很快。</p>

@@ -269,6 +269,44 @@ code{overflow-wrap:anywhere}
 <li>MAC 地址 = 每个快递员 / 转运站的工号（每一段只交给下一个具体的人）。</li>
 <li>端口号 = 公司里的部门分机号（到了公司，交给哪个部门）。</li>
 </ul>
+<figure><svg viewBox="0 0 760 250" role="img" aria-label="MAC 地址、IP 地址和端口号在转发中的变化" font-size="13">
+<defs>
+  <marker id="ch5a-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker>
+</defs>
+<text x="24" y="28" font-size="15" font-weight="600" fill="var(--cds-text-primary)">逐跳转发：MAC 地址每段换一次，IP 地址全程不变</text>
+<!-- Nodes -->
+<rect x="24" y="64" width="144" height="62" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"></rect>
+<text x="96" y="88" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">PC（发送方）</text>
+<text x="96" y="106" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">IP: 10.0.0.1</text>
+<text x="96" y="120" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">MAC: AA</text>
+
+<rect x="308" y="64" width="144" height="62" rx="8" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.5"></rect>
+<text x="380" y="88" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">ルータ（路由器）</text>
+<text x="380" y="106" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">左口 MAC: BB</text>
+<text x="380" y="120" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">右口 MAC: CC</text>
+
+<rect x="592" y="64" width="144" height="62" rx="8" fill="var(--cds-chart-categorical-3)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-3)" stroke-width="1.5"></rect>
+<text x="664" y="88" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">Web サーバ</text>
+<text x="664" y="106" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">IP: 203.0.113.5 :443</text>
+<text x="664" y="120" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">MAC: DD</text>
+
+<!-- Arrows -->
+<path d="M168 95H304" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.75" marker-end="url(#ch5a-arr)"></path>
+<path d="M452 95H588" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.75" marker-end="url(#ch5a-arr)"></path>
+
+<!-- Packet boxes showing hop 1 vs hop 2 -->
+<rect x="176" y="140" width="124" height="68" rx="6" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect>
+<text x="238" y="158" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-chart-categorical-2)">MAC: AA → BB</text>
+<text x="238" y="176" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-chart-categorical-1)">IP: 10.0.0.1 → .5</text>
+<text x="238" y="194" text-anchor="middle" font-size="10.5" fill="var(--cds-chart-categorical-3)">Port: → 443</text>
+
+<rect x="460" y="140" width="124" height="68" rx="6" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect>
+<text x="522" y="158" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-chart-categorical-2)">MAC: CC → DD</text>
+<text x="522" y="176" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-chart-categorical-1)">IP: 10.0.0.1 → .5</text>
+<text x="522" y="194" text-anchor="middle" font-size="10.5" fill="var(--cds-chart-categorical-3)">Port: → 443</text>
+
+<text x="380" y="236" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">ARP 用来查「下一跳 IP 对应的 MAC 地址」；ポート番号 443 把包交给服务器上的 HTTPS 程序。</text>
+</svg><figcaption>地址三兄弟 · MAC 每跳更换，IP 全程不变</figcaption></figure>
 <table>
 <thead>
 <tr>
@@ -328,6 +366,34 @@ code{overflow-wrap:anywhere}
 <li><strong>TCP = 打电话 / 挂号信</strong>：先拨通、确认对方在听（建立连接），说一句对方回一句「嗯」（确认应答）。没听清就再说一遍（重发）。可靠，但多了来回确认，慢一点。</li>
 <li><strong>UDP = 寄明信片 / 广播喊话</strong>：不确认对方在不在，直接寄出。丢了就丢了。简单、快、开销小。</li>
 </ul>
+<figure><svg viewBox="0 0 760 218" role="img" aria-label="TCP 与 UDP 对比" font-size="13">
+<defs>
+  <marker id="ch5t-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-categorical-1)"></path></marker>
+  <marker id="ch5t-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-categorical-2)"></path></marker>
+</defs>
+<text x="24" y="28" font-size="15" font-weight="600" fill="var(--cds-text-primary)">TCP（可靠・先握手）vs UDP（快速・直接发）</text>
+<line x1="380" y1="48" x2="380" y2="206" stroke="var(--cds-chart-grid)"></line>
+<!-- TCP -->
+<text x="190" y="64" text-anchor="middle" font-weight="600" fill="var(--cds-chart-categorical-1)">TCP（像挂号信）</text>
+<line x1="90" y1="80" x2="90" y2="178" stroke="var(--cds-chart-axis)" stroke-width="1.5"></line>
+<line x1="290" y1="80" x2="290" y2="178" stroke="var(--cds-chart-axis)" stroke-width="1.5"></line>
+<path d="M90 92L286 106" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5" marker-end="url(#ch5t-b)"></path>
+<text x="190" y="92" text-anchor="middle" font-size="10" fill="var(--cds-text-primary)">① 3次握手建立连接</text>
+<path d="M90 120L286 134" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="1.75" marker-end="url(#ch5t-b)"></path>
+<text x="190" y="121" text-anchor="middle" font-size="10" fill="var(--cds-text-primary)">② 数据（带序号）</text>
+<path d="M290 144L94 158" fill="none" stroke="var(--cds-chart-categorical-3)" stroke-width="1.5" marker-end="url(#ch5t-b)"></path>
+<text x="190" y="146" text-anchor="middle" font-size="10" fill="var(--cds-chart-categorical-3)">③ ACK 确认 / 丢包重发</text>
+<text x="190" y="198" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">用途：HTTP / HTTPS / SSH / メール</text>
+<!-- UDP -->
+<text x="570" y="64" text-anchor="middle" font-weight="600" fill="var(--cds-chart-categorical-2)">UDP（像明信片）</text>
+<line x1="470" y1="80" x2="470" y2="178" stroke="var(--cds-chart-axis)" stroke-width="1.5"></line>
+<line x1="670" y1="80" x2="670" y2="178" stroke="var(--cds-chart-axis)" stroke-width="1.5"></line>
+<path d="M470 98L666 112" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.75" marker-end="url(#ch5t-o)"></path>
+<path d="M470 124L666 138" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.75" marker-end="url(#ch5t-o)"></path>
+<path d="M470 150L572 157" fill="none" stroke="var(--cds-chart-status-critical)" stroke-width="1.5" stroke-dasharray="3 3"></path>
+<text x="582" y="162" font-size="10" fill="var(--cds-chart-status-critical)">✕ 丢了不重发</text>
+<text x="570" y="198" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">用途：DNS / DHCP / 视频通话・直播</text>
+</svg><figcaption>TCP vs UDP · 可靠性 vs 速度的取舍</figcaption></figure>
 <table>
 <thead>
 <tr>

@@ -168,6 +168,40 @@ code{overflow-wrap:anywhere}
 <p><strong>どんなものか</strong>：<strong>メッセージ認証符号 (message authentication code, MAC)</strong> = 「共通鍵 + メッセージ」をまとめて計算した値です。よく使われる作り方を <strong>HMAC (hash-based MAC)</strong> といいます。</p>
 <p><strong>単なるハッシュより優れている点</strong>：単なるハッシュは誰でも計算できます。攻撃者が本文を書き換え、ハッシュ値も計算し直して差し替えると、受信者は気付けません。MAC は共通鍵がないと計算できないので、鍵を持たない攻撃者には偽造できません。つまり MAC は、「改ざんされていない」+「同じ鍵を持つ人が送った」ことを証明できます。</p>
 <p><strong>できないこと</strong>：両者が同じ鍵を持っているので、受信者も同じ MAC を作れます。送信者は「あなたが自分で作ったのでは」と言い逃れできるので、MAC では<strong>否認防止 (non-repudiation) ができません</strong>。それには次の節のデジタル署名が必要です。</p>
+<figure><svg viewBox="0 0 760 226" role="img" aria-label="ハッシュ関数と MAC の流れ" font-size="13">
+<defs><marker id="ch6m-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker></defs>
+<text x="24" y="28" font-size="15" font-weight="600" fill="var(--cds-text-primary)">MAC：「共通鍵 + 本文」をまとめて計算し、改ざんとなりすましを防ぐ</text>
+<!-- Sender side -->
+<text x="24" y="62" font-weight="600" font-size="12" fill="var(--cds-chart-categorical-1)">送信者</text>
+<rect x="24" y="74" width="110" height="36" rx="6" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect>
+<text x="79" y="96" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">本文 M</text>
+<rect x="24" y="122" width="110" height="36" rx="6" fill="var(--cds-chart-categorical-2)" fill-opacity="0.16" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"></rect>
+<text x="79" y="144" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">共通鍵 K</text>
+<path d="M134 92H172V112H186" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.4" marker-end="url(#ch6m-arr)"></path>
+<path d="M134 140H172V122H186" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.4" marker-end="url(#ch6m-arr)"></path>
+<rect x="190" y="94" width="96" height="46" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"></rect>
+<text x="238" y="114" text-anchor="middle" font-size="11" font-weight="600" fill="var(--cds-text-primary)">HMAC</text>
+<text x="238" y="130" text-anchor="middle" font-size="10" fill="var(--cds-text-secondary)">計算</text>
+<!-- Transit -->
+<path d="M286 117H336" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.5" marker-end="url(#ch6m-arr)"></path>
+<rect x="340" y="88" width="90" height="58" rx="6" fill="var(--cds-chart-categorical-3)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-3)" stroke-width="1.5"></rect>
+<text x="385" y="110" text-anchor="middle" font-size="11" font-weight="600" fill="var(--cds-text-primary)">本文 M</text>
+<text x="385" y="130" text-anchor="middle" font-size="11" font-weight="600" fill="var(--cds-chart-categorical-3)">+ MAC</text>
+<path d="M430 117H476" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.5" marker-end="url(#ch6m-arr)"></path>
+<!-- Receiver side -->
+<text x="482" y="62" font-weight="600" font-size="12" fill="var(--cds-chart-categorical-3)">受信者</text>
+<rect x="480" y="74" width="110" height="36" rx="6" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect>
+<text x="535" y="96" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">受信 M + K</text>
+<rect x="480" y="122" width="110" height="36" rx="6" fill="var(--cds-chart-categorical-1)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25"></rect>
+<text x="535" y="144" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">再計算 MAC′</text>
+<path d="M535 110V119" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.3" marker-end="url(#ch6m-arr)"></path>
+<path d="M590 140H618" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.4" marker-end="url(#ch6m-arr)"></path>
+<rect x="622" y="106" width="114" height="52" rx="8" fill="var(--cds-chart-categorical-3)" fill-opacity="0.16" stroke="var(--cds-chart-categorical-3)" stroke-width="1.5"></rect>
+<text x="679" y="128" text-anchor="middle" font-size="11" font-weight="600" fill="var(--cds-text-primary)">MAC == MAC′?</text>
+<text x="679" y="146" text-anchor="middle" font-size="10.5" fill="var(--cds-chart-categorical-3)">一致 → OK ✓</text>
+<text x="380" y="188" text-anchor="middle" font-size="11" fill="var(--cds-chart-status-critical)">⚠ 両者が同じ K を持つため受信者も偽造可能 → 否認防止は不可（デジタル署名が必要）。</text>
+<text x="380" y="208" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">鍵なしのハッシュだけだと、改ざん後にハッシュも作り直されてしまう。</text>
+</svg><figcaption>MAC の流れ · 共通鍵 + 本文で改ざん・偽造を防ぐ</figcaption></figure>
 <blockquote>
 <p>消去法：「ハッシュ値から元の文を復元できる」「ハッシュは内容を秘密にするために使う」という選択肢は、すぐに消せます。</p>
 </blockquote>
@@ -308,6 +342,33 @@ code{overflow-wrap:anywhere}
 </tr>
 </tbody></table>
 <p><strong>多要素認証 (multi-factor authentication, MFA)</strong> = <strong>種類の異なる要素を2つ以上</strong>使うこと。注意：「パスワード + 秘密の質問」はどちらも知識の要素なので、<strong>二段階認証 (two-step)</strong> ではあっても、多要素認証では<strong>ありません</strong>。</p>
+<figure><svg viewBox="0 0 760 220" role="img" aria-label="認証の 3 要素と多要素認証" font-size="13">
+<text x="24" y="28" font-size="15" font-weight="600" fill="var(--cds-text-primary)">利用者認証の 3 要素：異なる 2 種類以上を組み合わせて初めて MFA</text>
+<!-- 3 factor cards -->
+<rect x="24" y="54" width="224" height="86" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"></rect>
+<text x="136" y="78" text-anchor="middle" font-weight="600" fill="var(--cds-chart-categorical-1)">① 知識情報（知っていること）</text>
+<text x="136" y="102" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">パスワード・PIN・秘密の質問</text>
+<text x="136" y="122" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">knowledge</text>
+
+<rect x="268" y="54" width="224" height="86" rx="8" fill="var(--cds-chart-categorical-2)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"></rect>
+<text x="380" y="78" text-anchor="middle" font-weight="600" fill="var(--cds-chart-categorical-2)">② 所持情報（持っているもの）</text>
+<text x="380" y="102" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">IC カード・スマホ OTP・トークン</text>
+<text x="380" y="122" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">possession</text>
+
+<rect x="512" y="54" width="224" height="86" rx="8" fill="var(--cds-chart-categorical-3)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-3)" stroke-width="1.5"></rect>
+<text x="624" y="78" text-anchor="middle" font-weight="600" fill="var(--cds-chart-categorical-3)">③ 生体情報（本人であること）</text>
+<text x="624" y="102" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">指紋・静脈・虹彩・顔</text>
+<text x="624" y="122" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">biometrics</text>
+
+<!-- Bottom comparison pills -->
+<rect x="24" y="158" width="346" height="44" rx="8" fill="var(--cds-chart-status-critical)" fill-opacity="0.1" stroke="var(--cds-chart-status-critical)" stroke-width="1.25"></rect>
+<text x="197" y="177" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-chart-status-critical)">✕ パスワード + 秘密の質問</text>
+<text x="197" y="194" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">どちらも「知識」→ 二段階認証だが MFA ではない</text>
+
+<rect x="390" y="158" width="346" height="44" rx="8" fill="var(--cds-chart-categorical-3)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-3)" stroke-width="1.25"></rect>
+<text x="563" y="177" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-chart-categorical-3)">✓ パスワード + スマホ OTP</text>
+<text x="563" y="194" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">「知識」+「所持」→ 多要素認証（MFA）</text>
+</svg><figcaption>認証の 3 要素 · 二段階認証 vs 多要素認証（MFA）</figcaption></figure>
 <h3>6.2 よく出る認証方式</h3>
 <table>
 <thead>

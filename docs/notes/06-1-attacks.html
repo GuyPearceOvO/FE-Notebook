@@ -176,6 +176,25 @@ code{overflow-wrap:anywhere}
 <p>标的型攻撃 vs 水飲み場型攻撃：都是「有目标」，区别是<strong>主动找上门（发邮件）<strong>还是</strong>在目标常去的地方等</strong>。</p>
 </blockquote>
 <h2>4 猜密码的攻击</h2>
+<figure><svg viewBox="0 0 760 226" role="img" aria-label="四种猜密码攻击对比" font-size="13">
+<text x="24" y="28" font-size="15" font-weight="600" fill="var(--cds-text-primary)">猜密码攻击怎么分：看「固定谁」和「试什么」</text>
+<text x="304" y="58" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-chart-categorical-1)">固定 1 个 ID，试很多密码</text>
+<text x="580" y="58" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-chart-categorical-2)">固定少量密码，试很多 ID</text>
+<text x="150" y="106" text-anchor="end" font-size="11" font-weight="600" fill="var(--cds-text-primary)">穷举 / 字典</text>
+<text x="150" y="182" text-anchor="end" font-size="11" font-weight="600" fill="var(--cds-text-primary)">泄露组合 / 常见词</text>
+<rect x="166" y="70" width="276" height="66" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25"></rect>
+<text x="304" y="96" text-anchor="middle" font-weight="600" font-size="12" fill="var(--cds-text-primary)">ブルートフォース / 辞書攻撃</text>
+<text x="304" y="116" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">alice + aaaa, aaab… / 单词表</text>
+<rect x="454" y="70" width="276" height="66" rx="8" fill="var(--cds-chart-categorical-2)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></rect>
+<text x="592" y="96" text-anchor="middle" font-weight="600" font-size="12" fill="var(--cds-text-primary)">リバースブルートフォース</text>
+<text x="592" y="116" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">固定「123456」去试全部用户</text>
+<rect x="166" y="148" width="276" height="66" rx="8" fill="var(--cds-chart-status-critical)" fill-opacity="0.1" stroke="var(--cds-chart-status-critical)" stroke-width="1.25"></rect>
+<text x="304" y="174" text-anchor="middle" font-weight="600" font-size="12" fill="var(--cds-text-primary)">パスワードリスト攻撃</text>
+<text x="304" y="194" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">拿别家泄露的 (ID, PW) 对撞库</text>
+<rect x="454" y="148" width="276" height="66" rx="8" fill="var(--cds-chart-categorical-3)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-3)" stroke-width="1.25"></rect>
+<text x="592" y="174" text-anchor="middle" font-weight="600" font-size="12" fill="var(--cds-text-primary)">パスワードスプレー攻撃</text>
+<text x="592" y="194" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">用几个常见弱口令缓慢扫多账号（避锁定）</text>
+</svg><figcaption>四种猜密码攻击 · 按「固定谁」区分</figcaption></figure>
 <p><strong>是什么</strong>：账号密码是最常见的「门锁」，这一类攻击都在想办法猜中或者拿到密码。</p>
 <p><strong>生活例子</strong>：小偷想开一个 4 位数密码锁：从 0000 试到 9999 是「総当たり」；先试生日、1234 这种常见的是「辞書攻撃」；拿着从别的小区偷来的「门牌号+密码」清单来试是「パスワードリスト攻撃」。</p>
 <table>
@@ -280,6 +299,41 @@ code{overflow-wrap:anywhere}
 <h2>6 攻击网络和系统</h2>
 <p><strong>是什么</strong>：这一类不针对某个网页，而是针对通信线路、服务器本身，或者利用「漏洞刚公开、补丁还没打」的时间差。</p>
 <p><strong>生活例子</strong>：DoS 像一群人同时打电话占线，真正的客户打不进来；中間者攻撃像有人拦下你寄的信，拆开看完、改了再封好寄出去。</p>
+<figure><svg viewBox="0 0 760 222" role="img" aria-label="DDoS 攻击与僵尸网络" font-size="13">
+<defs>
+  <marker id="ch6d-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-status-critical)"></path></marker>
+  <marker id="ch6d-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-categorical-2)"></path></marker>
+</defs>
+<text x="24" y="28" font-size="15" font-weight="600" fill="var(--cds-text-primary)">DDoS 攻撃：攻击者远程指挥一堆肉鸡（ボットネット），一起塞爆目标</text>
+<!-- Attacker / C&C -->
+<rect x="24" y="88" width="134" height="62" rx="8" fill="var(--cds-chart-status-critical)" fill-opacity="0.16" stroke="var(--cds-chart-status-critical)" stroke-width="1.5"></rect>
+<text x="91" y="114" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">攻撃者</text>
+<text x="91" y="134" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">C&amp;C サーバ</text>
+<!-- Botnet box -->
+<rect x="256" y="48" width="210" height="142" rx="10" fill="var(--cds-chart-categorical-2)" fill-opacity="0.08" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5" stroke-dasharray="5 4"></rect>
+<text x="361" y="68" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-chart-categorical-2)">ボットネット（被感染电脑）</text>
+<rect x="278" y="80" width="76" height="30" rx="5" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect>
+<text x="316" y="99" text-anchor="middle" font-size="10.5" fill="var(--cds-text-primary)">Bot 1</text>
+<rect x="370" y="80" width="76" height="30" rx="5" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect>
+<text x="408" y="99" text-anchor="middle" font-size="10.5" fill="var(--cds-text-primary)">Bot 2</text>
+<rect x="278" y="120" width="76" height="30" rx="5" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect>
+<text x="316" y="139" text-anchor="middle" font-size="10.5" fill="var(--cds-text-primary)">Bot 3</text>
+<rect x="370" y="120" width="76" height="30" rx="5" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect>
+<text x="408" y="139" text-anchor="middle" font-size="10.5" fill="var(--cds-text-primary)">Bot ...</text>
+<text x="361" y="176" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">主人自己通常毫不知情</text>
+<!-- Target -->
+<rect x="580" y="84" width="156" height="70" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-1)" stroke-width="1.75"></rect>
+<text x="658" y="114" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">目标服务器</text>
+<text x="658" y="134" text-anchor="middle" font-size="10.5" fill="var(--cds-chart-status-critical)">打爆「可用性」</text>
+<!-- Arrows -->
+<path d="M158 119H252" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.75" stroke-dasharray="4 3" marker-end="url(#ch6d-o)"></path>
+<text x="205" y="109" text-anchor="middle" font-size="10.5" fill="var(--cds-chart-categorical-2)">① 远程指令</text>
+<path d="M466 95L576 108" fill="none" stroke="var(--cds-chart-status-critical)" stroke-width="2" marker-end="url(#ch6d-r)"></path>
+<path d="M466 119H576" fill="none" stroke="var(--cds-chart-status-critical)" stroke-width="2" marker-end="url(#ch6d-r)"></path>
+<path d="M466 143L576 130" fill="none" stroke="var(--cds-chart-status-critical)" stroke-width="2" marker-end="url(#ch6d-r)"></path>
+<text x="524" y="84" text-anchor="middle" font-size="10.5" fill="var(--cds-chart-status-critical)">② 海量请求</text>
+<text x="380" y="212" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">1 台攻击 = DoS；分散在世界各地的多台一起攻击 = DDoS（更难直接封 IP）。</text>
+</svg><figcaption>DDoS 攻撃 · C&C サーバ指挥僵尸网络</figcaption></figure>
 <h3>6.1 常考的网络攻击</h3>
 <table>
 <thead>
