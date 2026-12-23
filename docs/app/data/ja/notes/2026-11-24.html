@@ -1,0 +1,136 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>基数変換・補数・論理演算・誤差・擬似言語</title>
+<link rel="stylesheet" href="../../../../assets/katex/katex.min.css">
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--muted:#666;--bd:#ccc;--code:#f4f4f4;--acc:#2b6cb0;
+--cds-text-primary:#1a1a1a;--cds-text-secondary:#666;--cds-chart-axis:#777;--cds-chart-grid:#e2e2e2;--cds-chart-categorical-1:#2b6cb0;--cds-chart-categorical-2:#c05621;--cds-chart-categorical-3:#2f855a;--cds-chart-status-critical:#c53030;--cds-chart-reference-tint:#f2f4f7}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1b1b;--fg:#eee;--muted:#aaa;--bd:#555;--code:#262626;--acc:#63b3ed;
+--cds-text-primary:#eee;--cds-text-secondary:#aaa;--cds-chart-axis:#999;--cds-chart-grid:#3a3a3a;--cds-chart-categorical-1:#63b3ed;--cds-chart-categorical-2:#f6ad55;--cds-chart-categorical-3:#68d391;--cds-chart-status-critical:#fc8181;--cds-chart-reference-tint:#252a31}}
+html{background:var(--bg)}body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans CJK JP",sans-serif;max-width:780px;margin:0 auto;padding:16px;line-height:1.7;color:var(--fg);background:var(--bg)}
+a{color:var(--acc)}h1{font-size:1.5em;line-height:1.35}h2{margin-top:1.8em;border-bottom:1px solid var(--bd);padding-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:10px 0;display:block;overflow-x:auto}td,th{border:1px solid var(--bd);padding:6px 8px;text-align:left;font-size:14px;vertical-align:top}th{background:var(--code)}
+pre{background:var(--code);padding:10px;border-radius:8px;overflow:auto;font-size:13px}code{font-family:ui-monospace,Menlo,Consolas,monospace}
+figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{font-size:12px;color:var(--muted);text-align:center}
+.top{font-size:13px;color:var(--muted)}.math{overflow-x:auto;padding:6px 0}
+</style></head><body>
+<p class="top"><a href="../../../../index.html">← 目次</a> · <a href="../../../../quiz/2026-11-24.html">問題を解く（フラッシュカード / 小テスト）</a></p>
+<h1 id="fe-1124-知识点详解基数変換補数論理演算誤差擬似言語">基数変換・補数・論理演算・誤差・擬似言語</h1>
+<h2 id="1-基数変換进制转换">1. 基数変換</h2>
+<p>FE の基数変換の問題で使う操作は 4 つだけです。10→2 は「2 で割って余りを取る」、2→10 は「重みを掛けて足す」、2↔16/8 は「桁をまとめる」、小数部は「2 を掛けて整数部を取る」。重みの表を覚えておけば、ほとんどの問題は暗算で解けます。</p>
+<table><thead><tr><th>用語</th><th>英語</th><th>意味</th></tr></thead><tbody><tr><td>基数（きすう）</td><td>base / radix</td><td>位取りの土台になる数。2進数の基数は 2</td></tr><tr><td>重み（おもみ）</td><td>weight</td><td>各桁が表す値。例：2³=8</td></tr><tr><td>2進数 / 8進数 / 16進数</td><td>binary / octal / hexadecimal</td><td>16進数は 0〜9 と A〜F を使う（A=10 … F=15）</td></tr><tr><td>有限小数 / 循環小数</td><td>finite / repeating decimal</td><td>10進数では有限小数でも、2進数では循環小数になることがある</td></tr></tbody></table>
+<p><strong>重みの表（暗記）</strong>：2⁰〜2¹⁰ = 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024。2⁻¹〜2⁻⁴ = 0.5, 0.25, 0.125, 0.0625。</p>
+<p><strong>① 10進 → 2進（整数部）</strong>：2 で割り続け、余りを下から上へ読みます。</p>
+<p>例：45 → 45÷2=22…1、22÷2=11…0、11÷2=5…1、5÷2=2…1、2÷2=1…0、1÷2=0…1 → 下から読んで <strong>101101</strong>。重みに分解するともっと速く、45 = 32+8+4+1 → 101101 とすぐに出ます。</p>
+<p><strong>② 2進 → 10進</strong>：各桁に重みを掛けて足します。1011.011 = 8+2+1 + 0.25+0.125 = <strong>11.375</strong>。</p>
+<p><strong>③ 2進 ↔ 16進 / 8進</strong>：小数点を起点に左右へ区切ります。16進は 4 桁ずつ、8進は 3 桁ずつで、足りない桁は 0 で埋めます。</p>
+<p>例：11010110 → 1101 | 0110 → <strong>D6</strong>（16進）。11 | 010 | 110 → <strong>326</strong>（8進）。</p>
+<p><strong>④ 10進の小数 → 2進</strong>：小数部に 2 を掛け続け、出てきた整数部を上から下へ読みます。</p>
+<p>例：0.625 → 0.625×2=<strong>1</strong>.25 → 0.25×2=<strong>0</strong>.5 → 0.5×2=<strong>1</strong>.0 → ここで終了。上から読んで <strong>0.101</strong>。</p>
+<p>例：0.1 → 0.2(0) → 0.4(0) → 0.8(0) → 1.6(1) → 1.2(1) → 0.4(0) …… 0.4 に戻って繰り返すので 0.0001100110011…（循環小数）。</p>
+<p><strong>なぜ出題されるのか</strong>：0.1 は 2進数にすると無限に続くため、桁数に限りのあるレジスタ (register) に入れるには途中で切るしかなく、丸め誤差（第 5 節）が生じます。FE では「2進数で正確に表現できる10進小数はどれか」と問われます。正確に表せるのは、分数にしたとき分母が 2 のべき乗になるものだけです（0.5、0.25、0.375、0.625、0.8125 は可、0.1、0.2、0.3 は不可）。</p>
+<p><strong>間違えやすい点</strong>：</p>
+<ul><li><p>桁を区切る起点は小数点です。左端から区切ってはいけません。101.1 → 0101.1000 → 5.8（16進）。</p></li><li><p>16進の足し算は 16 で繰り上がります。3F + 1A なら、F+A = 15+10 = 25 = 16+9 → 9 を書いて 1 繰り上げ、3+1+1 = 5 → <strong>59</strong>。</p></li><li><p>「n ビットで表せる値の数」は 2ⁿ 通り。符号なしの範囲は 0〜2ⁿ−1 です。</p></li></ul>
+<h2 id="2-負数の表現と補数负数表示与补数">2. 負数の表現と補数</h2>
+<p>FE に出てくる「負の整数」は、断りがない限りすべて <strong>2の補数</strong>です。問われ方は決まっていて、負数の補数を求める、n ビットの表現範囲を答える、補数から元の値に戻す、の 3 つです。</p>
+<table><thead><tr><th>用語</th><th>英語</th><th>意味</th></tr></thead><tbody><tr><td>符号ビット</td><td>sign bit</td><td>最上位ビット（0 なら正、1 なら負）</td></tr><tr><td>符号付き絶対値表現</td><td>sign-magnitude</td><td>符号ビット + 絶対値。+0 と −0 の 2 つの 0 ができる</td></tr><tr><td>1の補数</td><td>one's complement</td><td>各ビットを反転したもの。こちらも 0 が 2 つある</td></tr><tr><td>2の補数</td><td>two's complement</td><td>各ビットを反転して 1 を足したもの。0 は 1 つだけ</td></tr><tr><td>オーバフロー</td><td>overflow</td><td>結果が n ビットで表せる範囲を超えること</td></tr></tbody></table>
+<p><strong>求め方とその意味</strong>：n ビットでは、x の 2の補数 = 2ⁿ − x です。「反転して +1」はそれを計算する手順にすぎません。反転すると (2ⁿ−1)−x になり、1 を足すと 2ⁿ−x になります。</p>
+<div class="math"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">2</span><span class="mord cjk_fallback">の補数</span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7977em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7144em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:2em;"></span><span class="mord text"><span class="mord cjk_fallback">表現範囲</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.9474em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∼</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.9474em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></span></div>
+<p><strong>例 1</strong>：8 ビットで −20 を表す。</p>
+<ol><li><p>20 = 00010100</p></li><li><p>反転 = 11101011（これが 1の補数）</p></li><li><p>+1 = <strong>11101100</strong>（16進で EC）。検算：256 − 20 = 236 = 0xEC。</p></li></ol>
+<p><strong>例 2（元に戻す）</strong>：8 ビットの 2の補数 11111011 はいくつか。最上位が 1 なので負数です。もう一度「反転して +1」をすると、00000100 + 1 = 00000101 = 5 → <strong>−5</strong>。</p>
+<p><strong>表現範囲</strong>：</p>
+<table><thead><tr><th>ビット数</th><th>符号なし</th><th>2の補数</th></tr></thead><tbody><tr><td>4 ビット</td><td>0〜15</td><td>−8〜7</td></tr><tr><td>8 ビット</td><td>0〜255</td><td>−128〜127</td></tr><tr><td>16 ビット</td><td>0〜65535</td><td>−32768〜32767</td></tr></tbody></table>
+<p>負の側が 1 つ多いのは、0 が正の側の 1 つを使っているからです。符号付き絶対値と 1の補数では 0 が 2 つあるため、8 ビットの範囲は −127〜127 になります。</p>
+<p><strong>補数を使った引き算</strong>：A − B = A + (B の 2の補数) と計算し、n ビットからあふれた桁上がりは捨てます。計算機が加算器だけで引き算もできるのはこのためで、FE の説明問題の正解もこれです。「減算を加算で行える」と覚えましょう。</p>
+<p>例（4 ビット）：5 − 3 = 0101 + 1101 = 1 0010 → 桁上がりを捨てる → 0010 = 2。</p>
+<p><strong>オーバフローの判定</strong>：正+正が負になる、または負+負が正になれば、オーバフローです。8 ビットでは 100 + 50 = 150 &gt; 127 なので、結果の 10010110 は −106 と解釈されてしまいます。</p>
+<p><strong>間違えやすい点</strong>：</p>
+<ul><li><p>選択肢には、1の補数（反転しただけ）や符号付き絶対値（符号ビットを変えただけ）がひっかけとしてよく並びます。−20 なら、符号付き絶対値 10010100、1の補数 11101011、2の補数 11101100 です。</p></li><li><p>速い求め方：右から見て最初の 1 までをそのまま残し、それより左をすべて反転します。00010100 → 右の 100 は残し、左の 00010 を 11101 に反転 → 11101100。</p></li><li><p>−128 は 10000000 です。これの補数をもう一度求めても同じ値に戻ります（8 ビットでは +128 を表せないため）。</p></li></ul>
+<h2 id="3-シフト演算移位">3. シフト演算</h2>
+<p>左へ n ビットずらすと ×2ⁿ、右へ n ビットずらすと ÷2ⁿ（余りは切り捨て）になります。論理シフトと算術シフトの違いは、「符号ビットをどう扱うか」だけです。</p>
+<table><thead><tr><th>用語</th><th>英語</th><th>規則</th></tr></thead><tbody><tr><td>論理シフト</td><td>logical shift</td><td>符号ビットも一緒にずらし、空いた桁には 0 を入れる。符号なしの数に使う</td></tr><tr><td>算術シフト</td><td>arithmetic shift</td><td>符号ビットは動かさない。右シフトで空いた桁には符号ビットと同じ値（負数なら 1）、左シフトでは 0 を入れる。符号付きの数に使う</td></tr><tr><td>あふれ（溢れ）</td><td>overflow</td><td>左シフトで有効な桁が捨てられ、結果が ×2ⁿ にならなくなること</td></tr></tbody></table>
+<p><strong>例 1（論理右シフト）</strong>：10110100 を右へ 2 ビット → <strong>00</strong>101101。符号なしの数として見ると 180 → 45（÷4）。</p>
+<p><strong>例 2（算術右シフト）</strong>：同じ 10110100（2の補数なら −76）を右へ 2 ビット → <strong>11</strong>101101 = −19。−76 ÷ 4 = −19 で、符号が保たれています。論理シフトを使うと 00101101 = +45 になり、符号が失われます。</p>
+<p><strong>例 3（シフトと加算で掛け算、頻出）</strong>：「x を 10 倍にする」= x×8 + x×2 = (x を左へ 3 ビット) + (x を左へ 1 ビット)。別の書き方では、(x を左へ 2 ビット + x) をさらに左へ 1 ビット = (4x + x)×2。</p>
+<div class="math"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">10</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≪</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≪</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">((</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≪</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≪</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></span></div>
+<p><strong>間違えやすい点</strong>：</p>
+<ul><li><p>右シフトは整数の割り算なので、余りは捨てられます。13（1101）を右へ 1 ビットずらすと 6 で、6.5 にはなりません。</p></li><li><p>算術左シフトで、符号ビットと異なる値が捨てられる場合はオーバフローです。</p></li><li><p>問題文に「あふれは起こらない」とあれば、そのまま ×2ⁿ で計算してかまいません。</p></li></ul>
+<h2 id="4-論理演算逻辑运算">4. 論理演算</h2>
+<p>論理演算はビットごとに独立して行います。FE で問われるのは、結果を計算する、マスク (mask) で特定のビットを取り出す・1 にする・反転する、論理式や真理値表で等価かどうかを判断する、の 3 種類です。</p>
+<table><thead><tr><th>用語</th><th>記号</th><th>英語</th><th>規則</th></tr></thead><tbody><tr><td>論理積（AND）</td><td>A·B, A∧B</td><td>AND</td><td>両方が 1 のときだけ 1</td></tr><tr><td>論理和（OR）</td><td>A+B, A∨B</td><td>OR</td><td>どちらかが 1 なら 1</td></tr><tr><td>否定（NOT）</td><td>¬A, A̅</td><td>NOT</td><td>反転する</td></tr><tr><td>排他的論理和（XOR）</td><td>A⊕B</td><td>exclusive OR</td><td>異なれば 1</td></tr><tr><td>否定論理積（NAND）</td><td>¬(A·B)</td><td>NAND (not AND)</td><td>AND の結果を反転</td></tr><tr><td>否定論理和（NOR）</td><td>¬(A+B)</td><td>NOR (not OR)</td><td>OR の結果を反転</td></tr><tr><td>真理値表</td><td>—</td><td>truth table</td><td>入力のすべての組合せと、そのときの出力を並べた表</td></tr></tbody></table>
+<p><strong>真理値表</strong>：</p>
+<table><thead><tr><th>A</th><th>B</th><th>AND</th><th>OR</th><th>XOR</th><th>NAND</th><th>NOR</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td></tr><tr><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td></tr><tr><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td></tr><tr><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr></tbody></table>
+<p><strong>マスク操作（最頻出）</strong>：「マスク」と呼ばれるビット列とデータとで演算し、狙ったビットだけを操作します。</p>
+<table><thead><tr><th>やりたいこと</th><th>演算</th><th>例：下位 4 ビットを操作（マスク 00001111）</th></tr></thead><tbody><tr><td>特定のビットを取り出す（ほかは 0 にする）</td><td>AND</td><td>10110110 AND 00001111 = 00000110</td></tr><tr><td>特定のビットを 1 にする</td><td>OR</td><td>10110110 OR 00001111 = 10111111</td></tr><tr><td>特定のビットを反転する</td><td>XOR</td><td>10110110 XOR 00001111 = 10111001</td></tr><tr><td>特定のビットを 0 にする</td><td>AND（マスクを反転したもの）</td><td>10110110 AND 11110000 = 10110000</td></tr></tbody></table>
+<p>覚え方：0 と AND で 0 になる、1 と OR で 1 になる、1 と XOR で反転。同じ値で 2 回 XOR すると元に戻ります（A⊕B⊕B = A）。これは RAID5 のパリティ (parity) や簡単な暗号の原理でもあります。</p>
+<p><strong>ド・モルガンの法則</strong> (De Morgan's laws)：</p>
+<div class="math"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8833em;"></span><span class="mord overline"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8833em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span></span></span><span style="top:-3.8033em;"><span class="pstrut" style="height:3em;"></span><span class="overline-line" style="border-bottom-width:0.04em;"></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.9667em;vertical-align:-0.0833em;"></span><span class="mord overline"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8833em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">A</span></span></span><span style="top:-3.8033em;"><span class="pstrut" style="height:3em;"></span><span class="overline-line" style="border-bottom-width:0.04em;"></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.9667em;vertical-align:-0.0833em;"></span><span class="mord overline"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8833em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05017em;">B</span></span></span><span style="top:-3.8033em;"><span class="pstrut" style="height:3em;"></span><span class="overline-line" style="border-bottom-width:0.04em;"></span></span></span></span></span></span><span class="mspace" style="margin-right:2em;"></span><span class="mord overline"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8833em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span></span></span><span style="top:-3.8033em;"><span class="pstrut" style="height:3em;"></span><span class="overline-line" style="border-bottom-width:0.04em;"></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.0833em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8833em;"></span><span class="mord overline"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8833em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">A</span></span></span><span style="top:-3.8033em;"><span class="pstrut" style="height:3em;"></span><span class="overline-line" style="border-bottom-width:0.04em;"></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8833em;"></span><span class="mord overline"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8833em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05017em;">B</span></span></span><span style="top:-3.8033em;"><span class="pstrut" style="height:3em;"></span><span class="overline-line" style="border-bottom-width:0.04em;"></span></span></span></span></span></span></span></span></span></span></div>
+<p>覚え方：「長い上線を切って、AND と OR を入れ替える」。ほかの法則：A+A̅ = 1、A·A̅ = 0、A+A·B = A（吸収則）。</p>
+<p><strong>XOR を AND/OR/NOT で表す</strong>：A⊕B = A·B̅ + A̅·B = (A+B)·¬(A·B)。選択問題では、真理値表に 4 通りの組合せを入れて確かめるのが確実です。</p>
+<p><strong>半加算器 (half adder) / 全加算器 (full adder)</strong>：1 ビット同士を足すとき、和は S = A XOR B、桁上がりは C = A AND B です。これが半加算器です。下の桁からの桁上がりも入力に加えたものが全加算器です。回路図を見せて「この回路は何か」と問われたら、XOR と AND の組合せなら半加算器を選びます。</p>
+<p><strong>間違えやすい点</strong>：</p>
+<ul><li><p>論理和（OR）は「和」と書きますが、足し算ではありません。1 OR 1 = 1 で、桁上がりはしません。</p></li><li><p>「排他的」は「どちらか一方だけ」という意味です。だから、2 つの値が異なるときに 1 になります。</p></li></ul>
+<h2 id="5-浮動小数点と誤差浮点数与误差">5. 浮動小数点と誤差</h2>
+<p>誤差の問題は、ほとんどが「現象の説明を読んで名前を選ぶ」形式です。4 つの誤差にはそれぞれ起こる場面があるので、場面とセットで覚えれば混同しません。</p>
+<p><strong>浮動小数点数の構造</strong>：符号部 + 指数部 + 仮数部。値 = (−1)^符号 × 1.仮数 × 2^(指数−バイアス)。有効桁数は仮数部の長さで、表現できる範囲は指数部の長さで決まります。</p>
+<table><thead><tr><th>部分</th><th>用語</th><th>IEEE 754 単精度（32 ビット）</th></tr></thead><tbody><tr><td>符号 (sign)</td><td>符号部</td><td>1 ビット</td></tr><tr><td>指数 (exponent)</td><td>指数部</td><td>8 ビット、バイアス (bias) は 127</td></tr><tr><td>仮数 (mantissa)</td><td>仮数部</td><td>23 ビット。最上位の 1 は省略して格納しない</td></tr></tbody></table>
+<p><strong>正規化</strong> (normalization)：仮数部の最上位桁が 0 にならないように指数を調整し、有効桁数をフルに使うこと。例：0.000101 → 1.01 × 2⁻⁴。</p>
+<p><strong>4 種類の誤差</strong>：</p>
+<table><thead><tr><th>用語</th><th>英語</th><th>起こる場面</th><th>例</th><th>対策</th></tr></thead><tbody><tr><td>丸め誤差（まるめ）</td><td>rounding error</td><td>桁数に収まらず、四捨五入・切捨て・切上げをしたとき</td><td>0.1 を2進数で格納するときに途中で切られる</td><td>有効桁数を増やす（倍精度）</td></tr><tr><td>桁落ち（けたおち）</td><td>cancellation (loss of significance)</td><td><strong>値がほぼ等しい 2 つの数の引き算</strong></td><td>1.2345 − 1.2344 = 0.0001。有効数字が 5 桁から 1 桁に減る</td><td>式を変形して引き算を避ける</td></tr><tr><td>情報落ち（じょうほうおち）</td><td>loss of trailing digits</td><td><strong>絶対値の差が非常に大きい 2 つの数の加減算</strong></td><td>1.0×10¹⁰ + 1.0×10⁻¹⁰。桁をそろえると小さい数が有効桁の外へ出てしまう</td><td>絶対値の小さい順に足す</td></tr><tr><td>打切り誤差（うちきり）</td><td>truncation error</td><td>無限に続く計算（級数、反復計算）を途中でやめたとき</td><td>sin x をテイラー展開 (Taylor expansion) の最初の 5 項で近似する</td><td>計算回数を増やす</td></tr></tbody></table>
+<p>あわせて覚えたい用語：オーバフロー (overflow) は結果の絶対値が大きすぎて表せないこと、アンダフロー (underflow) は結果の絶対値が小さすぎて（0 に近すぎて）表せないことです。</p>
+<p><strong>覚え方</strong>：</p>
+<ul><li><p><strong>桁</strong>落ち：引き算で上の桁がすべて 0 に消え、<strong>有効な桁が落ちる</strong>。</p></li><li><p><strong>情報</strong>落ち：小さい数が持っていた<strong>情報が落ちる</strong>。足しても足さなかったのと同じになる。</p></li><li><p>問題文に「ほぼ等しい」→ 桁落ち、「絶対値が非常に小さい数を加える」→ 情報落ち、「無限」「途中で打ち切る」→ 打切り誤差。</p></li></ul>
+<p><strong>間違えやすい点</strong>：「切捨て」で生じるのは丸め誤差であり、打切り誤差ではありません。打切りは「計算の手順を途中でやめる」こと、丸めは「1 つの値が桁数に収まらない」ことです。</p>
+<h2 id="6-科目b-擬似言語の記法伪代码记法">6. 科目B 擬似言語の記法</h2>
+<p>科目B のアルゴリズム 16 問は、すべて IPA が定めた擬似言語で書かれています。文法は多くありません。つまずきやすいのは、配列の要素番号が 1 から始まること、÷ の意味、演算子の優先順位、そしてループの境界です。「宣言 → 演算 → 制御 → 配列 → 関数」の順に見ていきます。</p>
+<p><strong>① 宣言と代入</strong></p>
+<pre><code>整数型: x, y          // 整数
+実数型: r              // 実数（浮動小数点）
+文字型: c              // 文字。リテラルは &quot;A&quot; と書く
+論理型: flag           // true / false
+整数型の配列: a       // 配列。リテラルは {1, 2, 3}
+整数型: n ← 0         // 宣言と同時に初期化
+x ← x + 1              // 代入
+/* 注釈 */             // 注釈（コメント）</code></pre>
+<p>値を代入していない変数は「未定義」です。配列でも、値を入れていない要素は未定義です。「大域: 整数型: cnt」は大域変数で、すべての関数から共有されます。</p>
+<p><strong>② 演算子と優先順位</strong>（高い → 低い）</p>
+<table><thead><tr><th>優先順位</th><th>種類</th><th>演算子</th></tr></thead><tbody><tr><td>1（最高）</td><td>単項</td><td>not、+、−</td></tr><tr><td>2</td><td>乗除</td><td>×、÷、mod</td></tr><tr><td>3</td><td>加減</td><td>+、−</td></tr><tr><td>4</td><td>関係</td><td>=、≠、&lt;、≦、&gt;、≧</td></tr><tr><td>5</td><td>論理積</td><td>and</td></tr><tr><td>6（最低）</td><td>論理和</td><td>or</td></tr></tbody></table>
+<ul><li><p><strong>x mod y</strong>：余り。17 mod 5 = 2。偶数か奇数かは x mod 2 で判定します。</p></li><li><p><strong>x ÷ y</strong>：「x ÷ y の商」「小数点以下切捨て」と書かれていれば整数の商です（7 ÷ 2 の商 = 3）。それ以外は普通の割り算として扱い、問題文の説明に従います。</p></li><li><p>and は or より先に評価します：<code>a or b and c</code> = <code>a or (b and c)</code>。</p></li><li><p>短絡評価（左側だけで結果が決まれば右側を評価しないこと）は、IPA の仕様では定められていません。必要な問題では注釈に書かれます。</p></li></ul>
+<p><strong>③ 制御構造</strong></p>
+<pre><code>if (条件1)             // 選択
+  処理A
+elseif (条件2)
+  処理B
+else
+  処理C
+endif
+
+while (条件)            // 前判定：先に判定する。1 回も実行しないことがある
+  処理
+endwhile
+
+do                      // 後判定：1 回実行してから判定する
+  処理
+while (条件)
+
+for (i を 1 から n まで 1 ずつ増やす)   // n も含む
+  処理
+endfor</code></pre>
+<ul><li><p>for の終了値は<strong>含まれます</strong>。「1 から n まで」なら n 回実行します。「n から 1 まで 1 ずつ減らす」という逆順の書き方もあります。</p></li><li><p>内側のループの上限に外側の変数を使うことがよくあります（例：<code>j を 1 から i まで</code>）。回数を固定だと思い込むと間違えます。</p></li></ul>
+<p><strong>④ 配列</strong></p>
+<ul><li><p>要素番号はふつう <strong>1 から始まり</strong>、問題文に「配列の要素番号は 1 から始まる」と書かれています。C や Java の 0 始まりに慣れていると、ここで 1 つずれやすくなります。</p></li><li><p>a = {3, 5, 8} のとき、a[1] = 3、a[3] = 8。要素数は「a の要素数」と書き、この場合は 3 です。</p></li><li><p>二次元配列（配列の配列）は a[i][j] と書きます。a[i, j] と書くこともあります。</p></li><li><p>「a の末尾に x を追加する」は、可変長の配列に対する操作で、要素数が 1 増えます。</p></li></ul>
+<p><strong>⑤ 手続と関数</strong></p>
+<pre><code>○整数型: max(整数型: a, 整数型: b)   // 関数：戻り値があり、前に型を書く
+  if (a &gt; b)
+    return a
+  endif
+  return b
+
+○printAll(整数型の配列: a)          // 手続：戻り値なし</code></pre>
+<p>「○」で始まる行が定義です。return すると関数はすぐに終わります。再帰では、局所変数は呼び出しごとに別々に用意されますが、大域変数は共有されます。</p>
+<p><strong>⑥ トレース (trace) のやり方</strong></p>
+<ol><li><p>メモ用紙に変数表を書きます。1 列に 1 変数、1 行にループ 1 回分です。</p></li><li><p>値が変わったときだけ新しい値を書き、ループ条件の判定結果は毎回書きます。</p></li><li><p>2〜3 周したら規則性を探します（例えば「2進数に含まれる 1 の個数を数えている」など）。見つけた規則で選択肢を検算します。</p></li><li><p>空欄の問題は選択肢を順に当てはめ、問題文の例の入力で動かしてみます。科目B は 1 問平均 5 分です。暗算より表を書くほうが確実です。</p></li></ol>
+<h2 id="7-易混点速查">7. 混同しやすい用語の早見表</h2>
+<table><thead><tr><th>混同しやすい 2 つ</th><th>違い</th></tr></thead><tbody><tr><td>1の補数 vs 2の補数</td><td>反転するだけ vs 反転して +1。FE では断りがなければ 2の補数</td></tr><tr><td>論理シフト vs 算術シフト</td><td>符号ビットも一緒にずらして 0 を入れる vs 符号ビットは動かさず、右シフトでは符号ビットの値を入れる</td></tr><tr><td>AND / OR / XOR マスク</td><td>取り出す（ほかは 0）/ 1 にする / 反転する</td></tr><tr><td>桁落ち vs 情報落ち</td><td>近い値どうしの<strong>引き算</strong> vs 大きさがかけ離れた数の<strong>足し算</strong></td></tr><tr><td>丸め誤差 vs 打切り誤差</td><td>1 つの値が桁数に収まらない vs 無限に続く計算を途中でやめる</td></tr><tr><td>オーバフロー vs アンダフロー</td><td>絶対値が大きすぎる vs 小さすぎる（0 に近い）</td></tr><tr><td>while vs do…while</td><td>前判定（0 回のこともある）vs 後判定（少なくとも 1 回）</td></tr><tr><td>÷ vs mod</td><td>商 vs 余り。整数の割り算になるのは「の商」とあるとき</td></tr><tr><td>手続 vs 関数</td><td>戻り値なし vs 戻り値あり（○ の後に型を書く）</td></tr><tr><td>配列 a[1]</td><td>1 番目の要素（2 番目ではない）</td></tr></tbody></table>
+<p>必ず覚える公式は 3 つだけです。2の補数 = 2ⁿ − x、n ビットの 2の補数の範囲 = −2ⁿ⁻¹〜2ⁿ⁻¹−1、左/右へ n ビットシフト = ×/÷ 2ⁿ。</p>
+<p class="top"><a href="../../../../index.html">← 目次</a> · <a href="../../../../quiz/2026-11-24.html">問題を解く（フラッシュカード / 小テスト）</a></p>
+</body></html>
