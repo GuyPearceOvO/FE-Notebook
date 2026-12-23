@@ -251,6 +251,45 @@ code{overflow-wrap:anywhere}
 </ul>
 </li>
 </ol>
+<figure><svg viewBox="0 0 760 228" role="img" aria-label="オブジェクト指向の 3 大特徴" font-size="13">
+<defs><marker id="ch7o-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker></defs>
+<text x="24" y="28" font-size="15" font-weight="600" fill="var(--cds-text-primary)">オブジェクト指向の 3 大特徴（自動販売機の例）</text>
+<!-- 1. Encapsulation -->
+<rect x="24" y="50" width="224" height="158" rx="8" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"></rect>
+<text x="136" y="72" text-anchor="middle" font-weight="600" fill="var(--cds-chart-categorical-1)">① カプセル化</text>
+<rect x="52" y="88" width="168" height="72" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.1" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5" stroke-dasharray="4 3"></rect>
+<text x="136" y="109" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">隠す：在庫・つり銭</text>
+<rect x="66" y="122" width="140" height="26" rx="5" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-categorical-1)" stroke-width="1.2"></rect>
+<text x="136" y="139" text-anchor="middle" font-size="11" font-weight="600" fill="var(--cds-text-primary)">公開：投入()/購入()</text>
+<text x="136" y="182" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">内部を直接触れない</text>
+<text x="136" y="198" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">メソッド経由で操作</text>
+
+<!-- 2. Inheritance -->
+<rect x="268" y="50" width="224" height="158" rx="8" fill="none" stroke="var(--cds-chart-categorical-3)" stroke-width="1.5"></rect>
+<text x="380" y="72" text-anchor="middle" font-weight="600" fill="var(--cds-chart-categorical-3)">② 継承</text>
+<rect x="318" y="86" width="124" height="32" rx="6" fill="var(--cds-chart-categorical-3)" fill-opacity="0.16" stroke="var(--cds-chart-categorical-3)" stroke-width="1.5"></rect>
+<text x="380" y="106" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">自販機（親）</text>
+<path d="M326 146L364 120" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.3" marker-end="url(#ch7o-arr)"></path>
+<path d="M434 146L396 120" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.3" marker-end="url(#ch7o-arr)"></path>
+<rect x="282" y="148" width="90" height="28" rx="5" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-categorical-3)" stroke-width="1.25"></rect>
+<text x="327" y="166" text-anchor="middle" font-size="11" fill="var(--cds-text-primary)">飲料機</text>
+<rect x="388" y="148" width="90" height="28" rx="5" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-categorical-3)" stroke-width="1.25"></rect>
+<text x="433" y="166" text-anchor="middle" font-size="11" fill="var(--cds-text-primary)">菓子機</text>
+<text x="380" y="196" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">is-a：共通機能を引き継ぐ</text>
+
+<!-- 3. Polymorphism -->
+<rect x="512" y="50" width="224" height="158" rx="8" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"></rect>
+<text x="624" y="72" text-anchor="middle" font-weight="600" fill="var(--cds-chart-categorical-2)">③ ポリモーフィズム</text>
+<rect x="562" y="86" width="124" height="28" rx="14" fill="var(--cds-chart-categorical-2)" fill-opacity="0.16" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"></rect>
+<text x="624" y="104" text-anchor="middle" font-size="11" font-weight="600" fill="var(--cds-text-primary)">同じ指示：出す()</text>
+<path d="M598 114L568 144" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.4" marker-end="url(#ch7o-arr)"></path>
+<path d="M650 114L680 144" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.4" marker-end="url(#ch7o-arr)"></path>
+<rect x="524" y="146" width="90" height="30" rx="5" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.2"></rect>
+<text x="569" y="165" text-anchor="middle" font-size="10.5" fill="var(--cds-text-primary)">→ 飲料が出る</text>
+<rect x="634" y="146" width="90" height="30" rx="5" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.2"></rect>
+<text x="679" y="165" text-anchor="middle" font-size="10.5" fill="var(--cds-text-primary)">→ 菓子が出る</text>
+<text x="624" y="196" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">オーバーライドで実現</text>
+</svg><figcaption>オブジェクト指向の 3 大特徴 · カプセル化・継承・ポリモーフィズム</figcaption></figure>
 <h3>4.3 2種類の「全体と部分」の関係</h3>
 <ul>
 <li><strong>集約 (aggregation)</strong> と<strong>コンポジション (composition)</strong> は、どちらも <strong>part-of</strong>（「A は B の一部である」）の関係。<ul>
@@ -424,6 +463,41 @@ code{overflow-wrap:anywhere}
 <h3>ソースコードが動くまで</h3>
 <p>原始プログラムは機械語に翻訳する必要がある。<strong>コンパイラ (compiler)</strong> は全部訳してから実行する翻訳者で、実行が速い。<strong>インタプリタ (interpreter)</strong> は一文ずつ訳しながら実行する同時通訳で、デバッグしやすいが遅い。</p>
 <p>コンパイラを使う場合の流れ：原始プログラム →（コンパイラ）→ 目的プログラム →（<strong>リンカ (linker)</strong> が複数の目的プログラムと<strong>ライブラリ (library)</strong> を一つにつなぐ）→ 実行可能プログラム →（<strong>ローダ (loader)</strong> が主記憶に入れる）→ 実行。</p>
+<figure><svg viewBox="0 0 760 206" role="img" aria-label="コンパイラとインタプリタの比較" font-size="13">
+<defs><marker id="ch7c-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker></defs>
+<text x="24" y="28" font-size="15" font-weight="600" fill="var(--cds-text-primary)">実行までの流れ：コンパイラ（まとめて翻訳）vs インタプリタ（1 文ずつ）</text>
+<!-- Compiler row -->
+<text x="24" y="64" font-size="12" font-weight="600" fill="var(--cds-chart-categorical-1)">コンパイラ方式（高速）</text>
+<rect x="24" y="76" width="106" height="40" rx="6" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect>
+<text x="77" y="100" text-anchor="middle" font-size="11" fill="var(--cds-text-primary)">原始プログラム</text>
+<path d="M130 96H164" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.4" marker-end="url(#ch7c-arr)"></path>
+<text x="147" y="88" text-anchor="middle" font-size="9.5" fill="var(--cds-chart-categorical-1)">翻訳</text>
+
+<rect x="168" y="76" width="110" height="40" rx="6" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25"></rect>
+<text x="223" y="100" text-anchor="middle" font-size="11" fill="var(--cds-text-primary)">目的プログラム</text>
+<path d="M278 96H328" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.4" marker-end="url(#ch7c-arr)"></path>
+<text x="303" y="88" text-anchor="middle" font-size="9.5" fill="var(--cds-chart-categorical-2)">リンカ</text>
+<text x="303" y="114" text-anchor="middle" font-size="9" fill="var(--cds-text-secondary)">+ライブラリ</text>
+
+<rect x="332" y="76" width="114" height="40" rx="6" fill="var(--cds-chart-categorical-2)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></rect>
+<text x="389" y="100" text-anchor="middle" font-size="11" fill="var(--cds-text-primary)">実行可能</text>
+<path d="M446 96H494" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.4" marker-end="url(#ch7c-arr)"></path>
+<text x="470" y="88" text-anchor="middle" font-size="9.5" fill="var(--cds-chart-categorical-3)">ローダ</text>
+
+<rect x="498" y="76" width="110" height="40" rx="6" fill="var(--cds-chart-categorical-3)" fill-opacity="0.16" stroke="var(--cds-chart-categorical-3)" stroke-width="1.5"></rect>
+<text x="553" y="100" text-anchor="middle" font-size="11" font-weight="600" fill="var(--cds-text-primary)">主記憶・実行</text>
+<text x="626" y="100" font-size="10.5" fill="var(--cds-text-secondary)">C 等</text>
+
+<!-- Interpreter row -->
+<line x1="24" y1="134" x2="736" y2="134" stroke="var(--cds-chart-grid)"></line>
+<text x="24" y="158" font-size="12" font-weight="600" fill="var(--cds-chart-categorical-2)">インタプリタ方式（検証容易）</text>
+<rect x="24" y="168" width="106" height="30" rx="6" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect>
+<text x="77" y="187" text-anchor="middle" font-size="11" fill="var(--cds-text-primary)">原始プログラム</text>
+<path d="M130 183H204" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5" marker-end="url(#ch7c-arr)"></path>
+<rect x="208" y="168" width="238" height="30" rx="6" fill="var(--cds-chart-categorical-2)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"></rect>
+<text x="327" y="187" text-anchor="middle" font-size="11" font-weight="600" fill="var(--cds-text-primary)">1 文ずつ解釈してその場で実行</text>
+<text x="466" y="187" font-size="10.5" fill="var(--cds-text-secondary)">Python・JavaScript 等（実行は遅め）</text>
+</svg><figcaption>コンパイラ（リンカ・ローダ含む）vs インタプリタ</figcaption></figure>
 <p>HTML や XML などの<strong>マークアップ言語 (markup language)</strong> は、タグで「ここは見出し」と構造を示すもので、処理を命令するプログラム言語ではない。</p>
 <h3>もう一つの整列</h3>
 <p><strong>シェルソート (shell sort)</strong>：挿入ソートの改良版。まず一定の間隔で取り出した組ごとに整列し、間隔を狭めていく。間隔が 1 になる頃にはほぼ整列済みなので速い。</p>

@@ -143,6 +143,31 @@ FROM 社員 INNER JOIN 部署
 <li><strong>LEFT OUTER JOIN（左外部結合）</strong>：左の表の行はすべて残し、右に対応する行がなければ NULL で埋める</li>
 <li>昔ながらの書き方 <code>FROM 社員, 部署 WHERE 社員.部署コード = 部署.部署コード</code> も、結果は INNER JOIN と同じ</li>
 </ul>
+<figure><svg viewBox="0 0 760 226" role="img" aria-label="INNER JOIN と LEFT OUTER JOIN の比較" font-size="13">
+<text x="24" y="28" font-size="15" font-weight="600" fill="var(--cds-text-primary)">JOIN の比較：左表に「部署=NULL」の社員がいると何行残る？</text>
+<line x1="380" y1="48" x2="380" y2="214" stroke="var(--cds-chart-grid)"></line>
+<!-- Left: INNER JOIN -->
+<text x="190" y="64" text-anchor="middle" font-weight="600" fill="var(--cds-chart-categorical-1)">INNER JOIN（内部結合）</text>
+<circle cx="156" cy="118" r="44" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.25"></circle>
+<circle cx="216" cy="118" r="44" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.25"></circle>
+<!-- Overlap highlight via clipPath -->
+<clipPath id="ch4j-c1"><circle cx="156" cy="118" r="44"></circle></clipPath>
+<circle cx="216" cy="118" r="44" clip-path="url(#ch4j-c1)" fill="var(--cds-chart-categorical-1)" fill-opacity="0.35" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></circle>
+<text x="128" y="122" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">社員</text>
+<text x="244" y="122" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">部署</text>
+<text x="190" y="182" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">両方に対応する相手がいる行だけ</text>
+<text x="190" y="202" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">部署が NULL の人は消える</text>
+<!-- Right: LEFT OUTER JOIN -->
+<text x="570" y="64" text-anchor="middle" font-weight="600" fill="var(--cds-chart-categorical-2)">LEFT OUTER JOIN（左外部結合）</text>
+<circle cx="536" cy="118" r="44" fill="var(--cds-chart-categorical-2)" fill-opacity="0.28" stroke="var(--cds-chart-categorical-2)" stroke-width="2"></circle>
+<circle cx="596" cy="118" r="44" fill="var(--cds-chart-reference-tint)" fill-opacity="0.5" stroke="var(--cds-chart-axis)" stroke-width="1.25"></circle>
+<clipPath id="ch4j-c2"><circle cx="536" cy="118" r="44"></circle></clipPath>
+<circle cx="596" cy="118" r="44" clip-path="url(#ch4j-c2)" fill="var(--cds-chart-categorical-2)" fill-opacity="0.35"></circle>
+<text x="526" y="122" text-anchor="middle" font-size="11" font-weight="600" fill="var(--cds-text-primary)">社員</text>
+<text x="624" y="122" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">部署</text>
+<text x="570" y="182" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">左の表（社員）の行は全部残す</text>
+<text x="570" y="202" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">右に相手がいなければ NULL</text>
+</svg><figcaption>INNER JOIN vs LEFT OUTER JOIN · 対応しない行を残すか</figcaption></figure>
 <h3>1.6 副問合せ（subquery）</h3>
 <p><strong>どんな問題を解決するか</strong>：条件に使う値そのものを、先に計算しなければならない場合があります。たとえば「全社平均より給与が高い人」を探すには、まず平均を求める必要があります。</p>
 <pre><code class="language-sql">SELECT 氏名 FROM 社員
@@ -543,6 +568,25 @@ WHERE 給与 &gt; (SELECT AVG(給与) FROM 社員)
 <p><strong>問われ方</strong>：科目B では、このような擬似言語のプログラムの1行（<code>a[i] ≤ b[j]</code> や <code>i ← i + 1</code> など）が空欄になっていて、当てはまるものを選びます。また、入力を与えて、2回目の分割後の配列や再帰呼出しの回数を問う問題もあります。問題文の小さな配列を使い、紙の上で1行ずつ変数を追いましょう（トレース，trace）。</p>
 <h2>補足：AI・機械学習・ディープラーニング</h2>
 <p>三つの言葉は入れ子になっている。一番大きいのが <strong>AI (artificial intelligence, 人工知能)</strong>、その中に<strong>機械学習 (machine learning)</strong>、さらにその中に<strong>ディープラーニング (deep learning, 深層学習)</strong> がある。機械学習は「規則を人が書かず、データから見つけさせる」方法で、教え方によって三つに分かれる。</p>
+<figure><svg viewBox="0 0 760 228" role="img" aria-label="AI・機械学習・ディープラーニングの包含関係" font-size="13">
+<text x="24" y="28" font-size="15" font-weight="600" fill="var(--cds-text-primary)">AI ⊃ 機械学習 ⊃ ディープラーニング：入れ子の関係</text>
+<!-- Nested ellipses on left -->
+<ellipse cx="210" cy="130" rx="176" ry="82" fill="var(--cds-chart-categorical-1)" fill-opacity="0.1" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"></ellipse>
+<text x="210" y="68" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-1)">AI（人工知能）</text>
+<ellipse cx="210" cy="142" rx="126" ry="56" fill="var(--cds-chart-categorical-3)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-3)" stroke-width="1.5"></ellipse>
+<text x="210" y="106" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-chart-categorical-3)">機械学習 (Machine Learning)</text>
+<ellipse cx="210" cy="154" rx="78" ry="30" fill="var(--cds-chart-categorical-2)" fill-opacity="0.2" stroke="var(--cds-chart-categorical-2)" stroke-width="1.75"></ellipse>
+<text x="210" y="151" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">ディープラーニング</text>
+<text x="210" y="167" text-anchor="middle" font-size="10" fill="var(--cds-text-secondary)">（深層学習）</text>
+<!-- 3 ML types on right -->
+<text x="424" y="66" font-weight="600" font-size="12.5" fill="var(--cds-text-primary)">機械学習の 3 種類</text>
+<rect x="424" y="80" width="312" height="36" rx="6" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-categorical-3)" stroke-width="1.25"></rect>
+<text x="438" y="102" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">教師あり学習：問題と正解で学ぶ（分類・回帰）</text>
+<rect x="424" y="124" width="312" height="36" rx="6" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-categorical-3)" stroke-width="1.25"></rect>
+<text x="438" y="146" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">教師なし学習：正解なしで分ける（クラスタリング）</text>
+<rect x="424" y="168" width="312" height="36" rx="6" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-categorical-3)" stroke-width="1.25"></rect>
+<text x="438" y="190" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">強化学習：報酬とペナルティで試行錯誤</text>
+</svg><figcaption>AI・機械学習・ディープラーニング · 包含関係と 3 種類</figcaption></figure>
 <table>
 <thead>
 <tr>

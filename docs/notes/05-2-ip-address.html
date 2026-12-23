@@ -25,6 +25,39 @@ code{overflow-wrap:anywhere}
 <p><strong>是什么</strong>：IP 地址（IPアドレス, IP address）是给网络上每台设备（电脑、手机、服务器）编的号码。数据包（パケット, packet）上写着「发给哪个 IP」，路由器（ルータ, router）看这个号码一站一站把它送过去。</p>
 <p><strong>解决什么问题</strong>：互联网上有几十亿台设备，要把一封数据准确送到其中一台，必须有一个全球不重复的编号。</p>
 <p><strong>生活例子</strong>：寄快递要写地址「东京都 新宿区 西新宿 2-8-1」。前半段「东京都 新宿区」告诉快递公司送到哪个片区，后半段「2-8-1」告诉片区里的快递员是哪一户。IP 地址也分两段：<strong>ネットワーク部</strong>（network part，哪个网）和<strong>ホスト部</strong>（host part，网里的哪台机器）。</p>
+<figure><svg viewBox="0 0 760 206" role="img" aria-label="IPv4 32位地址结构" font-size="13">
+<text x="24" y="28" font-size="15" font-weight="600" fill="var(--cds-text-primary)">IPv4（32 位）：ネットワーク部 + ホスト部（例：192.168.1.130/26）</text>
+<!-- 4 octets bar -->
+<rect x="44" y="66" width="160" height="44" rx="5" fill="var(--cds-chart-categorical-1)" fill-opacity="0.18" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"></rect>
+<text x="124" y="88" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">192</text>
+<text x="124" y="103" text-anchor="middle" font-size="10" fill="var(--cds-text-secondary)">8 bit</text>
+
+<rect x="208" y="66" width="160" height="44" rx="5" fill="var(--cds-chart-categorical-1)" fill-opacity="0.18" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"></rect>
+<text x="288" y="88" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">168</text>
+<text x="288" y="103" text-anchor="middle" font-size="10" fill="var(--cds-text-secondary)">8 bit</text>
+
+<rect x="372" y="66" width="160" height="44" rx="5" fill="var(--cds-chart-categorical-1)" fill-opacity="0.18" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"></rect>
+<text x="452" y="88" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">1</text>
+<text x="452" y="103" text-anchor="middle" font-size="10" fill="var(--cds-text-secondary)">8 bit</text>
+
+<!-- Last octet split: 2 bits network + 6 bits host -->
+<rect x="536" y="66" width="46" height="44" rx="4" fill="var(--cds-chart-categorical-1)" fill-opacity="0.28" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"></rect>
+<text x="559" y="88" text-anchor="middle" font-size="11" font-weight="600" fill="var(--cds-text-primary)">10</text>
+<text x="559" y="103" text-anchor="middle" font-size="9.5" fill="var(--cds-text-secondary)">2b</text>
+<rect x="584" y="66" width="132" height="44" rx="4" fill="var(--cds-chart-categorical-2)" fill-opacity="0.2" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"></rect>
+<text x="650" y="88" text-anchor="middle" font-size="11" font-weight="600" fill="var(--cds-text-primary)">000010</text>
+<text x="650" y="103" text-anchor="middle" font-size="9.5" fill="var(--cds-text-secondary)">6 bit</text>
+
+<!-- Brackets -->
+<path d="M44 122V132H582V122" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="1.75"></path>
+<text x="313" y="152" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-chart-categorical-1)">ネットワーク部（26 ビット）= 哪个网（新宿区）</text>
+
+<path d="M584 122V132H716V122" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.75"></path>
+<text x="650" y="152" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-chart-categorical-2)">ホスト部（6 bit）</text>
+<text x="650" y="172" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">2⁶ = 64 个地址</text>
+
+<text x="380" y="194" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">主机位全 0 = ネットワークアドレス（.128），全 1 = ブロードキャスト（.191），可用主机 = 2⁶ − 2 = 62 台。</text>
+</svg><figcaption>IPv4 32 位结构 · 192.168.1.130/26 的网络位与主机位</figcaption></figure>
 <h3>1.1 IPv4 地址长什么样</h3>
 <ul><li><p>一共 <strong>32 位</strong>（ビット, bit）二进制数，也就是 4 个字节（8 位 × 4）。</p></li><li><p>为了人好读，每 8 位换成一个 0〜255 的十进制数，中间用点隔开，叫点分十进制。例：<code>192.168.1.130</code>。</p></li><li><p>每一段最大是 255，因为 8 位全是 1 = 11111111₂ = 255。</p></li></ul>
 <p>把 <code>192.168.1.130</code> 拆成二进制：</p>
@@ -121,6 +154,12 @@ code{overflow-wrap:anywhere}
 <p><strong>生活例子</strong>：开会时大家共用一个麦克风。规矩是：想发言先听一下有没有人在说话；没人说话也不马上开口，而是各自随机等几秒再说，这样两个人同时开口的概率就很小了。</p>
 <ul><li><p><strong>CSMA/CA</strong>（carrier sense multiple access with collision avoidance，搬送波感知多重アクセス／衝突回避）：发送前先监听电波（キャリアセンス, carrier sense）；空闲时再<strong>随机等待一段时间</strong>才发；对方收到后回一个 ACK（确认）。重点是「<strong>回避</strong> (avoidance)」：事先尽量避免冲突。</p></li><li><p>有线 LAN（以太网, イーサネット (Ethernet)）以前用的是 <strong>CSMA/CD</strong>（collision detection，衝突検出）：边发边检测，发现冲突了就停下、等一会儿重发。重点是「<strong>检测</strong> (detection)」。</p></li></ul>
 <p>为什么无线不用 CD：无线设备一边发送一边很难听到别人的信号（自己的信号太强），检测不到冲突，所以只能事先回避。</p>
+<figure><svg viewBox="0 0 760 190" role="img" aria-label="CSMA/CA 冲突回避流程" font-size="13">
+<defs><marker id="ch5c-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker></defs>
+<text x="24" y="28" font-size="15" font-weight="600" fill="var(--cds-text-primary)">CSMA/CA（无线 LAN）：先听、再随机等一下、发完等 ACK</text>
+<rect x="24" y="68" width="124" height="72" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"></rect><text x="86" y="90" text-anchor="middle" font-size="11" font-weight="700" fill="var(--cds-chart-categorical-1)">STEP 1</text><text x="86" y="110" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">先监听</text><text x="86" y="128" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">看信道空不空</text><path d="M148 104H166" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.5" marker-end="url(#ch5c-arr)"></path><rect x="170" y="68" width="124" height="72" rx="8" fill="var(--cds-chart-reference-tint)" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.5"></rect><text x="232" y="90" text-anchor="middle" font-size="11" font-weight="700" fill="var(--cds-text-secondary)">STEP 2</text><text x="232" y="110" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">忙 → 等待</text><text x="232" y="128" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">等空闲再看</text><path d="M294 104H312" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.5" marker-end="url(#ch5c-arr)"></path><rect x="316" y="68" width="124" height="72" rx="8" fill="var(--cds-chart-categorical-2)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"></rect><text x="378" y="90" text-anchor="middle" font-size="11" font-weight="700" fill="var(--cds-chart-categorical-2)">STEP 3</text><text x="378" y="110" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">随机退避</text><text x="378" y="128" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">各等随机时间</text><path d="M440 104H458" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.5" marker-end="url(#ch5c-arr)"></path><rect x="462" y="68" width="124" height="72" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"></rect><text x="524" y="90" text-anchor="middle" font-size="11" font-weight="700" fill="var(--cds-chart-categorical-1)">STEP 4</text><text x="524" y="110" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">发送帧</text><text x="524" y="128" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">发给 AP/对方</text><path d="M586 104H604" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.5" marker-end="url(#ch5c-arr)"></path><rect x="608" y="68" width="124" height="72" rx="8" fill="var(--cds-chart-categorical-3)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-3)" stroke-width="1.5"></rect><text x="670" y="90" text-anchor="middle" font-size="11" font-weight="700" fill="var(--cds-chart-categorical-3)">STEP 5</text><text x="670" y="110" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">等收 ACK</text><text x="670" y="128" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">确认收到✓</text>
+<text x="380" y="172" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">有线 LAN 用 CSMA/CD（边发边听，撞了就停）；无线信号强弱悬殊、听不到冲突，所以用 CA「事先回避」。</text>
+</svg><figcaption>CSMA/CA 流程 · 无线 LAN 怎么避免抢话</figcaption></figure>
 <h3>6.5 无线 LAN 的加密</h3>
 <p>电波谁都能收到，所以必须加密。</p>
 <table><thead><tr><th>方式</th><th>加密算法</th><th>评价</th></tr></thead><tbody><tr><td>WEP</td><td>RC4</td><td>已经能被破解，不能再用</td></tr><tr><td>WPA</td><td>TKIP</td><td>过渡方案，现在也不推荐</td></tr><tr><td>WPA2</td><td>AES（CCMP）</td><td>目前的主流</td></tr><tr><td>WPA3</td><td>AES + SAE 认证</td><td>最新，即使密码较弱也更难被暴力猜测</td></tr></tbody></table>

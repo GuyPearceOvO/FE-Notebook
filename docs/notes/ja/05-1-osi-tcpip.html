@@ -269,6 +269,44 @@ code{overflow-wrap:anywhere}
 <li>MAC アドレス = 配達員や中継所ごとの番号（区間ごとに、次の担当者に渡す）。</li>
 <li>ポート番号 = 会社の中の部署の内線番号（会社に着いた後、どの部署に渡すか）。</li>
 </ul>
+<figure><svg viewBox="0 0 760 250" role="img" aria-label="転送時の MAC・IP・ポート番号の変化" font-size="13">
+<defs>
+  <marker id="ch5a-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker>
+</defs>
+<text x="24" y="28" font-size="15" font-weight="600" fill="var(--cds-text-primary)">中継のたび：MAC アドレスは毎回変わる、IP アドレスは変わらない</text>
+<!-- Nodes -->
+<rect x="24" y="64" width="144" height="62" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"></rect>
+<text x="96" y="88" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">PC（送信元）</text>
+<text x="96" y="106" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">IP: 10.0.0.1</text>
+<text x="96" y="120" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">MAC: AA</text>
+
+<rect x="308" y="64" width="144" height="62" rx="8" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.5"></rect>
+<text x="380" y="88" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">ルータ</text>
+<text x="380" y="106" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">左 MAC: BB</text>
+<text x="380" y="120" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">右 MAC: CC</text>
+
+<rect x="592" y="64" width="144" height="62" rx="8" fill="var(--cds-chart-categorical-3)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-3)" stroke-width="1.5"></rect>
+<text x="664" y="88" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">Web サーバ</text>
+<text x="664" y="106" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">IP: 203.0.113.5 :443</text>
+<text x="664" y="120" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">MAC: DD</text>
+
+<!-- Arrows -->
+<path d="M168 95H304" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.75" marker-end="url(#ch5a-arr)"></path>
+<path d="M452 95H588" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.75" marker-end="url(#ch5a-arr)"></path>
+
+<!-- Packet boxes showing hop 1 vs hop 2 -->
+<rect x="176" y="140" width="124" height="68" rx="6" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect>
+<text x="238" y="158" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-chart-categorical-2)">MAC: AA → BB</text>
+<text x="238" y="176" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-chart-categorical-1)">IP: 10.0.0.1 → .5</text>
+<text x="238" y="194" text-anchor="middle" font-size="10.5" fill="var(--cds-chart-categorical-3)">Port: → 443</text>
+
+<rect x="460" y="140" width="124" height="68" rx="6" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect>
+<text x="522" y="158" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-chart-categorical-2)">MAC: CC → DD</text>
+<text x="522" y="176" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-chart-categorical-1)">IP: 10.0.0.1 → .5</text>
+<text x="522" y="194" text-anchor="middle" font-size="10.5" fill="var(--cds-chart-categorical-3)">Port: → 443</text>
+
+<text x="380" y="236" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">ARP は「次の宛先 IP に対応する MAC アドレス」を調べる。ポート番号 443 はサーバ内の HTTPS を指定。</text>
+</svg><figcaption>3 種類のアドレス · MAC は毎回変わり、IP は同じ</figcaption></figure>
 <table>
 <thead>
 <tr>
@@ -328,6 +366,34 @@ code{overflow-wrap:anywhere}
 <li><strong>TCP = 電話 / 書留</strong>：まず電話をかけて、相手が聞いていることを確かめる（接続の確立）。こちらが話すたびに、相手が「はい」と答える（確認応答）。聞き取れなければ、もう一度言う（再送）。確実だが、確認のやり取りがある分だけ少し遅い。</li>
 <li><strong>UDP = はがき / 呼びかけ</strong>：相手がいるかどうかを確かめず、そのまま送る。途中でなくなっても、それきり。単純で速く、負荷も小さい。</li>
 </ul>
+<figure><svg viewBox="0 0 760 218" role="img" aria-label="TCP と UDP の比較" font-size="13">
+<defs>
+  <marker id="ch5t-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-categorical-1)"></path></marker>
+  <marker id="ch5t-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-categorical-2)"></path></marker>
+</defs>
+<text x="24" y="28" font-size="15" font-weight="600" fill="var(--cds-text-primary)">TCP（確実・確認あり）vs UDP（高速・送りっぱなし）</text>
+<line x1="380" y1="48" x2="380" y2="206" stroke="var(--cds-chart-grid)"></line>
+<!-- TCP -->
+<text x="190" y="64" text-anchor="middle" font-weight="600" fill="var(--cds-chart-categorical-1)">TCP（書留のイメージ）</text>
+<line x1="90" y1="80" x2="90" y2="178" stroke="var(--cds-chart-axis)" stroke-width="1.5"></line>
+<line x1="290" y1="80" x2="290" y2="178" stroke="var(--cds-chart-axis)" stroke-width="1.5"></line>
+<path d="M90 92L286 106" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5" marker-end="url(#ch5t-b)"></path>
+<text x="190" y="92" text-anchor="middle" font-size="10" fill="var(--cds-text-primary)">① 3ウェイハンドシェイク</text>
+<path d="M90 120L286 134" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="1.75" marker-end="url(#ch5t-b)"></path>
+<text x="190" y="121" text-anchor="middle" font-size="10" fill="var(--cds-text-primary)">② データ（番号付き）</text>
+<path d="M290 144L94 158" fill="none" stroke="var(--cds-chart-categorical-3)" stroke-width="1.5" marker-end="url(#ch5t-b)"></path>
+<text x="190" y="146" text-anchor="middle" font-size="10" fill="var(--cds-chart-categorical-3)">③ ACK 応答 / なければ再送</text>
+<text x="190" y="198" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">用途：HTTP / HTTPS / SSH / メール</text>
+<!-- UDP -->
+<text x="570" y="64" text-anchor="middle" font-weight="600" fill="var(--cds-chart-categorical-2)">UDP（はがきのイメージ）</text>
+<line x1="470" y1="80" x2="470" y2="178" stroke="var(--cds-chart-axis)" stroke-width="1.5"></line>
+<line x1="670" y1="80" x2="670" y2="178" stroke="var(--cds-chart-axis)" stroke-width="1.5"></line>
+<path d="M470 98L666 112" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.75" marker-end="url(#ch5t-o)"></path>
+<path d="M470 124L666 138" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.75" marker-end="url(#ch5t-o)"></path>
+<path d="M470 150L572 157" fill="none" stroke="var(--cds-chart-status-critical)" stroke-width="1.5" stroke-dasharray="3 3"></path>
+<text x="582" y="162" font-size="10" fill="var(--cds-chart-status-critical)">✕ 欠損しても再送なし</text>
+<text x="570" y="198" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">用途：DNS / DHCP / 音声・動画配信</text>
+</svg><figcaption>TCP vs UDP · 信頼性と速度のトレードオフ</figcaption></figure>
 <table>
 <thead>
 <tr>

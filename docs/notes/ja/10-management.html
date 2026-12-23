@@ -453,6 +453,47 @@ code{overflow-wrap:anywhere}
 <blockquote>
 <p>消去法：「瞬時に」「短時間」は UPS、「長時間」は自家発電、「雷」はアレスタ。</p>
 </blockquote>
+<figure><svg viewBox="0 0 760 202" role="img" aria-label="データセンタの電源・空調対策" font-size="13">
+<defs><marker id="ch10f-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker></defs>
+<text x="24" y="28" font-size="15" font-weight="600" fill="var(--cds-text-primary)">ファシリティ：電源の守り（左）と冷熱アイル（右）</text>
+<!-- Left: Power chain -->
+<rect x="24" y="64" width="90" height="44" rx="6" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect>
+<text x="69" y="90" text-anchor="middle" font-size="11" fill="var(--cds-text-primary)">商用電源</text>
+<path d="M114 86H138" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.4" marker-end="url(#ch10f-arr)"></path>
+<rect x="142" y="64" width="96" height="44" rx="6" fill="var(--cds-chart-categorical-2)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"></rect>
+<text x="190" y="83" text-anchor="middle" font-size="11" font-weight="600" fill="var(--cds-text-primary)">アレスタ</text>
+<text x="190" y="99" text-anchor="middle" font-size="9.5" fill="var(--cds-text-secondary)">雷サージ防止</text>
+<path d="M238 86H262" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.4" marker-end="url(#ch10f-arr)"></path>
+<rect x="266" y="64" width="106" height="44" rx="6" fill="var(--cds-chart-categorical-1)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"></rect>
+<text x="319" y="83" text-anchor="middle" font-size="11" font-weight="600" fill="var(--cds-text-primary)">UPS</text>
+<text x="319" y="99" text-anchor="middle" font-size="9.5" fill="var(--cds-text-secondary)">瞬時〜数十分</text>
+<path d="M372 86H396" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.4" marker-end="url(#ch10f-arr)"></path>
+<rect x="400" y="64" width="76" height="44" rx="6" fill="var(--cds-chart-categorical-3)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-3)" stroke-width="1.5"></rect>
+<text x="438" y="90" text-anchor="middle" font-size="11" font-weight="600" fill="var(--cds-text-primary)">サーバ</text>
+<!-- Generator below UPS -->
+<rect x="256" y="132" width="126" height="36" rx="6" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-categorical-3)" stroke-width="1.25" stroke-dasharray="4 3"></rect>
+<text x="319" y="154" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-text-primary)">自家発電（長時間）</text>
+<path d="M319 132V112" fill="none" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4" marker-end="url(#ch10f-arr)"></path>
+<text x="24" y="186" font-size="10.5" fill="var(--cds-text-secondary)">UPS が発電機起動までつなぐ。免震は揺れを逃がし、耐震は耐える。</text>
+
+<!-- Divider -->
+<line x1="496" y1="48" x2="496" y2="188" stroke="var(--cds-chart-grid)"></line>
+
+<!-- Right: Cold / Hot aisle -->
+<text x="620" y="58" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">コールド / ホットアイル</text>
+<rect x="520" y="72" width="46" height="72" rx="4" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect>
+<text x="543" y="112" text-anchor="middle" font-size="10" fill="var(--cds-text-primary)">Rack</text>
+<rect x="614" y="72" width="46" height="72" rx="4" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect>
+<text x="637" y="112" text-anchor="middle" font-size="10" fill="var(--cds-text-primary)">Rack</text>
+<rect x="698" y="72" width="46" height="72" rx="4" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect>
+<text x="721" y="112" text-anchor="middle" font-size="10" fill="var(--cds-text-primary)">Rack</text>
+<text x="590" y="100" text-anchor="middle" font-size="10" font-weight="600" fill="var(--cds-chart-categorical-1)">冷</text>
+<text x="590" y="118" text-anchor="middle" font-size="12" fill="var(--cds-chart-categorical-1)">← →</text>
+<text x="679" y="100" text-anchor="middle" font-size="10" font-weight="600" fill="var(--cds-chart-status-critical)">熱</text>
+<text x="679" y="118" text-anchor="middle" font-size="12" fill="var(--cds-chart-status-critical)">→ ←</text>
+<text x="620" y="168" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">吸気同士・排気同士を向かい合わせ</text>
+<text x="620" y="186" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">PUE が 1 に近いほど省エネ</text>
+</svg><figcaption>ファシリティ · 電源保護とコールド/ホットアイル</figcaption></figure>
 <h2 id="s10">10 システム監査：誰が確かめるか</h2>
 <p><strong>何か</strong>：<strong>システム監査 (system audit)</strong> は、対象と利害関係のない人が、情報システムのリスクが適切に管理されているかを調べ、結論と助言を出すこと。健康診断に似ている。医師は自分を診断せず、代わりに運動してもくれない。問題点を伝えるだけだ。</p>
 <figure><svg viewBox="0 0 480 130" role="img" aria-label="監査の五つの段階。改善するのは被監査部門"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><rect x="4" y="20" width="86" height="52" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="47" y="42" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">監査計画</text><text x="47" y="59" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">対象を決める</text><rect x="100" y="20" width="86" height="52" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="143" y="42" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">予備調査</text><text x="143" y="59" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">概要をつかむ</text><rect x="196" y="20" width="86" height="52" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="239" y="42" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">本調査</text><text x="239" y="59" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">証拠を集める</text><rect x="292" y="20" width="86" height="52" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="335" y="42" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">報告</text><text x="335" y="59" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">経営者へ</text><rect x="388" y="20" width="86" height="52" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="431" y="42" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">フォローアップ</text><text x="431" y="59" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">改善を確認</text><path d="M91 46L98 46" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M187 46L194 46" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M283 46L290 46" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M379 46L386 46" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M335 73V104H425V74" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ar)"/><text x="325" y="108" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-2)">被監査部門が改善する</text></svg><figcaption>監査の五つの段階。改善するのは被監査部門</figcaption></figure>
