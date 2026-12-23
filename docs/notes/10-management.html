@@ -453,6 +453,47 @@ code{overflow-wrap:anywhere}
 <blockquote>
 <p>排除法：「瞬時に」「短時間」是 UPS，「長時間」是自家発電；「雷」是アレスタ。</p>
 </blockquote>
+<figure><svg viewBox="0 0 760 202" role="img" aria-label="机房供电防雷与散热" font-size="13">
+<defs><marker id="ch10f-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker></defs>
+<text x="24" y="28" font-size="15" font-weight="600" fill="var(--cds-text-primary)">ファシリティ：从防雷到停电接力（左）与冷热通道（右）</text>
+<!-- Left: Power chain -->
+<rect x="24" y="64" width="90" height="44" rx="6" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect>
+<text x="69" y="90" text-anchor="middle" font-size="11" fill="var(--cds-text-primary)">市电 / 雷</text>
+<path d="M114 86H138" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.4" marker-end="url(#ch10f-arr)"></path>
+<rect x="142" y="64" width="96" height="44" rx="6" fill="var(--cds-chart-categorical-2)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"></rect>
+<text x="190" y="83" text-anchor="middle" font-size="11" font-weight="600" fill="var(--cds-text-primary)">アレスタ</text>
+<text x="190" y="99" text-anchor="middle" font-size="9.5" fill="var(--cds-text-secondary)">防雷击浪涌</text>
+<path d="M238 86H262" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.4" marker-end="url(#ch10f-arr)"></path>
+<rect x="266" y="64" width="106" height="44" rx="6" fill="var(--cds-chart-categorical-1)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"></rect>
+<text x="319" y="83" text-anchor="middle" font-size="11" font-weight="600" fill="var(--cds-text-primary)">UPS</text>
+<text x="319" y="99" text-anchor="middle" font-size="9.5" fill="var(--cds-text-secondary)">瞬间顶几分钟</text>
+<path d="M372 86H396" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.4" marker-end="url(#ch10f-arr)"></path>
+<rect x="400" y="64" width="76" height="44" rx="6" fill="var(--cds-chart-categorical-3)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-3)" stroke-width="1.5"></rect>
+<text x="438" y="90" text-anchor="middle" font-size="11" font-weight="600" fill="var(--cds-text-primary)">服务器</text>
+<!-- Generator below UPS -->
+<rect x="256" y="132" width="126" height="36" rx="6" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-categorical-3)" stroke-width="1.25" stroke-dasharray="4 3"></rect>
+<text x="319" y="154" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-text-primary)">自家発電（长时间）</text>
+<path d="M319 132V112" fill="none" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4" marker-end="url(#ch10f-arr)"></path>
+<text x="24" y="186" font-size="10.5" fill="var(--cds-text-secondary)">UPS 撑到发电机启动；免震 = 隔离晃动，耐震 = 硬扛。</text>
+
+<!-- Divider -->
+<line x1="496" y1="48" x2="496" y2="188" stroke="var(--cds-chart-grid)"></line>
+
+<!-- Right: Cold / Hot aisle -->
+<text x="620" y="58" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">冷热通道（省空调）</text>
+<rect x="520" y="72" width="46" height="72" rx="4" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect>
+<text x="543" y="112" text-anchor="middle" font-size="10" fill="var(--cds-text-primary)">Rack</text>
+<rect x="614" y="72" width="46" height="72" rx="4" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect>
+<text x="637" y="112" text-anchor="middle" font-size="10" fill="var(--cds-text-primary)">Rack</text>
+<rect x="698" y="72" width="46" height="72" rx="4" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect>
+<text x="721" y="112" text-anchor="middle" font-size="10" fill="var(--cds-text-primary)">Rack</text>
+<text x="590" y="100" text-anchor="middle" font-size="10" font-weight="600" fill="var(--cds-chart-categorical-1)">冷</text>
+<text x="590" y="118" text-anchor="middle" font-size="12" fill="var(--cds-chart-categorical-1)">← →</text>
+<text x="679" y="100" text-anchor="middle" font-size="10" font-weight="600" fill="var(--cds-chart-status-critical)">热</text>
+<text x="679" y="118" text-anchor="middle" font-size="12" fill="var(--cds-chart-status-critical)">→ ←</text>
+<text x="620" y="168" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">进风对进风、排风对排风</text>
+<text x="620" y="186" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">PUE 越接近 1 越省电</text>
+</svg><figcaption>ファシリティ · 防雷・供电接力与冷热通道</figcaption></figure>
 <h2 id="s10">10 システム監査：谁来检查</h2>
 <p><strong>是什么</strong>：<strong>システム監査 (system audit)</strong> 由和被查对象没有利害关系的人，检查信息系统的风险有没有被恰当地控制，然后给出结论和建议。像体检：医生不能给自己体检，也不替你锻炼，只告诉你哪里有问题。</p>
 <figure><svg viewBox="0 0 480 130" role="img" aria-label="审计的五步，改进由被审计部门来做"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><rect x="4" y="20" width="86" height="52" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="47" y="42" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">監査計画</text><text x="47" y="59" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">定查什么</text><rect x="100" y="20" width="86" height="52" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="143" y="42" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">予備調査</text><text x="143" y="59" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">先了解</text><rect x="196" y="20" width="86" height="52" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="239" y="42" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">本調査</text><text x="239" y="59" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">收集证据</text><rect x="292" y="20" width="86" height="52" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="335" y="42" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">報告</text><text x="335" y="59" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">写给经营者</text><rect x="388" y="20" width="86" height="52" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="431" y="42" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">フォローアップ</text><text x="431" y="59" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">确认改了没</text><path d="M91 46L98 46" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M187 46L194 46" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M283 46L290 46" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M379 46L386 46" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M335 73V104H425V74" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ar)"/><text x="325" y="108" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-2)">被監査部門が改善する</text></svg><figcaption>审计的五步，改进由被审计部门来做</figcaption></figure>

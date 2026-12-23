@@ -25,6 +25,39 @@ code{overflow-wrap:anywhere}
 <p><strong>どんなものか</strong>：IP アドレス（IP address）は、ネットワーク上の機器（パソコン、スマートフォン、サーバなど）に付ける番号です。パケット (packet) には「どの IP 宛てか」が書かれていて、ルータ (router) がその番号を見ながら、次々に中継して届けます。</p>
 <p><strong>どんな問題を解決するか</strong>：インターネットには何十億台もの機器があります。その中の1台へデータを正確に届けるには、世界中で重複しない番号が必要です。</p>
 <p><strong>身近な例</strong>：荷物を送るときは「東京都 新宿区 西新宿 2-8-1」と住所を書きます。前半の「東京都 新宿区」で配送先の地域が決まり、後半の「2-8-1」で地域の中のどの建物かが決まります。IP アドレスも同じように、<strong>ネットワーク部</strong>（network part，どのネットワークか）と<strong>ホスト部</strong>（host part，その中のどの機器か）に分かれています。</p>
+<figure><svg viewBox="0 0 760 206" role="img" aria-label="IPv4 32 ビットの構造" font-size="13">
+<text x="24" y="28" font-size="15" font-weight="600" fill="var(--cds-text-primary)">IPv4（32 ビット）：ネットワーク部 + ホスト部（例：192.168.1.130/26）</text>
+<!-- 4 octets bar -->
+<rect x="44" y="66" width="160" height="44" rx="5" fill="var(--cds-chart-categorical-1)" fill-opacity="0.18" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"></rect>
+<text x="124" y="88" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">192</text>
+<text x="124" y="103" text-anchor="middle" font-size="10" fill="var(--cds-text-secondary)">8 bit</text>
+
+<rect x="208" y="66" width="160" height="44" rx="5" fill="var(--cds-chart-categorical-1)" fill-opacity="0.18" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"></rect>
+<text x="288" y="88" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">168</text>
+<text x="288" y="103" text-anchor="middle" font-size="10" fill="var(--cds-text-secondary)">8 bit</text>
+
+<rect x="372" y="66" width="160" height="44" rx="5" fill="var(--cds-chart-categorical-1)" fill-opacity="0.18" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"></rect>
+<text x="452" y="88" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">1</text>
+<text x="452" y="103" text-anchor="middle" font-size="10" fill="var(--cds-text-secondary)">8 bit</text>
+
+<!-- Last octet split: 2 bits network + 6 bits host -->
+<rect x="536" y="66" width="46" height="44" rx="4" fill="var(--cds-chart-categorical-1)" fill-opacity="0.28" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"></rect>
+<text x="559" y="88" text-anchor="middle" font-size="11" font-weight="600" fill="var(--cds-text-primary)">10</text>
+<text x="559" y="103" text-anchor="middle" font-size="9.5" fill="var(--cds-text-secondary)">2b</text>
+<rect x="584" y="66" width="132" height="44" rx="4" fill="var(--cds-chart-categorical-2)" fill-opacity="0.2" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"></rect>
+<text x="650" y="88" text-anchor="middle" font-size="11" font-weight="600" fill="var(--cds-text-primary)">000010</text>
+<text x="650" y="103" text-anchor="middle" font-size="9.5" fill="var(--cds-text-secondary)">6 bit</text>
+
+<!-- Brackets -->
+<path d="M44 122V132H582V122" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="1.75"></path>
+<text x="313" y="152" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-chart-categorical-1)">ネットワーク部（26 ビット）= どの網か（区）</text>
+
+<path d="M584 122V132H716V122" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.75"></path>
+<text x="650" y="152" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-chart-categorical-2)">ホスト部（6 bit）</text>
+<text x="650" y="172" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">2⁶ = 64 個</text>
+
+<text x="380" y="194" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">ホスト部が全 0 = ネットワークアドレス（.128）、全 1 = ブロードキャスト（.191）。使える端末 = 2⁶ − 2 = 62 台。</text>
+</svg><figcaption>IPv4 の 32 ビット構造 · 192.168.1.130/26</figcaption></figure>
 <h3>1.1 IPv4 アドレスの形</h3>
 <ul><li><p>全部で <strong>32 ビット</strong>（bit）の2進数。つまり 4 バイト（8 ビット × 4）。</p></li><li><p>人が読みやすいように、8 ビットごとに 0〜255 の10進数に直し、ドットで区切る（ドット付き10進表記）。例：<code>192.168.1.130</code>。</p></li><li><p>各区切りの最大値は 255。8 ビットがすべて 1 のとき、11111111₂ = 255 になるため。</p></li></ul>
 <p><code>192.168.1.130</code> を2進数に直すと、次のようになります。</p>
@@ -121,6 +154,12 @@ code{overflow-wrap:anywhere}
 <p><strong>身近な例</strong>：1本のマイクを共有する会議を考えます。発言したい人は、まず誰かが話していないかを確かめます。誰も話していなくても、すぐには話し始めず、それぞれが何秒かランダムに待ってから話します。こうすれば、2人が同時に話し始めることはめったにありません。</p>
 <ul><li><p><strong>CSMA/CA</strong>（carrier sense multiple access with collision avoidance，搬送波感知多重アクセス／衝突回避）：送る前に電波を確かめ（キャリアセンス，carrier sense）、空いていれば、さらに<strong>ランダムな時間だけ待って</strong>から送る。受け取った相手は ACK（確認応答）を返す。ポイントは「<strong>回避</strong> (avoidance)」、つまり前もって衝突をできるだけ避けること。</p></li><li><p>有線 LAN（イーサネット，Ethernet）がかつて使っていたのは <strong>CSMA/CD</strong>（collision detection，衝突検出）：送りながら監視し、衝突を見つけたら中断して、しばらく待ってから送り直す。ポイントは「<strong>検出</strong> (detection)」。</p></li></ul>
 <p>無線で CD を使わない理由：無線の機器は、自分の信号が強すぎて、送信中にほかの機器の信号をほとんど聞き取れません。衝突を検出できないので、前もって避けるしかないのです。</p>
+<figure><svg viewBox="0 0 760 190" role="img" aria-label="CSMA/CA の衝突回避手順" font-size="13">
+<defs><marker id="ch5c-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker></defs>
+<text x="24" y="28" font-size="15" font-weight="600" fill="var(--cds-text-primary)">CSMA/CA（無線 LAN）：聴いて、ランダムに待って、ACK を待つ</text>
+<rect x="24" y="68" width="124" height="72" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"></rect><text x="86" y="90" text-anchor="middle" font-size="11" font-weight="700" fill="var(--cds-chart-categorical-1)">STEP 1</text><text x="86" y="110" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">キャリアセンス</text><text x="86" y="128" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">電波が空か確認</text><path d="M148 104H166" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.5" marker-end="url(#ch5c-arr)"></path><rect x="170" y="68" width="124" height="72" rx="8" fill="var(--cds-chart-reference-tint)" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.5"></rect><text x="232" y="90" text-anchor="middle" font-size="11" font-weight="700" fill="var(--cds-text-secondary)">STEP 2</text><text x="232" y="110" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">ビジー → 待機</text><text x="232" y="128" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">空くまで待つ</text><path d="M294 104H312" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.5" marker-end="url(#ch5c-arr)"></path><rect x="316" y="68" width="124" height="72" rx="8" fill="var(--cds-chart-categorical-2)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"></rect><text x="378" y="90" text-anchor="middle" font-size="11" font-weight="700" fill="var(--cds-chart-categorical-2)">STEP 3</text><text x="378" y="110" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">ランダム待機</text><text x="378" y="128" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">衝突を事前に回避</text><path d="M440 104H458" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.5" marker-end="url(#ch5c-arr)"></path><rect x="462" y="68" width="124" height="72" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"></rect><text x="524" y="90" text-anchor="middle" font-size="11" font-weight="700" fill="var(--cds-chart-categorical-1)">STEP 4</text><text x="524" y="110" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">データ送信</text><text x="524" y="128" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">フレームを送る</text><path d="M586 104H604" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.5" marker-end="url(#ch5c-arr)"></path><rect x="608" y="68" width="124" height="72" rx="8" fill="var(--cds-chart-categorical-3)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-3)" stroke-width="1.5"></rect><text x="670" y="90" text-anchor="middle" font-size="11" font-weight="700" fill="var(--cds-chart-categorical-3)">STEP 5</text><text x="670" y="110" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">ACK 受信</text><text x="670" y="128" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">届いたか確認✓</text>
+<text x="380" y="172" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">有線 LAN は CSMA/CD（衝突を検出）、無線は送信中に聴き取れないため CA（事前に回避）。</text>
+</svg><figcaption>CSMA/CA の流れ · 無線 LAN が衝突を避ける仕組み</figcaption></figure>
 <h3>6.5 無線 LAN の暗号化</h3>
 <p>電波は誰でも受信できるので、暗号化が欠かせません。</p>
 <table><thead><tr><th>方式</th><th>暗号化アルゴリズム</th><th>評価</th></tr></thead><tbody><tr><td>WEP</td><td>RC4</td><td>すでに解読できるので、使ってはいけない</td></tr><tr><td>WPA</td><td>TKIP</td><td>つなぎの方式。今では推奨されない</td></tr><tr><td>WPA2</td><td>AES（CCMP）</td><td>現在の主流</td></tr><tr><td>WPA3</td><td>AES + SAE 認証</td><td>最新。パスワードが弱めでも、総当たりで破られにくい</td></tr></tbody></table>

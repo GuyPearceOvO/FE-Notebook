@@ -168,6 +168,40 @@ code{overflow-wrap:anywhere}
 <p><strong>是什么</strong>：<strong>メッセージ認証符号 (message authentication code, MAC)</strong> = 把「共通鍵 + 消息」一起算成一个值。常见的做法叫 <strong>HMAC (hash-based MAC)</strong>。</p>
 <p><strong>它比单纯ハッシュ多了什么</strong>：单纯ハッシュ谁都能算，攻击者改了正文、再把ハッシュ也重算一份换上，收件人发现不了。MAC 必须有共通鍵才能算，攻击者没钥匙就伪造不出来。所以 MAC 能证明「没被改」+「是持有同一把钥匙的人发的」。</p>
 <p><strong>它做不到什么</strong>：双方都有同一把钥匙，收件人自己也能造出一样的 MAC。所以发件人可以抵赖说「是你自己做的」，MAC <strong>做不到否認防止 (non-repudiation)</strong>。要做到就得用下一节的デジタル署名。</p>
+<figure><svg viewBox="0 0 760 226" role="img" aria-label="哈希函数与 MAC 流程" font-size="13">
+<defs><marker id="ch6m-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker></defs>
+<text x="24" y="28" font-size="15" font-weight="600" fill="var(--cds-text-primary)">MAC：把「共通鍵 + 正文」一起算哈希，防篡改也防冒充</text>
+<!-- Sender side -->
+<text x="24" y="62" font-weight="600" font-size="12" fill="var(--cds-chart-categorical-1)">发送方</text>
+<rect x="24" y="74" width="110" height="36" rx="6" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect>
+<text x="79" y="96" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">本文 M</text>
+<rect x="24" y="122" width="110" height="36" rx="6" fill="var(--cds-chart-categorical-2)" fill-opacity="0.16" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"></rect>
+<text x="79" y="144" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">共通鍵 K</text>
+<path d="M134 92H172V112H186" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.4" marker-end="url(#ch6m-arr)"></path>
+<path d="M134 140H172V122H186" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.4" marker-end="url(#ch6m-arr)"></path>
+<rect x="190" y="94" width="96" height="46" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"></rect>
+<text x="238" y="114" text-anchor="middle" font-size="11" font-weight="600" fill="var(--cds-text-primary)">HMAC</text>
+<text x="238" y="130" text-anchor="middle" font-size="10" fill="var(--cds-text-secondary)">计算</text>
+<!-- Transit -->
+<path d="M286 117H336" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.5" marker-end="url(#ch6m-arr)"></path>
+<rect x="340" y="88" width="90" height="58" rx="6" fill="var(--cds-chart-categorical-3)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-3)" stroke-width="1.5"></rect>
+<text x="385" y="110" text-anchor="middle" font-size="11" font-weight="600" fill="var(--cds-text-primary)">本文 M</text>
+<text x="385" y="130" text-anchor="middle" font-size="11" font-weight="600" fill="var(--cds-chart-categorical-3)">+ MAC</text>
+<path d="M430 117H476" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.5" marker-end="url(#ch6m-arr)"></path>
+<!-- Receiver side -->
+<text x="482" y="62" font-weight="600" font-size="12" fill="var(--cds-chart-categorical-3)">接收方</text>
+<rect x="480" y="74" width="110" height="36" rx="6" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect>
+<text x="535" y="96" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">收到的 M + K</text>
+<rect x="480" y="122" width="110" height="36" rx="6" fill="var(--cds-chart-categorical-1)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25"></rect>
+<text x="535" y="144" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">重算 MAC′</text>
+<path d="M535 110V119" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.3" marker-end="url(#ch6m-arr)"></path>
+<path d="M590 140H618" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.4" marker-end="url(#ch6m-arr)"></path>
+<rect x="622" y="106" width="114" height="52" rx="8" fill="var(--cds-chart-categorical-3)" fill-opacity="0.16" stroke="var(--cds-chart-categorical-3)" stroke-width="1.5"></rect>
+<text x="679" y="128" text-anchor="middle" font-size="11" font-weight="600" fill="var(--cds-text-primary)">MAC == MAC′?</text>
+<text x="679" y="146" text-anchor="middle" font-size="10.5" fill="var(--cds-chart-categorical-3)">一致 → 可信 ✓</text>
+<text x="380" y="188" text-anchor="middle" font-size="11" fill="var(--cds-chart-status-critical)">⚠ 因为双方共用同一把 K，接收方也能自己造出 MAC → 不能「否認防止」。要防抵赖得用デジタル署名。</text>
+<text x="380" y="208" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">只用哈希不带钥匙 = 攻击者改完本文可以重算哈希；带共通鍵才算 MAC。</text>
+</svg><figcaption>MAC 流程 · 共通鍵 + 本文防止篡改和伪造</figcaption></figure>
 <blockquote>
 <p>排除法：选项里出现「从ハッシュ値可以还原出原文」「ハッシュ用于保密」的，直接排除。</p>
 </blockquote>
@@ -308,6 +342,33 @@ code{overflow-wrap:anywhere}
 </tr>
 </tbody></table>
 <p><strong>多要素認証 (multi-factor authentication, MFA)</strong> = 用<strong>两种以上不同要素</strong>。注意：「密码 + 秘密の質問」都是知识要素，只算<strong>二段階認証 (two-step)</strong>，<strong>不算</strong>多要素。</p>
+<figure><svg viewBox="0 0 760 220" role="img" aria-label="认证三要素与多因素认证" font-size="13">
+<text x="24" y="28" font-size="15" font-weight="600" fill="var(--cds-text-primary)">利用者認証の 3 要素：跨两种不同要素才叫多要素認証（MFA）</text>
+<!-- 3 factor cards -->
+<rect x="24" y="54" width="224" height="86" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"></rect>
+<text x="136" y="78" text-anchor="middle" font-weight="600" fill="var(--cds-chart-categorical-1)">① 知識情報（你知道什么）</text>
+<text x="136" y="102" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">密码・PIN・秘密の質問</text>
+<text x="136" y="122" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">knowledge</text>
+
+<rect x="268" y="54" width="224" height="86" rx="8" fill="var(--cds-chart-categorical-2)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"></rect>
+<text x="380" y="78" text-anchor="middle" font-weight="600" fill="var(--cds-chart-categorical-2)">② 所持情報（你拥有什么）</text>
+<text x="380" y="102" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">IC 卡・手机 SMS・令牌</text>
+<text x="380" y="122" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">possession</text>
+
+<rect x="512" y="54" width="224" height="86" rx="8" fill="var(--cds-chart-categorical-3)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-3)" stroke-width="1.5"></rect>
+<text x="624" y="78" text-anchor="middle" font-weight="600" fill="var(--cds-chart-categorical-3)">③ 生体情報（你是什么）</text>
+<text x="624" y="102" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">指纹・静脉・虹膜・人脸</text>
+<text x="624" y="122" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">biometrics</text>
+
+<!-- Bottom comparison pills -->
+<rect x="24" y="158" width="346" height="44" rx="8" fill="var(--cds-chart-status-critical)" fill-opacity="0.1" stroke="var(--cds-chart-status-critical)" stroke-width="1.25"></rect>
+<text x="197" y="177" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-chart-status-critical)">✕ 密码 + 秘密の質問</text>
+<text x="197" y="194" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">都是「知識」→ 只是二段階認証，不是 MFA</text>
+
+<rect x="390" y="158" width="346" height="44" rx="8" fill="var(--cds-chart-categorical-3)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-3)" stroke-width="1.25"></rect>
+<text x="563" y="177" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-chart-categorical-3)">✓ 密码 + 手机一次性密码（OTP）</text>
+<text x="563" y="194" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">「知識」+「所持」→ 多要素認証（MFA）</text>
+</svg><figcaption>認証の 3 要素 · 二段階認証 vs 多要素認証（MFA）</figcaption></figure>
 <h3>6.2 常考的认证方式</h3>
 <table>
 <thead>

@@ -26,6 +26,28 @@ code{overflow-wrap:anywhere}
 <table><thead><tr><th>問題文の言葉</th><th>用語</th></tr></thead><tbody><tr><td>同じ処理を2系統で行い、結果を照合</td><td>デュアルシステム (dual system)</td></tr><tr><td>主系・従系（待機系）、障害時に切り替え</td><td>デュプレックスシステム (duplex system)</td></tr><tr><td>待機系でもOS・業務プログラムを起動済み</td><td>ホットスタンバイ (hot standby)（切替えが最も速い）</td></tr><tr><td>待機系は電源だけ / 別業務に使用</td><td>コールドスタンバイ (cold standby)（切替えが最も遅い）</td></tr><tr><td>ハードウェアとOSまで事業者、アプリは利用者</td><td>PaaS</td></tr><tr><td>ホストOSなしでハードウェア上で直接動作</td><td>ハイパーバイザ型 (hypervisor)</td></tr><tr><td>OSのカーネルを共有、アプリ実行環境を分離</td><td>コンテナ型 (container)</td></tr><tr><td>台数を増やして処理能力向上</td><td>スケールアウト (scale-out)</td></tr></tbody></table>
 <h2 id="1-処理形態处理形态">1. 処理形態</h2>
 <p>FE で問われる処理形態は、2 組の二者択一です。<strong>どこで処理するか</strong>（集中 vs 分散）と、<strong>いつ処理するか</strong>（ためてから vs すぐに）。業務の場面が示され、どの方式が合うかを答えます。</p>
+<figure><svg viewBox="0 0 760 228" role="img" aria-label="処理形態の 2×2 マトリクス" font-size="13">
+<text x="24" y="28" font-size="15" font-weight="600" fill="var(--cds-text-primary)">処理形態の 2 つの軸：どこで（集中/分散）× いつ（バッチ/リアルタイム）</text>
+<text x="275" y="58" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-chart-categorical-1)">集中処理（1 台でまとめて）</text>
+<text x="565" y="58" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-chart-categorical-3)">分散処理（複数台で分担）</text>
+<text x="122" y="108" text-anchor="end" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">バッチ処理</text>
+<text x="122" y="124" text-anchor="end" font-size="10.5" fill="var(--cds-text-secondary)">（ためて後で）</text>
+<text x="122" y="182" text-anchor="end" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">リアルタイム処理</text>
+<text x="122" y="198" text-anchor="end" font-size="10.5" fill="var(--cds-text-secondary)">（すぐ返す）</text>
+<!-- 4 cells -->
+<rect x="136" y="70" width="278" height="66" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.1" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25"></rect>
+<text x="275" y="96" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">集中 × バッチ</text>
+<text x="275" y="118" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">例：月末の給与計算・集計</text>
+<rect x="426" y="70" width="278" height="66" rx="8" fill="var(--cds-chart-categorical-3)" fill-opacity="0.1" stroke="var(--cds-chart-categorical-3)" stroke-width="1.25"></rect>
+<text x="565" y="96" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">分散 × バッチ</text>
+<text x="565" y="118" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">例：複数台でログを並列集計</text>
+<rect x="136" y="148" width="278" height="66" rx="8" fill="var(--cds-chart-categorical-2)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></rect>
+<text x="275" y="174" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">集中 × リアルタイム</text>
+<text x="275" y="196" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">例：銀行 ATM・座席予約</text>
+<rect x="426" y="148" width="278" height="66" rx="8" fill="var(--cds-chart-categorical-2)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></rect>
+<text x="565" y="174" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">分散 × リアルタイム（Web 等）</text>
+<text x="565" y="196" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">例：EC 注文・制御システム</text>
+</svg><figcaption>処理形態 · 集中/分散 × バッチ/リアルタイム</figcaption></figure>
 <p><strong>「どこで処理するか」による分類</strong></p>
 <table><thead><tr><th>方式</th><th>説明</th><th>長所 / 短所</th></tr></thead><tbody><tr><td>集中処理（しゅうちゅう）</td><td>1 台のホストコンピュータ (host computer) がすべての業務を処理し、端末は入出力だけを行う</td><td>管理やセキュリティ対策がしやすい。ホストが止まると全体が止まる</td></tr><tr><td>分散処理（ぶんさん）</td><td>複数のコンピュータが処理を分担し、ネットワークを通じて協力する</td><td>1 台の故障の影響は一部で済み、少しずつ拡張できる。全体の管理やセキュリティ対策は難しい</td></tr><tr><td>水平分散</td><td>対等な立場のコンピュータで分担する（P2P など）</td><td>—</td></tr><tr><td>垂直分散</td><td>上下の役割に分けて分担する（クライアントサーバなど）</td><td>—</td></tr></tbody></table>
 <p><strong>「いつ処理するか」による分類</strong></p>
@@ -73,6 +95,35 @@ code{overflow-wrap:anywhere}
 <table><thead><tr><th>用語</th><th>英語</th><th>定義</th></tr></thead><tbody><tr><td>レスポンスタイム</td><td>response time</td><td>入力の終了 → 結果が返り始めるまで（対話型、OLTP で使う）</td></tr><tr><td>ターンアラウンドタイム</td><td>turnaround time</td><td>処理を依頼 → すべての結果を受け取るまで（バッチ処理で使う）</td></tr><tr><td>スループット</td><td>throughput</td><td>単位時間に処理できる件数（件/秒 など）</td></tr><tr><td>ベンチマーク</td><td>benchmark</td><td>標準的なプログラムを実際に動かして比べる（SPEC = CPU 性能、TPC = トランザクション処理性能）</td></tr><tr><td>モニタリング</td><td>monitoring</td><td>稼働中のシステムで実際の負荷を測る</td></tr></tbody></table>
 <p><strong>処理能力の増やし方</strong></p>
 <table><thead><tr><th>用語</th><th>方法</th><th>ひとことで</th></tr></thead><tbody><tr><td>スケールアップ (scale-up)</td><td>より高性能な CPU に換える、メモリを増やす</td><td>1 台を強くする（垂直方向の拡張）</td></tr><tr><td>スケールアウト (scale-out)</td><td>サーバの台数を増やす</td><td>台数を増やす（水平方向の拡張）。ロードバランサと組み合わせる</td></tr><tr><td>スケールダウン (scale-down) / スケールイン (scale-in)</td><td>それぞれ上の 2 つの逆</td><td>性能を下げる / 台数を減らす</td></tr></tbody></table>
+<figure><svg viewBox="0 0 760 210" role="img" aria-label="スケールアップとスケールアウトの比較" font-size="13">
+<defs><marker id="ch8s-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker></defs>
+<text x="24" y="28" font-size="15" font-weight="600" fill="var(--cds-text-primary)">スケールアップ（1 台を強化）vs スケールアウト（台数を増やす）</text>
+<line x1="380" y1="48" x2="380" y2="196" stroke="var(--cds-chart-grid)"></line>
+<!-- Scale up -->
+<text x="190" y="64" text-anchor="middle" font-weight="600" fill="var(--cds-chart-categorical-1)">スケールアップ（垂直）</text>
+<rect x="86" y="110" width="54" height="54" rx="6" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect>
+<text x="113" y="141" text-anchor="middle" font-size="11" fill="var(--cds-text-primary)">小</text>
+<path d="M148 137H190" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="2" marker-end="url(#ch8s-arr)"></path>
+<rect x="198" y="80" width="96" height="90" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.16" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect>
+<text x="246" y="122" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">高スペック</text>
+<text x="246" y="140" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">メモリ増設</text>
+<text x="190" y="192" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">運用は簡単だが上限あり・単一障害点</text>
+<!-- Scale out -->
+<text x="570" y="64" text-anchor="middle" font-weight="600" fill="var(--cds-chart-categorical-3)">スケールアウト（水平）</text>
+<rect x="410" y="114" width="66" height="44" rx="6" fill="var(--cds-chart-categorical-2)" fill-opacity="0.16" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"></rect>
+<text x="443" y="133" text-anchor="middle" font-size="10" font-weight="600" fill="var(--cds-text-primary)">ロード</text>
+<text x="443" y="147" text-anchor="middle" font-size="10" font-weight="600" fill="var(--cds-text-primary)">バランサ</text>
+<path d="M476 136L524 94" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.4" marker-end="url(#ch8s-arr)"></path>
+<path d="M476 136H524" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.4" marker-end="url(#ch8s-arr)"></path>
+<path d="M476 136L524 176" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.4" marker-end="url(#ch8s-arr)"></path>
+<rect x="528" y="76" width="82" height="30" rx="5" fill="var(--cds-chart-categorical-3)" fill-opacity="0.16" stroke="var(--cds-chart-categorical-3)" stroke-width="1.5"></rect>
+<text x="569" y="95" text-anchor="middle" font-size="11" fill="var(--cds-text-primary)">Server 1</text>
+<rect x="528" y="121" width="82" height="30" rx="5" fill="var(--cds-chart-categorical-3)" fill-opacity="0.16" stroke="var(--cds-chart-categorical-3)" stroke-width="1.5"></rect>
+<text x="569" y="140" text-anchor="middle" font-size="11" fill="var(--cds-text-primary)">Server 2</text>
+<rect x="528" y="166" width="82" height="30" rx="5" fill="var(--cds-chart-categorical-3)" fill-opacity="0.16" stroke="var(--cds-chart-categorical-3)" stroke-width="1.5"></rect>
+<text x="569" y="185" text-anchor="middle" font-size="11" fill="var(--cds-text-primary)">Server 3</text>
+<text x="676" y="140" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">台数追加で拡張</text>
+</svg><figcaption>スケールアップ vs スケールアウト · 2 つの拡張方式</figcaption></figure>
 <p><strong>間違えやすい点</strong>：「サーバの台数を増やす」はアウト、「サーバの性能を上げる」はアップです。台数を減らすのは「ダウン」ではなく「イン」：台数を減らす = スケールイン。</p>
 <h2 id="6-科目b-前置線形探索二分探索">6. 科目B の準備：線形探索・二分探索</h2>
 <p>科目B の探索問題で問われるのは 2 つ、<strong>比較回数</strong>と、<strong>与えられた配列で low / high / mid をトレースすること</strong>です。擬似言語の配列の要素番号は <strong>1</strong> から始まります（C や Java とは異なります）。</p>

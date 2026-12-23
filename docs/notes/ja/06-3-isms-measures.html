@@ -64,7 +64,54 @@ code{overflow-wrap:anywhere}
 <p><strong>どんな問題を解決するか</strong>：攻撃はいつか必ず起こります。大切なのは、<strong>早く見つけ、素早く対処し、原因を突き止めて</strong>、小さな事故を大きな事故にしないことです。</p>
 <h3 id="31-几个角色和工具">3.1 役割と道具</h3>
 <table><thead><tr><th>名称</th><th>英語の正式名称</th><th>一言でいうと</th><th>警備に例えると</th></tr></thead><tbody><tr><td><strong>CSIRT</strong>（シーサート）</td><td>computer security incident response team</td><td>セキュリティ事故（インシデント）が起きたときに<strong>対応</strong>するチーム。報告の受付、調査、対処、社内外との連絡を行う</td><td>事件の対策チーム</td></tr><tr><td><strong>SOC</strong>（ソック）</td><td>security operation center</td><td>ネットワークや機器を<strong>24時間監視</strong>し、警告を分析する部門（外部委託も多い）</td><td>監視室</td></tr><tr><td><strong>SIEM</strong>（シーム）</td><td>security information and event management</td><td>ファイアウォールやサーバなど<strong>多くの機器のログを集め</strong>、<strong>関連付けて分析</strong>し、異常を自動で見つける</td><td>全カメラの映像を集めた大画面</td></tr><tr><td>デジタルフォレンジックス</td><td>digital forensics</td><td>事故の後に<strong>電子的な証拠を集めて保全</strong>し、原因を突き止める。法的な証拠としても使える</td><td>警察の鑑識</td></tr><tr><td>ペネトレーションテスト</td><td>penetration test</td><td>前もって自分のシステムを<strong>攻撃者と同じように実際に攻撃</strong>し、弱点を探す</td><td>泥棒役を頼んで侵入を試してもらう</td></tr><tr><td>脆弱性診断</td><td>vulnerability assessment</td><td>道具を使ってシステムを調べ、既知の脆弱性や設定の誤りを探す</td><td>窓やドアが壊れていないかを確かめる</td></tr></tbody></table>
+<figure><svg viewBox="0 0 760 176" role="img" aria-label="脆弱性診断とペネトレーションテストの比較" font-size="13">
+<text x="24" y="28" font-size="15" font-weight="600" fill="var(--cds-text-primary)">脆弱性を探す 2 つのテスト：総点検 vs 侵入シミュレーション</text>
+<rect x="24" y="52" width="346" height="106" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"></rect>
+<text x="197" y="78" text-anchor="middle" font-weight="600" fill="var(--cds-chart-categorical-1)">脆弱性診断</text>
+<text x="197" y="102" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">目的：既知の脆弱性を網羅的に洗い出す</text>
+<text x="197" y="124" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">健康診断のように全項目を点検</text>
+<text x="197" y="144" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">実際に侵入まではしない</text>
+
+<rect x="390" y="52" width="346" height="106" rx="8" fill="var(--cds-chart-categorical-2)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"></rect>
+<text x="563" y="78" text-anchor="middle" font-weight="600" fill="var(--cds-chart-categorical-2)">ペネトレーションテスト</text>
+<text x="563" y="102" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">目的：攻撃者の立場で実際に侵入を試す</text>
+<text x="563" y="124" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">防犯訓練のように侵入経路と影響を確認</text>
+<text x="563" y="144" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">必ず事前に許可を得て実施</text>
+</svg><figcaption>脆弱性診断 vs ペネトレーションテスト · 目的の違い</figcaption></figure>
 <p><strong>CSIRT と SOC の違い</strong>：SOC は「監視して問題を見つける」、CSIRT は「問題が起きた後に対処の中心となり、外部とも連絡をとる」。「インシデント発生時に対応する組織」と問われたら CSIRT を選びます。</p>
+<figure><svg viewBox="0 0 760 202" role="img" aria-label="SOC・SIEM・CSIRT・フォレンジックスの連携" font-size="13">
+<defs><marker id="ch6s-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker></defs>
+<text x="24" y="28" font-size="15" font-weight="600" fill="var(--cds-text-primary)">組織的対策の連携：ログ → SIEM → SOC 監視 → CSIRT 対応 → 証拠保全</text>
+<rect x="24" y="64" width="114" height="72" rx="8" fill="var(--cds-chart-reference-tint)" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect>
+<text x="81" y="92" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">各機器のログ</text>
+<text x="81" y="114" text-anchor="middle" font-size="10.5" fill="var(--cds-text-secondary)">FW / サーバ / PC</text>
+<path d="M138 100H162" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.5" marker-end="url(#ch6s-arr)"></path>
+
+<rect x="166" y="64" width="124" height="72" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"></rect>
+<text x="228" y="92" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-chart-categorical-1)">SIEM</text>
+<text x="228" y="112" text-anchor="middle" font-size="10.5" fill="var(--cds-text-primary)">集約・相関分析</text>
+<text x="228" y="126" text-anchor="middle" font-size="10" fill="var(--cds-text-secondary)">異常を自動検知</text>
+<path d="M290 100H314" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.5" marker-end="url(#ch6s-arr)"></path>
+
+<rect x="318" y="64" width="124" height="72" rx="8" fill="var(--cds-chart-categorical-2)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"></rect>
+<text x="380" y="92" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-chart-categorical-2)">SOC</text>
+<text x="380" y="112" text-anchor="middle" font-size="10.5" fill="var(--cds-text-primary)">24h 監視</text>
+<text x="380" y="126" text-anchor="middle" font-size="10" fill="var(--cds-text-secondary)">警備室</text>
+<path d="M442 100H466" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.5" marker-end="url(#ch6s-arr)"></path>
+
+<rect x="470" y="64" width="124" height="72" rx="8" fill="var(--cds-chart-status-critical)" fill-opacity="0.14" stroke="var(--cds-chart-status-critical)" stroke-width="1.5"></rect>
+<text x="532" y="92" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-chart-status-critical)">CSIRT</text>
+<text x="532" y="112" text-anchor="middle" font-size="10.5" fill="var(--cds-text-primary)">インシデント対応</text>
+<text x="532" y="126" text-anchor="middle" font-size="10" fill="var(--cds-text-secondary)">封じ込め・連絡</text>
+<path d="M594 100H618" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.5" marker-end="url(#ch6s-arr)"></path>
+
+<rect x="622" y="64" width="114" height="72" rx="8" fill="var(--cds-chart-categorical-3)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-3)" stroke-width="1.5"></rect>
+<text x="679" y="92" text-anchor="middle" font-size="11" font-weight="600" fill="var(--cds-chart-categorical-3)">フォレンジックス</text>
+<text x="679" y="112" text-anchor="middle" font-size="10.5" fill="var(--cds-text-primary)">証拠保全・解析</text>
+<text x="679" y="126" text-anchor="middle" font-size="10" fill="var(--cds-text-secondary)">鑑識</text>
+
+<text x="380" y="176" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">頻出の区別：SOC は「監視と検知」、CSIRT は「発生後の対応と外部連携」。</text>
+</svg><figcaption>SOC・SIEM・CSIRT・フォレンジックス · 連携の流れ</figcaption></figure>
 <h3 id="32-インシデント対応的流程">3.2 インシデント対応の流れ</h3>
 <p><strong>インシデント (incident)</strong> = 実際に起きたセキュリティ事故（ウイルス感染、情報漏えいなど）。CSIRT は、おおむね次の順に対処します。</p>
 <ol><li><p><strong>検知・受付</strong>：見つける、または報告を受ける。</p></li><li><p><strong>トリアージ (triage)</strong>：深刻さと優先順位を判断する（救急医療で患者の優先順位を決めるのと同じ言葉）。</p></li><li><p><strong>封じ込め (containment)</strong>：まず被害の拡大を止める。たとえば、感染したパソコンを<strong>ネットワークから切り離す</strong>（ただし電源は切らない。メモリに証拠が残っているため）。</p></li><li><p><strong>根絶・復旧 (eradication / recovery)</strong>：ウイルスを取り除き、システムを直し、業務を再開する。</p></li><li><p><strong>事後対応</strong>：報告し、教訓をまとめ、再発を防ぐ。</p></li></ol>
