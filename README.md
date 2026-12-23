@@ -29,12 +29,6 @@
 
 做题记录只存在你自己的浏览器里，清浏览器数据会一起清掉。想换设备，去[「记录」页](https://guypearceovo.github.io/FE-Notebook/app/#log)复制备份，到新设备上粘贴恢复。
 
-## 用之前先知道
-
-**这里的题不是过去问。** 都是整理笔记时编的练习，还有对照 IPA 考试大纲补的题，没有经过官方或老师审核，可能有错。考前一定要再刷真题，IPA 官网有[公开问题](https://www.ipa.go.jp/shiken/mondai-kaiotu/sg_fe/koukai/index.html)，也可以去[基本情報技術者試験ドットコム](https://www.fe-siken.com/)。
-
-考试范围和规则以 [IPA 官网](https://www.ipa.go.jp/shiken/kubun/fe.html)为准。发现哪里写错了，或者哪段没看懂，欢迎[提 Issue](https://github.com/GuyPearceOvO/FE-Notebook/issues)，写中文就行。
-
 ## 按章节看
 
 只想看某一章，从这里点进去。手写笔记是最早的版本，[目录在这里](notes/README.md)，后来才整理成详解。
