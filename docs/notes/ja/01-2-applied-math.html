@@ -2,63 +2,327 @@
 <link rel="stylesheet" href="../../assets/katex/katex.min.css">
 <style>
 :root{--bg:#fff;--fg:#1a1a1a;--muted:#666;--bd:#ccc;--code:#f4f4f4;--acc:#2b6cb0;
---cds-text-primary:#1a1a1a;--cds-text-secondary:#666;--cds-chart-axis:#777;--cds-chart-grid:#e2e2e2;--cds-chart-categorical-1:#2b6cb0;--cds-chart-categorical-2:#c05621;--cds-chart-categorical-3:#2f855a;--cds-chart-status-critical:#c53030;--cds-chart-reference-tint:#f2f4f7}
+--cds-text-primary:#1a1a1a;--cds-text-secondary:#666;--cds-chart-axis:#777;--cds-chart-grid:#e2e2e2;--cds-chart-categorical-1:#2b6cb0;--cds-chart-categorical-2:#c05621;--cds-chart-categorical-3:#2f855a;--cds-chart-status-critical:#c53030;--cds-chart-status-good:#2f855a;--cds-chart-status-warning:#b7791f;--cds-chart-reference-tint:#f2f4f7}
 @media (prefers-color-scheme:dark){:root{--bg:#1b1b1b;--fg:#eee;--muted:#aaa;--bd:#555;--code:#262626;--acc:#63b3ed;
---cds-text-primary:#eee;--cds-text-secondary:#aaa;--cds-chart-axis:#999;--cds-chart-grid:#3a3a3a;--cds-chart-categorical-1:#63b3ed;--cds-chart-categorical-2:#f6ad55;--cds-chart-categorical-3:#68d391;--cds-chart-status-critical:#fc8181;--cds-chart-reference-tint:#252a31}}
-html{background:var(--bg)}body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans CJK JP",sans-serif;max-width:780px;margin:0 auto;padding:16px;line-height:1.7;color:var(--fg);background:var(--bg)}
+--cds-text-primary:#eee;--cds-text-secondary:#aaa;--cds-chart-axis:#999;--cds-chart-grid:#3a3a3a;--cds-chart-categorical-1:#63b3ed;--cds-chart-categorical-2:#f6ad55;--cds-chart-categorical-3:#68d391;--cds-chart-status-critical:#fc8181;--cds-chart-status-good:#68d391;--cds-chart-status-warning:#f6e05e;--cds-chart-reference-tint:#252a31}}
+html{background:var(--bg)}body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans CJK SC",sans-serif;max-width:780px;margin:0 auto;padding:16px;line-height:1.7;color:var(--fg);background:var(--bg)}
 a{color:var(--acc)}h1{font-size:1.5em;line-height:1.35}h2{margin-top:1.8em;border-bottom:1px solid var(--bd);padding-bottom:4px}
 table{border-collapse:collapse;width:100%;margin:10px 0;display:block;overflow-x:auto}td,th{border:1px solid var(--bd);padding:6px 8px;text-align:left;font-size:14px;vertical-align:top}th{background:var(--code)}
 pre{background:var(--code);padding:10px;border-radius:8px;overflow:auto;font-size:13px}code{font-family:ui-monospace,Menlo,Consolas,monospace}
 figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{font-size:12px;color:var(--muted);text-align:center}
 .top{font-size:13px;color:var(--muted)}.math{overflow-x:auto;padding:6px 0}
-blockquote{margin:14px 0;padding:2px 14px;border-left:4px solid var(--acc);background:var(--code)}
+figure svg{max-width:620px;margin:0 auto}blockquote{margin:14px 0;padding:2px 14px;border-left:4px solid var(--acc);background:var(--code)}
 code{overflow-wrap:anywhere}
 </style></head><body>
 <p class="top"><a href="../../app/index.html#learn">← 学習の目次</a> · <a href="../01-2-applied-math.html" lang="zh">中文</a> · <a href="../../quiz/2026-11-25.html">カード / 小テスト</a></p>
 <h1>基礎理論 ②：応用数学（確率・統計・待ち行列）</h1>
-<h2 id="出题占比">出題の割合</h2>
-<p>割合は大きくありませんが、確実に点が取れる分野です。科目A 60 問のうち、応用数学（確率・統計・待ち行列）はふつう 1〜3 問で、約 2〜5% です。IPA は分野ごとの問題数を公表していないため、これは過去の公開問題からの推定です。</p>
-<table><thead><tr><th>範囲</th><th>科目A の推定問題数（全 60 問）</th><th>説明</th></tr></thead><tbody><tr><td>テクノロジ系 全体</td><td>約 41</td><td>基礎理論、アルゴリズム、コンピュータ構成、DB、ネットワーク、セキュリティ等</td></tr><tr><td>うち 基礎理論</td><td>約 3〜5</td><td>基数・論理演算＋応用数学＋情報理論など</td></tr><tr><td>うち 応用数学</td><td>約 1〜3</td><td>期待値、組合せ、待ち行列が最も多い。正規分布・標準偏差もときどき出る</td></tr><tr><td>科目B</td><td>直接の出題は 0 問</td><td>ただし、期待値・確率はアルゴリズム問題の題材になることがある（シミュレーション、無作為抽出など）</td></tr></tbody></table>
-<p>この結果の使い方：ここは「計算できればそのまま点になる」分野で、計算量も多くありません。下の公式を覚えれば十分で、たくさん解く必要はありません。時間は科目B（擬似言語）とセキュリティに回しましょう。待ち行列は、システムの性能評価（稼働率、レスポンスタイム (response time)）と一緒に出ることもあります。</p>
-<p>参考：<a href="https://www.ipa.go.jp/shiken/kubun/fe.html">IPA 基本情報技術者試験</a></p>
-<h2 id="核心公式">重要公式</h2>
-<table><thead><tr><th>用語（日 / 英）</th><th>公式</th><th>使う場面 / 落とし穴</th></tr></thead><tbody><tr><td>順列 / permutation</td><td>nPr = n!/(n−r)!</td><td>「並べる」「順番を区別する」→ 順序あり</td></tr><tr><td>組合せ / combination</td><td>nCr = n!/(r!(n−r)!)</td><td>「選ぶ」「取り出す」→ 順序なし。nCr = nPr ÷ r!</td></tr><tr><td>条件付き確率 / conditional probability</td><td>P(A|B) = P(A∩B)/P(B)</td><td>「不良品だったとき、A 工場製である確率」のように結果から原因をさかのぼる問いは、ベイズの定理 (Bayes' theorem) を使う</td></tr><tr><td>期待値 / expected value</td><td>E = Σ x·p</td><td>「0 円」の場合を忘れやすい。分母はすべての場合の数</td></tr><tr><td>分散 / variance</td><td>V = Σ(x−μ)² / n</td><td>FE では母分散（n で割る）を使う。n−1 ではない</td></tr><tr><td>標準偏差 / standard deviation</td><td>σ = √V</td><td>単位は元のデータと同じ</td></tr><tr><td>正規分布 / normal distribution</td><td>±1σ≈68%、±2σ≈95%、±3σ≈99.7%</td><td>3 つの数字を覚える。片側だけなら半分（+1σ 以上は約 16%）</td></tr><tr><td>偏差値 / T-score</td><td>50 + 10×(x−μ)/σ</td><td>偏差値 60 = 平均 +1σ</td></tr><tr><td>中央値 / median</td><td>並べ替えて真ん中を取る</td><td>必ず先に並べ替える。偶数個なら真ん中 2 つの平均。極端な値の影響を受けにくい</td></tr><tr><td>最頻値 / mode</td><td>最も多く現れる値</td><td></td></tr><tr><td>利用率 / utilization</td><td>ρ = λ/μ = 到着率 × 平均サービス時間</td><td>μ は「単位時間当たりの処理件数」。平均サービス時間はその逆数</td></tr><tr><td>平均待ち時間（M/M/1）/ mean waiting time</td><td>Wq = ρ/(1−ρ) × Ts</td><td>「応答時間 / レスポンスタイム」を問われたら、さらに Ts を足す：W = Wq + Ts = Ts/(1−ρ)</td></tr></tbody></table>
-<p>待ち行列で最も間違えやすいのは次の 2 点です。1 つは「待ち時間」と「応答時間」が Ts の分だけ違うこと。もう 1 つは λ と μ の単位をそろえること（件/秒 と 件/分）。また、ρ が 0.5 から 0.8 に上がると ρ/(1−ρ) は 1 から 4 になります。待ち時間は直線的ではなく急激に増える、という点も文章問題でよく問われます。</p>
-<h2 id="科目a-10-题详解">科目A 10 問の解説</h2>
-<p>各問とも、問題 → 答え → 解き方 → 落とし穴（誤った選択肢を選んでしまう理由）の順です。</p>
-<p><strong>問 1</strong> 5人から3人を選ぶ組合せの数は？ 答え：ア 10</p>
-<ul><li><p>解き方：「選ぶ」は順序を区別しないので、5C3 = (5×4×3)/(3×2×1) = 10。5C3 = 5C2 = 10 と考えてもよい（3 人を選ぶ = 選ばない 2 人を決める）。</p></li><li><p>落とし穴：ウ 60 は順序まで数えた場合、エ 125 = 5³ は「同じ人を何度も選べる」と考えた場合の値。</p></li></ul>
-<p><strong>問 2</strong> 5人から3人を選んで1列に並べる順列の数は？ 答え：ウ 60</p>
-<ul><li><p>解き方：「並べる」は順序があるので、5P3 = 5×4×3 = 60。5C3 × 3! = 10×6 とも一致する。</p></li><li><p>落とし穴：エ 120 = 5! は、5 人全員を並べた場合の値。</p></li></ul>
-<p><strong>問 3</strong> 正規分布で、平均±2σの範囲に入る割合は？ 答え：イ 95%</p>
-<ul><li><p>解き方：そのまま暗記する。1σ で 68%、2σ で 95%、3σ で 99.7%。</p></li><li><p>応用：「平均 +2σ 以上」を問われたら (100−95)/2 ≈ 2.5%。</p></li></ul>
-<p><strong>問 4</strong> データ 2,4,4,4,5,5,7,9 の標準偏差は？ 答え：イ 2</p>
-<ul><li><p>解き方：平均 = 40/8 = 5。偏差は −3,−1,−1,−1,0,0,2,4 で、2 乗の和 = 9+1+1+1+0+0+4+16 = 32。分散 = 32/8 = 4、標準偏差 = √4 = 2。</p></li><li><p>落とし穴：ウ 4 は分散で、平方根を取り忘れた値。選択肢には分散と標準偏差が両方並ぶことが多い。</p></li></ul>
-<p><strong>問 5</strong> 平均60点、標準偏差10点で70点の偏差値は？ 答え：ウ 60</p>
-<ul><li><p>解き方：50 + 10×(70−60)/10 = 60。平均より 1σ 高ければ偏差値 60、と考えると早い。</p></li><li><p>落とし穴：エ 70 は、得点をそのまま偏差値だと思ってしまった場合の値。</p></li></ul>
-<p><strong>問 6</strong> データ 3,1,7,5,9,100 の中央値は？ 答え：イ 6</p>
-<ul><li><p>解き方：まず並べ替えて 1,3,5,7,9,100。6 個なので 3 番目と 4 番目の平均を取り、(5+7)/2 = 6。</p></li><li><p>落とし穴：エ 20.8 は平均値で、100 に引っ張られて大きくなっている。中央値が「外れ値の影響を受けにくい」ことがよく分かる例。並べ替えずに真ん中を取ると 7（ウ）になってしまう。</p></li></ul>
-<p><strong>問 7</strong> M/M/1で利用率0.5、平均サービス時間4分のとき、平均待ち時間は？ 答え：イ 4分</p>
-<ul><li><p>解き方：Wq = ρ/(1−ρ) × Ts = 0.5/0.5 × 4 = 4 分。</p></li><li><p>落とし穴：ウ 8 分は「応答時間」（待ち 4 + サービス 4）。まず「待ち時間」と「応答時間」のどちらを問われているかを確認する。</p></li></ul>
-<p><strong>問 8</strong> 到着率6件/時、処理率10件/時のM/M/1の利用率は？ 答え：イ 0.6</p>
-<ul><li><p>解き方：ρ = λ/μ = 6/10 = 0.6。ついでに計算すると、平均サービス時間 = 1/10 時間 = 6 分、Wq = 0.6/0.4 × 6 = 9 分。</p></li><li><p>落とし穴：ウ 1.67 は μ/λ と逆にした値。利用率は必ず 1 より小さいので、1 を超える選択肢はすぐに除外できる。</p></li></ul>
-<p><strong>問 9</strong> A工場 60%（不良率2%）、B工場 40%（不良率5%）。不良品がA工場製である確率は？ 答え：ア 37.5%</p>
-<ul><li><p>解き方（ベイズの定理）：A 製かつ不良 = 0.6×0.02 = 0.012、B 製かつ不良 = 0.4×0.05 = 0.020、不良全体 = 0.032。P(A|不良) = 0.012/0.032 = 0.375。</p></li><li><p>速い解き方：1000 個作ったと仮定すると、A の 600 個のうち不良は 12 個、B の 400 個のうち不良は 20 個。12/32 = 37.5%。個数で考えるほうがミスが少ない。</p></li><li><p>落とし穴：イ 60% は生産割合しか見ていない。エ 2% は P(不良|A) で、条件と結果が逆。</p></li></ul>
-<p><strong>問 10</strong> サイコロで偶数なら出た目×100円（奇数は0円）。期待値は？ 答え：イ 200円</p>
-<ul><li><p>解き方：(200+400+600)×1/6 + 0×3/6 = 1200/6 = 200 円。</p></li><li><p>落とし穴：ウ 300 円は偶数の目だけで平均した値（1200/3）。0 円になる奇数の目も分母に入れる必要がある。</p></li></ul>
-<h2 id="科目b-トレース题">科目B トレース問題</h2>
-<p>答え：イ 11。i を 1 から 5 まで動かし、偶数なら i² を足し、奇数なら i を引くプログラムです。最後は s = −1+4−3+16−5 = 11 になります。</p>
-<pre><code>整数型: i, s
+<p>確率、統計、待ち行列の解説です。どれも「どのくらい起こりやすいか」「平均するとどうか」「どれだけ待つか」という身近な疑問に答えるものです。まず数えられる小さな例で説明するので、例が分かれば公式を丸暗記する必要はありません。</p>
+<h2 id="s0">最初に覚えること</h2>
+<ul>
+<li><strong>選ぶだけ = 組合せ（順番は無関係）、並べる = 順列（順番も区別）</strong>。</li>
+<li>期待値 = それぞれの結果 × 確率の合計。<strong>0 円の場合も入れる</strong>。</li>
+<li>標準偏差 = 分散の平方根。</li>
+<li>正規分布：<strong>±1σ 68%、±2σ 95%、±3σ 99.7%</strong>。</li>
+<li>偏差値 = 50 + 10 ×（得点 − 平均）÷ 標準偏差。</li>
+<li>待ち行列：<strong>利用率 ρ = 到着率 ÷ 処理率</strong>、<strong>待ち時間 = ρ ÷ (1 − ρ) × サービス時間</strong>。</li>
+</ul>
+<h2 id="s1">1 順列と組合せ：何通りあるか</h2>
+<p><strong>何を解決するか</strong>：「全部で何通りあるか」を数える。確率は「目当ての数 ÷ 全体の数」なので、まず数え方が必要になる。</p>
+<p><strong>例</strong>：5 人から 3 人を選ぶ。</p>
+<ul>
+<li>3 人を<strong>一列に並べて</strong>写真を撮るなら、立つ位置が違えば別のもの。1 番目は 5 通り、2 番目は 4 通り、3 番目は 3 通りで、5 × 4 × 3 = <strong>60</strong> 通り。これが<strong>順列（じゅんれつ，permutation）</strong>で、₅P₃ と書く。</li>
+<li>3 人を<strong>掃除当番に選ぶ</strong>だけなら順番は関係ない。60 通りの中では同じ 3 人が 3 × 2 × 1 = 6 回ずつ数えられているので、60 ÷ 6 = <strong>10</strong> 通り。これが<strong>組合せ（くみあわせ，combination）</strong>で、₅C₃ と書く。</li>
+</ul>
+<figure><svg viewBox="0 0 480 170" role="img" aria-label="同じ A、B、C の 3 人でも、並べると 6 通り、選ぶだけなら 1 通り"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><text x="130" y="18" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">順列：並べる</text><circle cx="38" cy="44" r="13" fill="var(--cds-chart-categorical-1)" fill-opacity=".13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"/><text x="38" y="48.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">A</text><circle cx="70" cy="44" r="13" fill="var(--cds-chart-categorical-2)" fill-opacity=".13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"/><text x="70" y="48.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">B</text><circle cx="102" cy="44" r="13" fill="var(--cds-chart-categorical-3)" fill-opacity=".13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.5"/><text x="102" y="48.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">C</text><circle cx="156" cy="44" r="13" fill="var(--cds-chart-categorical-1)" fill-opacity=".13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"/><text x="156" y="48.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">A</text><circle cx="188" cy="44" r="13" fill="var(--cds-chart-categorical-3)" fill-opacity=".13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.5"/><text x="188" y="48.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">C</text><circle cx="220" cy="44" r="13" fill="var(--cds-chart-categorical-2)" fill-opacity=".13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"/><text x="220" y="48.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">B</text><circle cx="38" cy="80" r="13" fill="var(--cds-chart-categorical-2)" fill-opacity=".13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"/><text x="38" y="84.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">B</text><circle cx="70" cy="80" r="13" fill="var(--cds-chart-categorical-1)" fill-opacity=".13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"/><text x="70" y="84.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">A</text><circle cx="102" cy="80" r="13" fill="var(--cds-chart-categorical-3)" fill-opacity=".13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.5"/><text x="102" y="84.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">C</text><circle cx="156" cy="80" r="13" fill="var(--cds-chart-categorical-2)" fill-opacity=".13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"/><text x="156" y="84.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">B</text><circle cx="188" cy="80" r="13" fill="var(--cds-chart-categorical-3)" fill-opacity=".13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.5"/><text x="188" y="84.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">C</text><circle cx="220" cy="80" r="13" fill="var(--cds-chart-categorical-1)" fill-opacity=".13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"/><text x="220" y="84.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">A</text><circle cx="38" cy="116" r="13" fill="var(--cds-chart-categorical-3)" fill-opacity=".13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.5"/><text x="38" y="120.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">C</text><circle cx="70" cy="116" r="13" fill="var(--cds-chart-categorical-1)" fill-opacity=".13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"/><text x="70" y="120.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">A</text><circle cx="102" cy="116" r="13" fill="var(--cds-chart-categorical-2)" fill-opacity=".13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"/><text x="102" y="120.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">B</text><circle cx="156" cy="116" r="13" fill="var(--cds-chart-categorical-3)" fill-opacity=".13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.5"/><text x="156" y="120.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">C</text><circle cx="188" cy="116" r="13" fill="var(--cds-chart-categorical-2)" fill-opacity=".13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"/><text x="188" y="120.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">B</text><circle cx="220" cy="116" r="13" fill="var(--cds-chart-categorical-1)" fill-opacity=".13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"/><text x="220" y="120.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">A</text><text x="130" y="156" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-1)">6 通り</text><path d="M262 80L312 80" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><text x="287" y="70" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">÷ 3!</text><text x="390" y="18" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">組合せ：選ぶ</text><rect x="330" y="50" width="122" height="60" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1.4" stroke-dasharray="5 4"/><circle cx="358" cy="80" r="13" fill="var(--cds-chart-categorical-1)" fill-opacity=".13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"/><text x="358" y="84.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">A</text><circle cx="391" cy="80" r="13" fill="var(--cds-chart-categorical-2)" fill-opacity=".13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"/><text x="391" y="84.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">B</text><circle cx="424" cy="80" r="13" fill="var(--cds-chart-categorical-3)" fill-opacity=".13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.5"/><text x="424" y="84.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">C</text><text x="390" y="156" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-1)">1 通り</text></svg><figcaption>同じ A、B、C の 3 人でも、並べると 6 通り、選ぶだけなら 1 通り</figcaption></figure>
+<div class="math"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mrow></mrow><mi>n</mi></msub><msub><mi>P</mi><mi>r</mi></msub><mo>=</mo><mfrac><mrow><mi>n</mi><mo stretchy="false">!</mo></mrow><mrow><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mi>r</mi><mo stretchy="false">)</mo><mo stretchy="false">!</mo></mrow></mfrac><mspace width="2em"/><msub><mrow></mrow><mi>n</mi></msub><msub><mi>C</mi><mi>r</mi></msub><mo>=</mo><mfrac><mrow><mi>n</mi><mo stretchy="false">!</mo></mrow><mrow><mi>r</mi><mo stretchy="false">!</mo><mtext> </mtext><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mi>r</mi><mo stretchy="false">)</mo><mo stretchy="false">!</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">{}_nP_r = \frac{n!}{(n-r)!} \qquad {}_nC_r = \frac{n!}{r!\,(n-r)!}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord"></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.3074em;vertical-align:-0.936em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mclose">)!</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="mclose">!</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:2em;"></span><span class="mord"><span class="mord"></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.3074em;vertical-align:-0.936em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mclose">!</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mclose">)!</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="mclose">!</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></div>
+<p>「!」は<strong>階乗（かいじょう，factorial）</strong>で、3! = 3 × 2 × 1 = 6。3 人を選ぶことは残る 2 人を選ぶことと同じなので ₅C₃ = ₅C₂ = 10。小さい方で計算すると楽。</p>
+<blockquote>
+<p>消去法：「選ぶ」「取り出す」は組合せ、「並べる」「順番」は順列。125（5 × 5 × 5）のような選択肢は重複を許す場合なので先に消す。</p>
+</blockquote>
+<h2 id="s2">2 確率 (probability)：どのくらい起こりやすいか</h2>
+<div class="math"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>確率</mtext><mo>=</mo><mfrac><mtext>目当ての場合の数</mtext><mtext>全体の場合の数</mtext></mfrac></mrow><annotation encoding="application/x-tex">\text{確率} = \frac{\text{目当ての場合の数}}{\text{全体の場合の数}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">確率</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0463em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">全体の場合の数</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">目当ての場合の数</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></div>
+<p><strong>例</strong>：袋に白玉 3 個、赤玉 2 個。同時に 2 個取り出して、両方とも白になる確率は？全体は ₅C₂ = 10、両方白は ₃C₂ = 3 なので <strong>3/10</strong>。</p>
+<p>基本の規則：</p>
+<ul>
+<li><strong>互いに影響しない</strong>二つが両方起こる：<strong>掛ける</strong>。6 の目が 2 回続く確率は 1/6 × 1/6 = 1/36。</li>
+<li><strong>同時には起こらない</strong>二つのどちらかが起こる：<strong>足す</strong>。1 か 2 の目は 1/6 + 1/6 = 1/3。</li>
+<li>「少なくとも 1 回」は逆から求める：<strong>1 − 1 回も起こらない確率</strong>。</li>
+</ul>
+<h3>2.1 条件付き確率 (conditional probability)：一つ分かった後の確率</h3>
+<p><strong>例</strong>：A 工場は製品の 60% を作り、不良率は 2%。B 工場は 40% を作り、不良率は 5%。手元の不良品が A 工場製である確率は？</p>
+<p>製品が 1000 個あると考えて、実際の個数を数えるのがいちばん間違えにくい。</p>
+<figure><svg viewBox="0 0 480 190" role="img" aria-label="1000 個のうち不良品は 32 個、その中の 12 個が A 製"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><text x="240" y="16" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">製品 1000 個</text><rect x="20" y="26" width="264" height="40" fill="var(--cds-chart-categorical-1)" fill-opacity=".18" stroke="var(--cds-chart-categorical-1)"/><rect x="284" y="26" width="176" height="40" fill="var(--cds-chart-categorical-2)" fill-opacity=".18" stroke="var(--cds-chart-categorical-2)"/><text x="152" y="51" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">A 工場 600 個</text><text x="372" y="51" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">B 工場 400 個</text><path d="M152 68L152 98" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M372 68L372 98" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><text x="160" y="87" text-anchor="start" font-size="11.5" fill="var(--cds-text-primary)">不良 2%</text><text x="380" y="87" text-anchor="start" font-size="11.5" fill="var(--cds-text-primary)">不良 5%</text><rect x="102" y="102" width="100" height="34" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="152" y="123.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">12 個</text><rect x="322" y="102" width="100" height="34" rx="7" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.4"/><text x="372" y="123.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">20 個</text><text x="262" y="124" text-anchor="middle" font-size="12.5" fill="var(--cds-text-primary)">＋</text><text x="240" y="172" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-chart-status-critical)">不良品 32 個のうち A は 12 個 → 37.5%</text></svg><figcaption>1000 個のうち不良品は 32 個、その中の 12 個が A 製</figcaption></figure>
+<p>答えは 12 ÷ (12 + 20) = 12 ÷ 32 = <strong>37.5%</strong>。生産量は A の方が多いが、不良品の中では B が多数派になる。このように「結果から原因を推測する」計算を<strong>ベイズの定理 (Bayes&#39; theorem)</strong> といい、式では次のようになる。</p>
+<div class="math"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mi mathvariant="normal">∣</mi><mtext>不良</mtext><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mtext>かつ不良</mtext><mo stretchy="false">)</mo></mrow><mrow><mi>P</mi><mo stretchy="false">(</mo><mtext>不良</mtext><mo stretchy="false">)</mo></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>0.6</mn><mo>×</mo><mn>0.02</mn></mrow><mrow><mn>0.6</mn><mo>×</mo><mn>0.02</mn><mo>+</mo><mn>0.4</mn><mo>×</mo><mn>0.05</mn></mrow></mfrac></mrow><annotation encoding="application/x-tex">P(A|\text{不良}) = \frac{P(A \text{かつ} \text{不良})}{P(\text{不良})} = \frac{0.6 \times  0.02}{0.6 \times  0.02 + 0.4 \times  0.05}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal">A</span><span class="mord">∣</span><span class="mord text"><span class="mord cjk_fallback">不良</span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.363em;vertical-align:-0.936em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord text"><span class="mord cjk_fallback">不良</span></span><span class="mclose">)</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal">A</span><span class="mord text"><span class="mord cjk_fallback">かつ</span></span><span class="mord text"><span class="mord cjk_fallback">不良</span></span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0908em;vertical-align:-0.7693em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">0.6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.02</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.05</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">0.6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.02</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7693em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></div>
+<blockquote>
+<p>消去法：60% は生産量しか見ていない。2% は「A 製の中の不良率」で、向きが逆。問題文にそのまま出てくる数は、引っかけのことが多い。</p>
+</blockquote>
+<h2 id="s3">3 期待値 (expected value)：平均でいくらになるか</h2>
+<p><strong>何か</strong>：同じことを何度も繰り返したとき、1 回当たり平均でいくつ得られるか。</p>
+<p><strong>例</strong>：さいころを 1 回振り、偶数なら「目の数 × 100 円」、奇数なら 0 円もらえる。1 回 250 円で遊ぶ価値はあるか。</p>
+<figure><svg viewBox="0 0 480 130" role="img" aria-label="6 通りがそれぞれ 1/6。奇数の 0 円も計算に入れる"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><text x="48" y="18" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">1 の目</text><rect x="16" y="28" width="64" height="44" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1.4"/><text x="48" y="46" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">0 円</text><text x="48" y="63" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">1/6</text><text x="125" y="18" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">2 の目</text><rect x="93" y="28" width="64" height="44" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="125" y="46" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">200 円</text><text x="125" y="63" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">1/6</text><text x="202" y="18" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">3 の目</text><rect x="170" y="28" width="64" height="44" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1.4"/><text x="202" y="46" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">0 円</text><text x="202" y="63" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">1/6</text><text x="279" y="18" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">4 の目</text><rect x="247" y="28" width="64" height="44" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="279" y="46" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">400 円</text><text x="279" y="63" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">1/6</text><text x="356" y="18" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">5 の目</text><rect x="324" y="28" width="64" height="44" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1.4"/><text x="356" y="46" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">0 円</text><text x="356" y="63" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">1/6</text><text x="433" y="18" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">6 の目</text><rect x="401" y="28" width="64" height="44" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="433" y="46" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">600 円</text><text x="433" y="63" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">1/6</text><text x="240" y="104" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">合計 1200 ÷ 6 通り = 200 円</text></svg><figcaption>6 通りがそれぞれ 1/6。奇数の 0 円も計算に入れる</figcaption></figure>
+<p>(0 + 200 + 0 + 400 + 0 + 600) ÷ 6 = <strong>200 円</strong>。平均 200 円しか戻らないので、250 円払うと損になる。</p>
+<div class="math"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>期待値</mtext><mo>=</mo><msub><mtext>結果</mtext><mn>1</mn></msub><mo>×</mo><msub><mtext>確率</mtext><mn>1</mn></msub><mo>+</mo><msub><mtext>結果</mtext><mn>2</mn></msub><mo>×</mo><msub><mtext>確率</mtext><mn>2</mn></msub><mo>+</mo><mo>⋯</mo></mrow><annotation encoding="application/x-tex">\text{期待値} = \text{結果}_1 \times  \text{確率}_1 + \text{結果}_2 \times  \text{確率}_2 + \cdots</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">期待値</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">結果</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">確率</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">結果</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">確率</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.313em;"></span><span class="minner">⋯</span></span></span></span></span></div>
+<blockquote>
+<p>消去法：400 円は偶数の 3 通りだけで平均した値で、0 円の場合を忘れている。「外れ」「0 円」があるときは特に注意。</p>
+</blockquote>
+<h2 id="s4">4 統計 (statistics)：データの山を少ない数で説明する</h2>
+<h3>4.1 真ん中はどこか</h3>
+<ul>
+<li><strong>平均値（へいきんち，mean）</strong>：合計を個数で割る。</li>
+<li><strong>中央値（ちゅうおうち，median）</strong>：<strong>小さい順に並べて</strong>真ん中に来る値。個数が偶数なら中央の二つの平均。</li>
+<li><strong>最頻値（さいひんち，mode）</strong>：最も多く現れる値。</li>
+</ul>
+<figure><svg viewBox="0 0 480 150" role="img" aria-label="100 が一つあるだけで平均値は 20.8 になる。中央値は 6 のまま"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><path d="M20 90H468" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><circle cx="34.2" cy="90" r="5" fill="var(--cds-chart-categorical-1)"/><circle cx="42.6" cy="90" r="5" fill="var(--cds-chart-categorical-1)"/><circle cx="51" cy="90" r="5" fill="var(--cds-chart-categorical-1)"/><circle cx="59.400000000000006" cy="90" r="5" fill="var(--cds-chart-categorical-1)"/><circle cx="67.80000000000001" cy="90" r="5" fill="var(--cds-chart-categorical-1)"/><circle cx="450" cy="90" r="5" fill="var(--cds-chart-status-critical)"/><text x="450" y="78" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-chart-status-critical)">100</text><text x="30" y="112" text-anchor="start" font-size="11.5" fill="var(--cds-text-secondary)">1〜9</text><path d="M55 50V80" fill="none" stroke="var(--cds-chart-categorical-3)" stroke-width="2" marker-end="url(#ar)"/><text x="55" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-3)">中央値 6</text><path d="M117 50V80" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="2" marker-end="url(#ar)"/><text x="125" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-2)">平均値 20.8</text><path d="M430 104C360 128 200 128 128 106" fill="none" stroke="var(--cds-chart-status-critical)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ar)"/><text x="280" y="142" text-anchor="middle" font-size="11.5" fill="var(--cds-chart-status-critical)">外れ値 1 個で平均が引っ張られる</text></svg><figcaption>100 が一つあるだけで平均値は 20.8 になる。中央値は 6 のまま</figcaption></figure>
+<p>データ 3、1、7、5、9、100 を並べると 1、3、5、7、9、100。中央は 5 と 7 なので中央値は <strong>6</strong>。平均値は 125 ÷ 6 ≈ 20.8 になる。極端な値（<strong>外れ値（はずれち，outlier）</strong>）は平均を引っ張るが、中央値はほとんど影響を受けない。収入の話で中央値がよく使われるのはこのため。</p>
+<h3>4.2 どのくらい散らばっているか</h3>
+<p>平均が同じ 60 点でも、全員が 55〜65 点のクラスと、20 点も 100 点もいるクラスでは様子が違う。その違いを表すのが<strong>分散（ぶんさん，variance）</strong>と<strong>標準偏差（ひょうじゅんへんさ，standard deviation，σ）</strong>。</p>
+<p>データ 2、4、4、4、5、5、7、9 で計算してみる。</p>
+<ol>
+<li>平均：40 ÷ 8 = 5。</li>
+<li>平均との差：−3、−1、−1、−1、0、0、2、4。</li>
+<li>そのまま足すと正負が打ち消し合うので、2 乗して足す：9 + 1 + 1 + 1 + 0 + 0 + 4 + 16 = 32。</li>
+<li>個数で割ると分散：32 ÷ 8 = 4。</li>
+<li>2 乗したので単位が変わっている（点が点²に）。平方根で戻す：√4 = <strong>2</strong>。これが標準偏差。</li>
+</ol>
+<h3>4.3 正規分布 (normal distribution)：真ん中が多く、両端が少ない</h3>
+<p>身長や試験の点数などは、グラフにすると左右対称の山になることが多い。これを<strong>正規分布</strong>という。平均と標準偏差さえ分かれば、どの範囲に何人いるかが分かる。</p>
+<figure><svg viewBox="0 0 480 250" role="img" aria-label="平均を中心に、左右へ 1σ、2σ、3σ 進むと全体の何%を含むか"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><path d="M54 150L54.0 148.7L60.2 148.2L66.4 147.6L72.6 146.9L78.8 145.9L85.0 144.7L91.2 143.3L97.4 141.5L103.6 139.3L109.8 136.8L116.0 133.8L122.2 130.3L128.4 126.3L134.6 121.7L140.8 116.6L147.0 111.0L153.2 105.0L159.4 98.5L165.6 91.6L171.8 84.5L178.0 77.2L184.2 70.0L190.4 62.9L196.6 56.1L202.8 49.8L209.0 44.1L215.2 39.2L221.4 35.3L227.6 32.4L233.8 30.6L240.0 30.0L246.2 30.6L252.4 32.4L258.6 35.3L264.8 39.2L271.0 44.1L277.2 49.8L283.4 56.1L289.6 62.9L295.8 70.0L302.0 77.2L308.2 84.5L314.4 91.6L320.6 98.5L326.8 105.0L333.0 111.0L339.2 116.6L345.4 121.7L351.6 126.3L357.8 130.3L364.0 133.8L370.2 136.8L376.4 139.3L382.6 141.5L388.8 143.3L395.0 144.7L401.2 145.9L407.4 146.9L413.6 147.6L419.8 148.2L426.0 148.7L426 150z" fill="var(--cds-chart-categorical-1)" fill-opacity="0.16" stroke="none" stroke-width="1.6"/><path d="M116 150L116.0 133.8L122.2 130.3L128.4 126.3L134.6 121.7L140.8 116.6L147.0 111.0L153.2 105.0L159.4 98.5L165.6 91.6L171.8 84.5L178.0 77.2L184.2 70.0L190.4 62.9L196.6 56.1L202.8 49.8L209.0 44.1L215.2 39.2L221.4 35.3L227.6 32.4L233.8 30.6L240.0 30.0L246.2 30.6L252.4 32.4L258.6 35.3L264.8 39.2L271.0 44.1L277.2 49.8L283.4 56.1L289.6 62.9L295.8 70.0L302.0 77.2L308.2 84.5L314.4 91.6L320.6 98.5L326.8 105.0L333.0 111.0L339.2 116.6L345.4 121.7L351.6 126.3L357.8 130.3L364.0 133.8L364 150z" fill="var(--cds-chart-categorical-1)" fill-opacity="0.16" stroke="none" stroke-width="1.6"/><path d="M178 150L178.0 77.2L184.2 70.0L190.4 62.9L196.6 56.1L202.8 49.8L209.0 44.1L215.2 39.2L221.4 35.3L227.6 32.4L233.8 30.6L240.0 30.0L246.2 30.6L252.4 32.4L258.6 35.3L264.8 39.2L271.0 44.1L277.2 49.8L283.4 56.1L289.6 62.9L295.8 70.0L302.0 77.2L302 150z" fill="var(--cds-chart-categorical-1)" fill-opacity="0.16" stroke="none" stroke-width="1.6"/><path d="M16.8 149.8L23.0 149.7L29.2 149.6L35.4 149.5L41.6 149.3L47.8 149.0L54.0 148.7L60.2 148.2L66.4 147.6L72.6 146.9L78.8 145.9L85.0 144.7L91.2 143.3L97.4 141.5L103.6 139.3L109.8 136.8L116.0 133.8L122.2 130.3L128.4 126.3L134.6 121.7L140.8 116.6L147.0 111.0L153.2 105.0L159.4 98.5L165.6 91.6L171.8 84.5L178.0 77.2L184.2 70.0L190.4 62.9L196.6 56.1L202.8 49.8L209.0 44.1L215.2 39.2L221.4 35.3L227.6 32.4L233.8 30.6L240.0 30.0L246.2 30.6L252.4 32.4L258.6 35.3L264.8 39.2L271.0 44.1L277.2 49.8L283.4 56.1L289.6 62.9L295.8 70.0L302.0 77.2L308.2 84.5L314.4 91.6L320.6 98.5L326.8 105.0L333.0 111.0L339.2 116.6L345.4 121.7L351.6 126.3L357.8 130.3L364.0 133.8L370.2 136.8L376.4 139.3L382.6 141.5L388.8 143.3L395.0 144.7L401.2 145.9L407.4 146.9L413.6 147.6L419.8 148.2L426.0 148.7L432.2 149.0L438.4 149.3L444.6 149.5L450.8 149.6L457.0 149.7L463.2 149.8" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="2.4"/><path d="M10 150H470" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6"/><text x="54" y="167" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">−3σ</text><text x="116" y="167" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">−2σ</text><text x="178" y="167" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">−1σ</text><text x="240" y="167" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">平均</text><text x="302" y="167" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">+1σ</text><text x="364" y="167" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">+2σ</text><text x="426" y="167" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">+3σ</text><path d="M178 184H302" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="2"/><path d="M178 179v10M302 179v10" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="2"/><text x="310" y="188" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-1)">68%</text><path d="M116 208H364" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="2"/><path d="M116 203v10M364 203v10" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="2"/><text x="372" y="212" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-2)">95%</text><path d="M54 232H426" fill="none" stroke="var(--cds-chart-categorical-3)" stroke-width="2"/><path d="M54 227v10M426 227v10" fill="none" stroke="var(--cds-chart-categorical-3)" stroke-width="2"/><text x="240" y="227" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-3)">99.7%</text></svg><figcaption>平均を中心に、左右へ 1σ、2σ、3σ 進むと全体の何%を含むか</figcaption></figure>
+<p>例：平均 60 点、標準偏差 10 点なら、約 95% が 40〜80 点に入る。80 点以上は、残り約 5% の半分で約 <strong>2.5%</strong>。</p>
+<h3>4.4 偏差値：別の試験とも比べられる</h3>
+<p><strong>偏差値（へんさち，standard score）</strong>は平均を 50 とし、標準偏差一つ分高いごとに 10 を足す。</p>
+<div class="math"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>偏差値</mtext><mo>=</mo><mn>50</mn><mo>+</mo><mn>10</mn><mo>×</mo><mfrac><mrow><mtext>得点</mtext><mo>−</mo><mtext>平均</mtext></mrow><mtext>標準偏差</mtext></mfrac></mrow><annotation encoding="application/x-tex">\text{偏差値} = 50 + 10 \times  \frac{\text{得点} − \text{平均}}{\text{標準偏差}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">偏差値</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">50</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">10</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0463em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">標準偏差</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">得点</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord text"><span class="mord cjk_fallback">平均</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></div>
+<p>平均 60、標準偏差 10 の試験で 70 点なら、1σ 高いので偏差値は <strong>60</strong>。</p>
+<h3>4.5 相関 (correlation)：二つの量に関係はあるか</h3>
+<p><strong>相関係数 (correlation coefficient)</strong> は −1 から 1 までの値。1 に近ければ一方が大きいほど他方も大きく、−1 に近ければ逆に小さくなる。0 に近ければ直線的な関係は見られない。</p>
+<blockquote>
+<p>消去法：標準偏差を問う問題では、分散も選択肢にあることが多い。平方根を取ったか確かめる。中央値では、並べ替えずに真ん中を取った値は引っかけ。</p>
+</blockquote>
+<h2 id="s5">5 待ち行列 (queueing theory)：どれだけ待つか</h2>
+<p><strong>何を解決するか</strong>：コンビニのレジが 1 台。客は 1 時間に平均 6 人、店員は 1 時間に 10 人を処理できる。間に合うはずなのに列ができるのはなぜか。客は 10 分おきに規則正しく来るのではなく、3 人まとめて来ることもあるからである。この節では「平均でどれだけ待つか」を求める。</p>
+<figure><svg viewBox="0 0 480 170" role="img" aria-label="待ち時間は並んでいる間だけ。応答時間は自分の番になってからの時間も含む"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><text x="30" y="26" text-anchor="start" font-size="11.5" fill="var(--cds-text-primary)">到着率 λ</text><path d="M20 60L96 60" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="2.4" marker-end="url(#ar)"/><circle cx="125" cy="60" r="15" fill="var(--cds-chart-categorical-1)" fill-opacity=".13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"/><circle cx="167" cy="60" r="15" fill="var(--cds-chart-categorical-1)" fill-opacity=".13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"/><circle cx="209" cy="60" r="15" fill="var(--cds-chart-categorical-1)" fill-opacity=".13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"/><text x="167" y="26" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">待ち行列</text><path d="M230 60L262 60" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><rect x="266" y="34" width="110" height="52" rx="7" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.4"/><text x="321" y="56" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">レジ</text><text x="321" y="73" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">処理中</text><text x="321" y="26" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">処理率 μ</text><path d="M378 60L456 60" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="2.4" marker-end="url(#ar)"/><path d="M108 108H256" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="2"/><text x="182" y="126" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-1)">待ち時間</text><path d="M266 108H376" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="2"/><text x="321" y="126" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-chart-categorical-2)">サービス時間</text><path d="M108 140H376" fill="none" stroke="var(--cds-chart-axis)" stroke-width="2"/><text x="242" y="160" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">応答時間 = 待ち + サービス</text></svg><figcaption>待ち時間は並んでいる間だけ。応答時間は自分の番になってからの時間も含む</figcaption></figure>
+<ul>
+<li><strong>到着率（とうちゃくりつ，arrival rate，λ）</strong>：単位時間に来る数。上の例では 6 人/時。</li>
+<li><strong>処理率（しょりりつ，service rate，μ）</strong>：単位時間に処理できる数。上の例では 10 人/時。</li>
+<li><strong>平均サービス時間（Ts）</strong>：1 件の処理にかかる時間で、1 ÷ μ。上の例では 6 分。</li>
+<li><strong>利用率（りようりつ，utilization，ρ）</strong>：窓口の忙しさ。<strong>ρ = λ ÷ μ</strong>。上の例では 0.6 で、60% の時間は働いている。</li>
+</ul>
+<div class="math"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>平均待ち時間</mtext><mo>=</mo><mfrac><mi>ρ</mi><mrow><mn>1</mn><mo>−</mo><mi>ρ</mi></mrow></mfrac><mo>×</mo><mtext>平均サービス時間</mtext></mrow><annotation encoding="application/x-tex">\text{平均待ち時間} = \frac{ρ}{1 − ρ} \times  \text{平均サービス時間}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">平均待ち時間</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.988em;vertical-align:-0.8804em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.1076em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">ρ</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">ρ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.8804em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">平均サービス時間</span></span></span></span></span></span></div>
+<p>上の例では 0.6 ÷ 0.4 × 6 分 = <strong>9 分</strong>。自分の会計の 6 分を足した<strong>平均応答時間 (response time)</strong> は 15 分。</p>
+<p><strong>M/M/1</strong> はこの最も単純なモデルの名前で、到着がランダム（M）、処理時間もランダム（M）、窓口が 1 つという意味。問題文に M/M/1 とあれば上の公式を使う。</p>
+<h3>5.1 満杯に近づくと急に遅くなる</h3>
+<figure><svg viewBox="0 0 480 220" role="img" aria-label="利用率が 1 に近づくほど、待ち時間は急に伸びる"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><path d="M60 180H460" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M60 180V14" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M60.0 180.0L67.6 179.7L75.2 179.3L82.8 179.0L90.4 178.6L98.0 178.2L105.6 177.8L113.2 177.4L120.8 177.0L128.4 176.5L136.0 176.0L143.6 175.5L151.2 174.9L158.8 174.4L166.4 173.8L174.0 173.1L181.6 172.5L189.2 171.8L196.8 171.0L204.4 170.2L212.0 169.3L219.6 168.4L227.2 167.4L234.8 166.4L242.4 165.2L250.0 164.0L257.6 162.7L265.2 161.2L272.8 159.6L280.4 157.9L288.0 156.0L295.6 153.9L303.2 151.6L310.8 148.9L318.4 146.0L326.0 142.7L333.6 138.9L341.2 134.5L348.8 129.3L356.4 123.3L364.0 116.0L371.6 107.1L379.2 96.0L386.8 81.7L394.4 62.7L402.0 36.0" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="2.8"/><circle cx="250" cy="164" r="5" fill="var(--cds-chart-categorical-2)"/><path d="M250 164V180" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1" stroke-dasharray="5 4"/><text x="241" y="158" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-2)">1 倍</text><text x="250" y="198" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">0.5</text><circle cx="364" cy="115.99999999999999" r="5" fill="var(--cds-chart-categorical-2)"/><path d="M364 115.99999999999999V180" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1" stroke-dasharray="5 4"/><text x="355" y="109.99999999999999" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-2)">4 倍</text><text x="364" y="198" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">0.8</text><circle cx="402" cy="35.99999999999997" r="5" fill="var(--cds-chart-categorical-2)"/><path d="M402 35.99999999999997V180" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1" stroke-dasharray="5 4"/><text x="393" y="29.99999999999997" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-2)">9 倍</text><text x="402" y="198" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">0.9</text><text x="68" y="22" text-anchor="start" font-size="11.5" fill="var(--cds-text-primary)">待ち時間（サービス時間の何倍か）</text><text x="440" y="198" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">1.0</text><text x="240" y="216" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">利用率 ρ</text><path d="M440 180V20" fill="none" stroke="var(--cds-chart-status-critical)" stroke-width="1.6" stroke-dasharray="5 4"/></svg><figcaption>利用率が 1 に近づくほど、待ち時間は急に伸びる</figcaption></figure>
+<p>ρ = 0.5 なら待ち時間はサービス時間 1 回分、0.8 なら 4 回分、0.9 なら 9 回分。だからサーバは 100% で動かし続けず、余裕を残す。</p>
+<p>例：ρ = 0.8、サービス時間 2 分 → 0.8 ÷ 0.2 × 2 = <strong>8 分</strong>。ρ = 0.5、サービス時間 4 分 → 0.5 ÷ 0.5 × 4 = <strong>4 分</strong>で、応答時間は 8 分。</p>
+<blockquote>
+<p>消去法：まず「待ち時間」か「応答時間」かを見る。差はサービス時間 1 回分で、両方が選択肢に並ぶことが多い。1 を超える利用率は消す。λ と μ の単位が違えば先にそろえる。</p>
+</blockquote>
+<h2 id="s6">6 科目B：条件の付いたループを追う</h2>
+<p><strong>トレース (trace)</strong> とは、自分がコンピュータになったつもりで 1 行ずつ実行し、変数を書き出すこと。科目B では統計などの計算が題材になることもあるが、読み方は同じで、ループと条件を順に追えばよい。</p>
+<pre><code class="language-text">整数型: i, s
 s ← 0
 for (i を 1 から 5 まで 1 ずつ増やす)
   if (i mod 2 = 0)
-    s ← s + i * i
+    s ← s + i × i
   else
-    s ← s - i
+    s ← s − i
   endif
-endfor</code></pre>
-<table><thead><tr><th>i</th><th>i mod 2</th><th>実行する処理</th><th>s</th></tr></thead><tbody><tr><td>1</td><td>1</td><td>s − 1</td><td>−1</td></tr><tr><td>2</td><td>0</td><td>s + 4</td><td>3</td></tr><tr><td>3</td><td>1</td><td>s − 3</td><td>0</td></tr><tr><td>4</td><td>0</td><td>s + 16</td><td>16</td></tr><tr><td>5</td><td>1</td><td>s − 5</td><td>11</td></tr></tbody></table>
-<p>間違えやすい点：</p>
-<ul><li><p>「1 から 5 まで」は両端を含みます。i=5 を忘れると 16 になります。ループの回数を多く数えたり、引き算を足し算と見間違えたりすると、ウ 15 や エ 20 のような値を選んでしまいます。</p></li><li><p>条件は「i mod 2 = 0」なので、偶数なら if 側、奇数なら else 側です。逆にしないようにしましょう。</p></li><li><p>科目B のこの種の問題は、上のような変数表を書くのが最も確実です。ループ 1 回を 1 行にして、i、分岐、s を書きます。暗算だと負の数のところで間違えやすくなります。</p></li></ul>
+endfor
+</code></pre>
+<p>読み方：i は 1 から 5 まで進む（<strong>5 も実行する</strong>）。i が偶数（2 で割った余りが 0）なら i の 2 乗を足し、奇数なら i を引く。</p>
+<table>
+<thead>
+<tr>
+<th>i</th>
+<th>偶数か</th>
+<th>すること</th>
+<th>s</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>いいえ</td>
+<td>1 を引く</td>
+<td>−1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>はい</td>
+<td>4 を足す</td>
+<td>3</td>
+</tr>
+<tr>
+<td>3</td>
+<td>いいえ</td>
+<td>3 を引く</td>
+<td>0</td>
+</tr>
+<tr>
+<td>4</td>
+<td>はい</td>
+<td>16 を足す</td>
+<td>16</td>
+</tr>
+<tr>
+<td>5</td>
+<td>いいえ</td>
+<td>5 を引く</td>
+<td><strong>11</strong></td>
+</tr>
+</tbody></table>
+<p>最後は s = 11。間違えやすいのは、i = 5 を忘れること（16 になる）と、負の数の暗算。必ず表を書く。</p>
+<blockquote>
+<p>消去法：「1 周少ない」結果が選択肢にあれば、最後の周を忘れた人を待っている引っかけ。</p>
+</blockquote>
+<h2 id="s7">日英用語集</h2>
+<table>
+<thead>
+<tr>
+<th>日本語</th>
+<th>読み</th>
+<th>英語</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>順列</td>
+<td>じゅんれつ</td>
+<td>permutation</td>
+<td>順番を区別して並べる</td>
+</tr>
+<tr>
+<td>組合せ</td>
+<td>くみあわせ</td>
+<td>combination</td>
+<td>順番を区別せず選ぶ</td>
+</tr>
+<tr>
+<td>条件付き確率</td>
+<td>じょうけんつきかくりつ</td>
+<td>conditional probability</td>
+<td>ある事が分かった後の確率</td>
+</tr>
+<tr>
+<td>期待値</td>
+<td>きたいち</td>
+<td>expected value</td>
+<td>1 回当たりの平均</td>
+</tr>
+<tr>
+<td>平均値</td>
+<td>へいきんち</td>
+<td>mean</td>
+<td>合計 ÷ 個数</td>
+</tr>
+<tr>
+<td>中央値</td>
+<td>ちゅうおうち</td>
+<td>median</td>
+<td>並べて真ん中の値</td>
+</tr>
+<tr>
+<td>最頻値</td>
+<td>さいひんち</td>
+<td>mode</td>
+<td>最も多い値</td>
+</tr>
+<tr>
+<td>外れ値</td>
+<td>はずれち</td>
+<td>outlier</td>
+<td>極端に離れた値</td>
+</tr>
+<tr>
+<td>分散</td>
+<td>ぶんさん</td>
+<td>variance</td>
+<td>差の 2 乗の平均</td>
+</tr>
+<tr>
+<td>標準偏差</td>
+<td>ひょうじゅんへんさ</td>
+<td>standard deviation</td>
+<td>分散の平方根</td>
+</tr>
+<tr>
+<td>正規分布</td>
+<td>せいきぶんぷ</td>
+<td>normal distribution</td>
+<td>左右対称の山形の分布</td>
+</tr>
+<tr>
+<td>偏差値</td>
+<td>へんさち</td>
+<td>standard score</td>
+<td>平均を 50 とした得点</td>
+</tr>
+<tr>
+<td>相関係数</td>
+<td>そうかんけいすう</td>
+<td>correlation coefficient</td>
+<td>直線的な関係の強さ</td>
+</tr>
+<tr>
+<td>待ち行列</td>
+<td>まちぎょうれつ</td>
+<td>queue</td>
+<td>順番待ちの列</td>
+</tr>
+<tr>
+<td>到着率</td>
+<td>とうちゃくりつ</td>
+<td>arrival rate</td>
+<td>単位時間に来る数</td>
+</tr>
+<tr>
+<td>利用率</td>
+<td>りようりつ</td>
+<td>utilization</td>
+<td>窓口の忙しさ</td>
+</tr>
+<tr>
+<td>応答時間</td>
+<td>おうとうじかん</td>
+<td>response time</td>
+<td>待ち + 処理</td>
+</tr>
+</tbody></table>
+<h2 id="s8">混同しやすい用語の早見表</h2>
+<table>
+<thead>
+<tr>
+<th>混同しやすいもの</th>
+<th>一言で区別</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>順列 と 組合せ</td>
+<td>並べる、順番あり / 選ぶだけ、順番なし</td>
+</tr>
+<tr>
+<td>掛ける と 足す</td>
+<td>両方起こる / どちらかが起こる</td>
+</tr>
+<tr>
+<td>P(A|不良) と P(不良|A)</td>
+<td>不良品のうち A の割合 / A 製のうち不良の割合</td>
+</tr>
+<tr>
+<td>平均値 と 中央値</td>
+<td>極端な値に引っ張られる / 影響を受けにくい</td>
+</tr>
+<tr>
+<td>分散 と 標準偏差</td>
+<td>平方根を取る前 / 取った後</td>
+</tr>
+<tr>
+<td>到着率 と 処理率</td>
+<td>来る速さ / さばく速さ</td>
+</tr>
+<tr>
+<td>待ち時間 と 応答時間</td>
+<td>並ぶ間だけ / 並ぶ + 処理</td>
+</tr>
+</tbody></table>
 <p class="top"><a href="../../app/index.html#ch-1">読み終わったら、第 1 章の問題へ</a> · 次へ：<a href="01-3-information-theory.html">基礎理論 ③：情報理論・誤り検出・言語理論</a></p>
 </body></html>
