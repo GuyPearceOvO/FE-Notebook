@@ -52,7 +52,7 @@
 | 10 マネジメント | [工程・EVM・サービス管理・監査](https://guypearceovo.github.io/FE-Notebook/notes/ja/10-management.html) |
 | 11 ストラテジ | [経営・マーケティング・技術戦略](https://guypearceovo.github.io/FE-Notebook/notes/ja/11-1-strategy.html)<br>[会計・法務・標準化](https://guypearceovo.github.io/FE-Notebook/notes/ja/11-2-company-law.html) |
 
-このほか、最初に書いた手書きのノートが [`notes/`](notes) にあります（中国語のみ）。
+このほか、最初に書いた手書きのノートが [`notes/`](notes/README.md) にあります（中国語のみ）。
 
 ## ダウンロード、問題の追加
 
