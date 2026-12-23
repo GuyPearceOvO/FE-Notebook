@@ -2,87 +2,385 @@
 <link rel="stylesheet" href="../../assets/katex/katex.min.css">
 <style>
 :root{--bg:#fff;--fg:#1a1a1a;--muted:#666;--bd:#ccc;--code:#f4f4f4;--acc:#2b6cb0;
---cds-text-primary:#1a1a1a;--cds-text-secondary:#666;--cds-chart-axis:#777;--cds-chart-grid:#e2e2e2;--cds-chart-categorical-1:#2b6cb0;--cds-chart-categorical-2:#c05621;--cds-chart-categorical-3:#2f855a;--cds-chart-status-critical:#c53030;--cds-chart-reference-tint:#f2f4f7}
+--cds-text-primary:#1a1a1a;--cds-text-secondary:#666;--cds-chart-axis:#777;--cds-chart-grid:#e2e2e2;--cds-chart-categorical-1:#2b6cb0;--cds-chart-categorical-2:#c05621;--cds-chart-categorical-3:#2f855a;--cds-chart-status-critical:#c53030;--cds-chart-status-good:#2f855a;--cds-chart-status-warning:#b7791f;--cds-chart-reference-tint:#f2f4f7}
 @media (prefers-color-scheme:dark){:root{--bg:#1b1b1b;--fg:#eee;--muted:#aaa;--bd:#555;--code:#262626;--acc:#63b3ed;
---cds-text-primary:#eee;--cds-text-secondary:#aaa;--cds-chart-axis:#999;--cds-chart-grid:#3a3a3a;--cds-chart-categorical-1:#63b3ed;--cds-chart-categorical-2:#f6ad55;--cds-chart-categorical-3:#68d391;--cds-chart-status-critical:#fc8181;--cds-chart-reference-tint:#252a31}}
-html{background:var(--bg)}body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans CJK JP",sans-serif;max-width:780px;margin:0 auto;padding:16px;line-height:1.7;color:var(--fg);background:var(--bg)}
+--cds-text-primary:#eee;--cds-text-secondary:#aaa;--cds-chart-axis:#999;--cds-chart-grid:#3a3a3a;--cds-chart-categorical-1:#63b3ed;--cds-chart-categorical-2:#f6ad55;--cds-chart-categorical-3:#68d391;--cds-chart-status-critical:#fc8181;--cds-chart-status-good:#68d391;--cds-chart-status-warning:#f6e05e;--cds-chart-reference-tint:#252a31}}
+html{background:var(--bg)}body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans CJK SC",sans-serif;max-width:780px;margin:0 auto;padding:16px;line-height:1.7;color:var(--fg);background:var(--bg)}
 a{color:var(--acc)}h1{font-size:1.5em;line-height:1.35}h2{margin-top:1.8em;border-bottom:1px solid var(--bd);padding-bottom:4px}
 table{border-collapse:collapse;width:100%;margin:10px 0;display:block;overflow-x:auto}td,th{border:1px solid var(--bd);padding:6px 8px;text-align:left;font-size:14px;vertical-align:top}th{background:var(--code)}
 pre{background:var(--code);padding:10px;border-radius:8px;overflow:auto;font-size:13px}code{font-family:ui-monospace,Menlo,Consolas,monospace}
 figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{font-size:12px;color:var(--muted);text-align:center}
 .top{font-size:13px;color:var(--muted)}.math{overflow-x:auto;padding:6px 0}
-blockquote{margin:14px 0;padding:2px 14px;border-left:4px solid var(--acc);background:var(--code)}
+figure svg{max-width:620px;margin:0 auto}blockquote{margin:14px 0;padding:2px 14px;border-left:4px solid var(--acc);background:var(--code)}
 code{overflow-wrap:anywhere}
 </style></head><body>
 <p class="top"><a href="../../app/index.html#learn">← 学習の目次</a> · <a href="../01-1-number-logic.html" lang="zh">中文</a> · <a href="../../quiz/2026-11-24.html">カード / 小テスト</a></p>
 <h1>基礎理論 ①：基数変換・補数・論理演算・誤差</h1>
-<h2 id="1-基数変換进制转换">1. 基数変換</h2>
-<p>FE の基数変換の問題で使う操作は 4 つだけです。10→2 は「2 で割って余りを取る」、2→10 は「重みを掛けて足す」、2↔16/8 は「桁をまとめる」、小数部は「2 を掛けて整数部を取る」。重みの表を覚えておけば、ほとんどの問題は暗算で解けます。</p>
-<table><thead><tr><th>用語</th><th>英語</th><th>意味</th></tr></thead><tbody><tr><td>基数（きすう）</td><td>base / radix</td><td>位取りの土台になる数。2進数の基数は 2</td></tr><tr><td>重み（おもみ）</td><td>weight</td><td>各桁が表す値。例：2³=8</td></tr><tr><td>2進数 / 8進数 / 16進数</td><td>binary / octal / hexadecimal</td><td>16進数は 0〜9 と A〜F を使う（A=10 … F=15）</td></tr><tr><td>有限小数 / 循環小数</td><td>finite / repeating decimal</td><td>10進数では有限小数でも、2進数では循環小数になることがある</td></tr></tbody></table>
-<p><strong>重みの表（暗記）</strong>：2⁰〜2¹⁰ = 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024。2⁻¹〜2⁻⁴ = 0.5, 0.25, 0.125, 0.0625。</p>
-<p><strong>① 10進 → 2進（整数部）</strong>：2 で割り続け、余りを下から上へ読みます。</p>
-<p>例：45 → 45÷2=22…1、22÷2=11…0、11÷2=5…1、5÷2=2…1、2÷2=1…0、1÷2=0…1 → 下から読んで <strong>101101</strong>。重みに分解するともっと速く、45 = 32+8+4+1 → 101101 とすぐに出ます。</p>
-<p><strong>② 2進 → 10進</strong>：各桁に重みを掛けて足します。1011.011 = 8+2+1 + 0.25+0.125 = <strong>11.375</strong>。</p>
-<p><strong>③ 2進 ↔ 16進 / 8進</strong>：小数点を起点に左右へ区切ります。16進は 4 桁ずつ、8進は 3 桁ずつで、足りない桁は 0 で埋めます。</p>
-<p>例：11010110 → 1101 | 0110 → <strong>D6</strong>（16進）。11 | 010 | 110 → <strong>326</strong>（8進）。</p>
-<p><strong>④ 10進の小数 → 2進</strong>：小数部に 2 を掛け続け、出てきた整数部を上から下へ読みます。</p>
-<p>例：0.625 → 0.625×2=<strong>1</strong>.25 → 0.25×2=<strong>0</strong>.5 → 0.5×2=<strong>1</strong>.0 → ここで終了。上から読んで <strong>0.101</strong>。</p>
-<p>例：0.1 → 0.2(0) → 0.4(0) → 0.8(0) → 1.6(1) → 1.2(1) → 0.4(0) …… 0.4 に戻って繰り返すので 0.0001100110011…（循環小数）。</p>
-<p><strong>なぜ出題されるのか</strong>：0.1 は 2進数にすると無限に続くため、桁数に限りのあるレジスタ (register) に入れるには途中で切るしかなく、丸め誤差（第 5 節）が生じます。FE では「2進数で正確に表現できる10進小数はどれか」と問われます。正確に表せるのは、分数にしたとき分母が 2 のべき乗になるものだけです（0.5、0.25、0.375、0.625、0.8125 は可、0.1、0.2、0.3 は不可）。</p>
-<p><strong>間違えやすい点</strong>：</p>
-<ul><li><p>桁を区切る起点は小数点です。左端から区切ってはいけません。101.1 → 0101.1000 → 5.8（16進）。</p></li><li><p>16進の足し算は 16 で繰り上がります。3F + 1A なら、F+A = 15+10 = 25 = 16+9 → 9 を書いて 1 繰り上げ、3+1+1 = 5 → <strong>59</strong>。</p></li><li><p>「n ビットで表せる値の数」は 2ⁿ 通り。符号なしの範囲は 0〜2ⁿ−1 です。</p></li></ul>
-<h2 id="2-負数の表現と補数负数表示与补数">2. 負数の表現と補数</h2>
-<p>FE に出てくる「負の整数」は、断りがない限りすべて <strong>2の補数</strong>です。問われ方は決まっていて、負数の補数を求める、n ビットの表現範囲を答える、補数から元の値に戻す、の 3 つです。</p>
-<table><thead><tr><th>用語</th><th>英語</th><th>意味</th></tr></thead><tbody><tr><td>符号ビット</td><td>sign bit</td><td>最上位ビット（0 なら正、1 なら負）</td></tr><tr><td>符号付き絶対値表現</td><td>sign-magnitude</td><td>符号ビット + 絶対値。+0 と −0 の 2 つの 0 ができる</td></tr><tr><td>1の補数</td><td>one's complement</td><td>各ビットを反転したもの。こちらも 0 が 2 つある</td></tr><tr><td>2の補数</td><td>two's complement</td><td>各ビットを反転して 1 を足したもの。0 は 1 つだけ</td></tr><tr><td>オーバフロー</td><td>overflow</td><td>結果が n ビットで表せる範囲を超えること</td></tr></tbody></table>
-<p><strong>求め方とその意味</strong>：n ビットでは、x の 2の補数 = 2ⁿ − x です。「反転して +1」はそれを計算する手順にすぎません。反転すると (2ⁿ−1)−x になり、1 を足すと 2ⁿ−x になります。</p>
-<div class="math"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">2</span><span class="mord cjk_fallback">の補数</span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7977em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7144em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:2em;"></span><span class="mord text"><span class="mord cjk_fallback">表現範囲</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.9474em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∼</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.9474em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></span></div>
-<p><strong>例 1</strong>：8 ビットで −20 を表す。</p>
-<ol><li><p>20 = 00010100</p></li><li><p>反転 = 11101011（これが 1の補数）</p></li><li><p>+1 = <strong>11101100</strong>（16進で EC）。検算：256 − 20 = 236 = 0xEC。</p></li></ol>
-<p><strong>例 2（元に戻す）</strong>：8 ビットの 2の補数 11111011 はいくつか。最上位が 1 なので負数です。もう一度「反転して +1」をすると、00000100 + 1 = 00000101 = 5 → <strong>−5</strong>。</p>
-<p><strong>表現範囲</strong>：</p>
-<table><thead><tr><th>ビット数</th><th>符号なし</th><th>2の補数</th></tr></thead><tbody><tr><td>4 ビット</td><td>0〜15</td><td>−8〜7</td></tr><tr><td>8 ビット</td><td>0〜255</td><td>−128〜127</td></tr><tr><td>16 ビット</td><td>0〜65535</td><td>−32768〜32767</td></tr></tbody></table>
-<p>負の側が 1 つ多いのは、0 が正の側の 1 つを使っているからです。符号付き絶対値と 1の補数では 0 が 2 つあるため、8 ビットの範囲は −127〜127 になります。</p>
-<p><strong>補数を使った引き算</strong>：A − B = A + (B の 2の補数) と計算し、n ビットからあふれた桁上がりは捨てます。計算機が加算器だけで引き算もできるのはこのためで、FE の説明問題の正解もこれです。「減算を加算で行える」と覚えましょう。</p>
-<p>例（4 ビット）：5 − 3 = 0101 + 1101 = 1 0010 → 桁上がりを捨てる → 0010 = 2。</p>
-<p><strong>オーバフローの判定</strong>：正+正が負になる、または負+負が正になれば、オーバフローです。8 ビットでは 100 + 50 = 150 &gt; 127 なので、結果の 10010110 は −106 と解釈されてしまいます。</p>
-<p><strong>間違えやすい点</strong>：</p>
-<ul><li><p>選択肢には、1の補数（反転しただけ）や符号付き絶対値（符号ビットを変えただけ）がひっかけとしてよく並びます。−20 なら、符号付き絶対値 10010100、1の補数 11101011、2の補数 11101100 です。</p></li><li><p>速い求め方：右から見て最初の 1 までをそのまま残し、それより左をすべて反転します。00010100 → 右の 100 は残し、左の 00010 を 11101 に反転 → 11101100。</p></li><li><p>−128 は 10000000 です。これの補数をもう一度求めても同じ値に戻ります（8 ビットでは +128 を表せないため）。</p></li></ul>
-<h2 id="3-シフト演算移位">3. シフト演算</h2>
-<p>左へ n ビットずらすと ×2ⁿ、右へ n ビットずらすと ÷2ⁿ（余りは切り捨て）になります。論理シフトと算術シフトの違いは、「符号ビットをどう扱うか」だけです。</p>
-<table><thead><tr><th>用語</th><th>英語</th><th>規則</th></tr></thead><tbody><tr><td>論理シフト</td><td>logical shift</td><td>符号ビットも一緒にずらし、空いた桁には 0 を入れる。符号なしの数に使う</td></tr><tr><td>算術シフト</td><td>arithmetic shift</td><td>符号ビットは動かさない。右シフトで空いた桁には符号ビットと同じ値（負数なら 1）、左シフトでは 0 を入れる。符号付きの数に使う</td></tr><tr><td>あふれ（溢れ）</td><td>overflow</td><td>左シフトで有効な桁が捨てられ、結果が ×2ⁿ にならなくなること</td></tr></tbody></table>
-<p><strong>例 1（論理右シフト）</strong>：10110100 を右へ 2 ビット → <strong>00</strong>101101。符号なしの数として見ると 180 → 45（÷4）。</p>
-<p><strong>例 2（算術右シフト）</strong>：同じ 10110100（2の補数なら −76）を右へ 2 ビット → <strong>11</strong>101101 = −19。−76 ÷ 4 = −19 で、符号が保たれています。論理シフトを使うと 00101101 = +45 になり、符号が失われます。</p>
-<p><strong>例 3（シフトと加算で掛け算、頻出）</strong>：「x を 10 倍にする」= x×8 + x×2 = (x を左へ 3 ビット) + (x を左へ 1 ビット)。別の書き方では、(x を左へ 2 ビット + x) をさらに左へ 1 ビット = (4x + x)×2。</p>
-<div class="math"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">10</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≪</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≪</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">((</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≪</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≪</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></span></div>
-<p><strong>間違えやすい点</strong>：</p>
-<ul><li><p>右シフトは整数の割り算なので、余りは捨てられます。13（1101）を右へ 1 ビットずらすと 6 で、6.5 にはなりません。</p></li><li><p>算術左シフトで、符号ビットと異なる値が捨てられる場合はオーバフローです。</p></li><li><p>問題文に「あふれは起こらない」とあれば、そのまま ×2ⁿ で計算してかまいません。</p></li></ul>
-<h2 id="4-論理演算逻辑运算">4. 論理演算</h2>
-<p>論理演算はビットごとに独立して行います。FE で問われるのは、結果を計算する、マスク (mask) で特定のビットを取り出す・1 にする・反転する、論理式や真理値表で等価かどうかを判断する、の 3 種類です。</p>
-<table><thead><tr><th>用語</th><th>記号</th><th>英語</th><th>規則</th></tr></thead><tbody><tr><td>論理積（AND）</td><td>A·B, A∧B</td><td>AND</td><td>両方が 1 のときだけ 1</td></tr><tr><td>論理和（OR）</td><td>A+B, A∨B</td><td>OR</td><td>どちらかが 1 なら 1</td></tr><tr><td>否定（NOT）</td><td>¬A, A̅</td><td>NOT</td><td>反転する</td></tr><tr><td>排他的論理和（XOR）</td><td>A⊕B</td><td>exclusive OR</td><td>異なれば 1</td></tr><tr><td>否定論理積（NAND）</td><td>¬(A·B)</td><td>NAND (not AND)</td><td>AND の結果を反転</td></tr><tr><td>否定論理和（NOR）</td><td>¬(A+B)</td><td>NOR (not OR)</td><td>OR の結果を反転</td></tr><tr><td>真理値表</td><td>—</td><td>truth table</td><td>入力のすべての組合せと、そのときの出力を並べた表</td></tr></tbody></table>
-<p><strong>真理値表</strong>：</p>
-<table><thead><tr><th>A</th><th>B</th><th>AND</th><th>OR</th><th>XOR</th><th>NAND</th><th>NOR</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td></tr><tr><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td></tr><tr><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td></tr><tr><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr></tbody></table>
-<p><strong>マスク操作（最頻出）</strong>：「マスク」と呼ばれるビット列とデータとで演算し、狙ったビットだけを操作します。</p>
-<table><thead><tr><th>やりたいこと</th><th>演算</th><th>例：下位 4 ビットを操作（マスク 00001111）</th></tr></thead><tbody><tr><td>特定のビットを取り出す（ほかは 0 にする）</td><td>AND</td><td>10110110 AND 00001111 = 00000110</td></tr><tr><td>特定のビットを 1 にする</td><td>OR</td><td>10110110 OR 00001111 = 10111111</td></tr><tr><td>特定のビットを反転する</td><td>XOR</td><td>10110110 XOR 00001111 = 10111001</td></tr><tr><td>特定のビットを 0 にする</td><td>AND（マスクを反転したもの）</td><td>10110110 AND 11110000 = 10110000</td></tr></tbody></table>
-<p>覚え方：0 と AND で 0 になる、1 と OR で 1 になる、1 と XOR で反転。同じ値で 2 回 XOR すると元に戻ります（A⊕B⊕B = A）。これは RAID5 のパリティ (parity) や簡単な暗号の原理でもあります。</p>
-<p><strong>ド・モルガンの法則</strong> (De Morgan's laws)：</p>
-<div class="math"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8833em;"></span><span class="mord overline"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8833em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span></span></span><span style="top:-3.8033em;"><span class="pstrut" style="height:3em;"></span><span class="overline-line" style="border-bottom-width:0.04em;"></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.9667em;vertical-align:-0.0833em;"></span><span class="mord overline"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8833em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">A</span></span></span><span style="top:-3.8033em;"><span class="pstrut" style="height:3em;"></span><span class="overline-line" style="border-bottom-width:0.04em;"></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.9667em;vertical-align:-0.0833em;"></span><span class="mord overline"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8833em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05017em;">B</span></span></span><span style="top:-3.8033em;"><span class="pstrut" style="height:3em;"></span><span class="overline-line" style="border-bottom-width:0.04em;"></span></span></span></span></span></span><span class="mspace" style="margin-right:2em;"></span><span class="mord overline"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8833em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span></span></span><span style="top:-3.8033em;"><span class="pstrut" style="height:3em;"></span><span class="overline-line" style="border-bottom-width:0.04em;"></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.0833em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8833em;"></span><span class="mord overline"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8833em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">A</span></span></span><span style="top:-3.8033em;"><span class="pstrut" style="height:3em;"></span><span class="overline-line" style="border-bottom-width:0.04em;"></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8833em;"></span><span class="mord overline"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8833em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05017em;">B</span></span></span><span style="top:-3.8033em;"><span class="pstrut" style="height:3em;"></span><span class="overline-line" style="border-bottom-width:0.04em;"></span></span></span></span></span></span></span></span></span></span></div>
-<p>覚え方：「長い上線を切って、AND と OR を入れ替える」。ほかの法則：A+A̅ = 1、A·A̅ = 0、A+A·B = A（吸収則）。</p>
-<p><strong>XOR を AND/OR/NOT で表す</strong>：A⊕B = A·B̅ + A̅·B = (A+B)·¬(A·B)。選択問題では、真理値表に 4 通りの組合せを入れて確かめるのが確実です。</p>
-<p><strong>半加算器 (half adder) / 全加算器 (full adder)</strong>：1 ビット同士を足すとき、和は S = A XOR B、桁上がりは C = A AND B です。これが半加算器です。下の桁からの桁上がりも入力に加えたものが全加算器です。回路図を見せて「この回路は何か」と問われたら、XOR と AND の組合せなら半加算器を選びます。</p>
-<p><strong>間違えやすい点</strong>：</p>
-<ul><li><p>論理和（OR）は「和」と書きますが、足し算ではありません。1 OR 1 = 1 で、桁上がりはしません。</p></li><li><p>「排他的」は「どちらか一方だけ」という意味です。だから、2 つの値が異なるときに 1 になります。</p></li></ul>
-<h2 id="5-浮動小数点と誤差浮点数与误差">5. 浮動小数点と誤差</h2>
-<p>誤差の問題は、ほとんどが「現象の説明を読んで名前を選ぶ」形式です。4 つの誤差にはそれぞれ起こる場面があるので、場面とセットで覚えれば混同しません。</p>
-<p><strong>浮動小数点数の構造</strong>：符号部 + 指数部 + 仮数部。値 = (−1)^符号 × 1.仮数 × 2^(指数−バイアス)。有効桁数は仮数部の長さで、表現できる範囲は指数部の長さで決まります。</p>
-<table><thead><tr><th>部分</th><th>用語</th><th>IEEE 754 単精度（32 ビット）</th></tr></thead><tbody><tr><td>符号 (sign)</td><td>符号部</td><td>1 ビット</td></tr><tr><td>指数 (exponent)</td><td>指数部</td><td>8 ビット、バイアス (bias) は 127</td></tr><tr><td>仮数 (mantissa)</td><td>仮数部</td><td>23 ビット。最上位の 1 は省略して格納しない</td></tr></tbody></table>
-<p><strong>正規化</strong> (normalization)：仮数部の最上位桁が 0 にならないように指数を調整し、有効桁数をフルに使うこと。例：0.000101 → 1.01 × 2⁻⁴。</p>
-<p><strong>4 種類の誤差</strong>：</p>
-<table><thead><tr><th>用語</th><th>英語</th><th>起こる場面</th><th>例</th><th>対策</th></tr></thead><tbody><tr><td>丸め誤差（まるめ）</td><td>rounding error</td><td>桁数に収まらず、四捨五入・切捨て・切上げをしたとき</td><td>0.1 を2進数で格納するときに途中で切られる</td><td>有効桁数を増やす（倍精度）</td></tr><tr><td>桁落ち（けたおち）</td><td>cancellation (loss of significance)</td><td><strong>値がほぼ等しい 2 つの数の引き算</strong></td><td>1.2345 − 1.2344 = 0.0001。有効数字が 5 桁から 1 桁に減る</td><td>式を変形して引き算を避ける</td></tr><tr><td>情報落ち（じょうほうおち）</td><td>loss of trailing digits</td><td><strong>絶対値の差が非常に大きい 2 つの数の加減算</strong></td><td>1.0×10¹⁰ + 1.0×10⁻¹⁰。桁をそろえると小さい数が有効桁の外へ出てしまう</td><td>絶対値の小さい順に足す</td></tr><tr><td>打切り誤差（うちきり）</td><td>truncation error</td><td>無限に続く計算（級数、反復計算）を途中でやめたとき</td><td>sin x をテイラー展開 (Taylor expansion) の最初の 5 項で近似する</td><td>計算回数を増やす</td></tr></tbody></table>
-<p>あわせて覚えたい用語：オーバフロー (overflow) は結果の絶対値が大きすぎて表せないこと、アンダフロー (underflow) は結果の絶対値が小さすぎて（0 に近すぎて）表せないことです。</p>
-<p><strong>覚え方</strong>：</p>
-<ul><li><p><strong>桁</strong>落ち：引き算で上の桁がすべて 0 に消え、<strong>有効な桁が落ちる</strong>。</p></li><li><p><strong>情報</strong>落ち：小さい数が持っていた<strong>情報が落ちる</strong>。足しても足さなかったのと同じになる。</p></li><li><p>問題文に「ほぼ等しい」→ 桁落ち、「絶対値が非常に小さい数を加える」→ 情報落ち、「無限」「途中で打ち切る」→ 打切り誤差。</p></li></ul>
-<p><strong>間違えやすい点</strong>：「切捨て」で生じるのは丸め誤差であり、打切り誤差ではありません。打切りは「計算の手順を途中でやめる」こと、丸めは「1 つの値が桁数に収まらない」ことです。</p>
-<h2 id="6-科目b-擬似言語の記法伪代码记法">6. 科目B 擬似言語の記法</h2>
+<p>コンピュータが扱えるのは 0 と 1 だけです。では、数、負の数、小数、足し算や掛け算を 0 と 1 でどう作るのか。各節とも「何のためのものか」から始め、次に計算方法、試験での見分け方は最後に説明します。</p>
+<h2 id="s0">最初に覚えること</h2>
+<ul>
+<li>2 進数は左へ 1 桁進むごとに値が 2 倍：<strong>…16、8、4、2、1</strong>。小数点の右は <strong>0.5、0.25、0.125…</strong></li>
+<li><strong>16 進 1 桁 = 2 進 4 桁</strong>、8 進 1 桁 = 2 進 3 桁。</li>
+<li>負の数の作り方：<strong>全ビットを反転して 1 を足す</strong>（2 の補数）。</li>
+<li>n ビットで表せる範囲は <strong>−2ⁿ⁻¹〜2ⁿ⁻¹−1</strong>。8 ビットなら −128〜127。</li>
+<li>左へ n ビットずらすと ×2ⁿ、右なら ÷2ⁿ。</li>
+<li><strong>AND は取り出す、OR は 1 にする、XOR は反転する</strong>。</li>
+<li>近い数どうしの引き算 → <strong>桁落ち</strong>。大きな数に極小の数を足す → <strong>情報落ち</strong>。</li>
+</ul>
+<h2 id="s1">1 2 進数：0 と 1 だけで数える</h2>
+<p><strong>何か</strong>：コンピュータの部品がもつ状態は「電気が流れる」「流れない」の二つなので、すべてを 1 と 0 で書く。0 か 1 の一つ分を<strong>ビット (bit)</strong>、8 ビットをまとめて<strong>バイト (byte)</strong> という。</p>
+<p><strong>身近な例</strong>：10 進数の 345 は、100 が 3 個、10 が 4 個、1 が 5 個という意味。各桁には決まった「額面」があり、これを<strong>重み（おもみ，weight）</strong>という。10 進数は左へ 1 桁で 10 倍、2 進数は 2 倍になる。この 10 や 2 が<strong>基数（きすう，base）</strong>。</p>
+<figure><svg viewBox="0 0 480 150" role="img" aria-label="1011 は 8 と 2 と 1 が一つずつで、合わせて 11"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><text x="100" y="20" text-anchor="middle" font-size="12.5" fill="var(--cds-text-secondary)">8</text><rect x="70" y="30" width="60" height="40" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="100" y="54.5" text-anchor="middle" font-size="20" font-weight="600" fill="var(--cds-text-primary)">1</text><text x="100" y="98" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-1)">8</text><text x="194" y="20" text-anchor="middle" font-size="12.5" fill="var(--cds-text-secondary)">4</text><rect x="164" y="30" width="60" height="40" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1.4"/><text x="194" y="54.5" text-anchor="middle" font-size="20" font-weight="600" fill="var(--cds-text-primary)">0</text><text x="194" y="98" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">0</text><text x="288" y="20" text-anchor="middle" font-size="12.5" fill="var(--cds-text-secondary)">2</text><rect x="258" y="30" width="60" height="40" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="288" y="54.5" text-anchor="middle" font-size="20" font-weight="600" fill="var(--cds-text-primary)">1</text><text x="288" y="98" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-1)">2</text><text x="382" y="20" text-anchor="middle" font-size="12.5" fill="var(--cds-text-secondary)">1</text><rect x="352" y="30" width="60" height="40" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="382" y="54.5" text-anchor="middle" font-size="20" font-weight="600" fill="var(--cds-text-primary)">1</text><text x="382" y="98" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-1)">1</text><text x="30" y="20" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">重み</text><text x="30" y="55" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">ビット</text><text x="30" y="98" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">値</text><text x="147" y="98" text-anchor="middle" font-size="12.5" fill="var(--cds-text-primary)">+</text><text x="241" y="98" text-anchor="middle" font-size="12.5" fill="var(--cds-text-primary)">+</text><text x="335" y="98" text-anchor="middle" font-size="12.5" fill="var(--cds-text-primary)">+</text><text x="240" y="134" text-anchor="middle" font-size="14" font-weight="600" fill="var(--cds-text-primary)">8 + 0 + 2 + 1 = 11</text></svg><figcaption>1011 は 8 と 2 と 1 が一つずつで、合わせて 11</figcaption></figure>
+<p>小数点の右は半分ずつ小さくなり、0.5、0.25、0.125 となる。したがって 1011.011 = 8 + 2 + 1 + 0.25 + 0.125 = <strong>11.375</strong>。</p>
+<p>2 進数の足し算も 10 進数と同じで、<strong>2 になったら桁が上がる</strong>だけ：1 + 1 = 10。</p>
+<blockquote>
+<p>消去法：右端の 1 桁を見れば選択肢を半分に絞れる。奇数の末尾は必ず 1、偶数は必ず 0。</p>
+</blockquote>
+<h2 id="s2">2 基数変換 (base conversion)：書き方が変わるだけで、数は同じ</h2>
+<h3>2.1 10 進数を 2 進数へ</h3>
+<p><strong>方法 1、重みを集める</strong>：45 から取れる最大の重みは 32、残り 13。次に 8、残り 5。次に 4、残り 1。最後に 1。32、8、4、1 を使い、16 と 2 は使わないので <strong>101101</strong>。</p>
+<p><strong>方法 2、2 で割り続ける</strong>：余りが「いちばん右の桁」になるので、余りは<strong>下から上へ</strong>読む。</p>
+<table>
+<thead>
+<tr>
+<th>計算</th>
+<th>商</th>
+<th>余り</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>45 ÷ 2</td>
+<td>22</td>
+<td>1（右端）</td>
+</tr>
+<tr>
+<td>22 ÷ 2</td>
+<td>11</td>
+<td>0</td>
+</tr>
+<tr>
+<td>11 ÷ 2</td>
+<td>5</td>
+<td>1</td>
+</tr>
+<tr>
+<td>5 ÷ 2</td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr>
+<td>2 ÷ 2</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1 ÷ 2</td>
+<td>0</td>
+<td>1（左端）</td>
+</tr>
+</tbody></table>
+<h3>2.2 小数を 2 進数へ</h3>
+<p>小数は逆に <strong>2 を掛け続ける</strong>。小数点の左に出てきた整数が次の桁になり、<strong>上から下へ</strong>読む。0.625 × 2 = 1.25（1 を取る）、0.25 × 2 = 0.5（0）、0.5 × 2 = 1.0（1）で <strong>0.101</strong>。つまり 0.5 + 0.125。</p>
+<p>0.1 で試すと 0.2、0.4、0.8、1.6、1.2、0.4……と 0.4 に戻り、いつまでも終わらない。<strong>循環小数（じゅんかんしょうすう，repeating decimal）</strong> 0.000110011… になる。10 進数で 1/3 を書き切れないのと同じで、<strong>2 進数では 0.1 を書き切れない</strong>。桁数には限りがあるので途中で切る。これが後で出てくる「丸め誤差」の原因である。</p>
+<p>ちょうど書き切れるのは、分母が 2、4、8、16…の数だけ。例えば 0.5、0.375（3/8）、0.8125（13/16）。</p>
+<h3>2.3 16 進数：2 進数の短縮形</h3>
+<p>2 進数は長くて読みにくいので、4 桁を 1 文字にまとめる。4 桁で 0〜15 を表せるが数字だけでは足りないため、10〜15 は A〜F を使う。</p>
+<figure><svg viewBox="0 0 480 150" role="img" aria-label="4 桁ずつ区切って 1 文字にする。3 桁ずつなら 8 進数"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><rect x="128" y="14" width="28" height="26" rx="0" fill="var(--cds-chart-categorical-1)" fill-opacity="0.22" stroke="var(--cds-chart-categorical-1)" stroke-width="1"/><text x="142" y="31.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="156" y="14" width="28" height="26" rx="0" fill="var(--cds-chart-categorical-1)" fill-opacity="0.22" stroke="var(--cds-chart-categorical-1)" stroke-width="1"/><text x="170" y="31.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="184" y="14" width="28" height="26" rx="0" fill="var(--cds-chart-categorical-1)" fill-opacity="0.22" stroke="var(--cds-chart-categorical-1)" stroke-width="1"/><text x="198" y="31.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">0</text><rect x="212" y="14" width="28" height="26" rx="0" fill="var(--cds-chart-categorical-1)" fill-opacity="0.22" stroke="var(--cds-chart-categorical-1)" stroke-width="1"/><text x="226" y="31.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="240" y="14" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="254" y="31.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">0</text><rect x="268" y="14" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="282" y="31.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="296" y="14" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="310" y="31.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="324" y="14" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="338" y="31.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">0</text><path d="M184 44L184 72" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M296 44L296 72" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><rect x="149" y="76" width="70" height="38" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="184" y="99.5" text-anchor="middle" font-size="18" font-weight="600" fill="var(--cds-text-primary)">D</text><rect x="261" y="76" width="70" height="38" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1.4"/><text x="296" y="99.5" text-anchor="middle" font-size="18" font-weight="600" fill="var(--cds-text-primary)">6</text><text x="140" y="64" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">8+4+1 = 13</text><text x="340" y="64" text-anchor="start" font-size="11.5" fill="var(--cds-text-secondary)">4+2 = 6</text><text x="240" y="140" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">11010110 = D6（16 進）</text></svg><figcaption>4 桁ずつ区切って 1 文字にする。3 桁ずつなら 8 進数</figcaption></figure>
+<p>区切りは<strong>小数点から両側へ</strong>。足りない分は 0 を補う。整数なら右端から区切り、101 1010 は 0101 1010 と見て 5A。</p>
+<p>16 進数の足し算は 16 で桁が上がる。3F + 1A は、F + A = 15 + 10 = 25 = 16 + 9 なので 9 を書いて 1 繰り上げ、3 + 1 + 1 = 5。答えは <strong>59</strong>。</p>
+<blockquote>
+<p>消去法：「2 進数で正確に表せる 10 進小数」を問われたら、0.1、0.2、0.3、0.6 のように分母に 5 が残るものを先に消す。</p>
+</blockquote>
+<h2 id="s3">3 補数 (complement)：負の数の書き方</h2>
+<p><strong>何を解決するか</strong>：コンピュータに「−」の記号はなく、0 と 1 しかない。まず思いつくのは左端を符号にする方法（0 が正、1 が負）で、この桁を<strong>符号ビット (sign bit)</strong> という。しかし符号の桁を変えただけでは、5 + (−5) を普通に足しても 0 にならず、引き算専用の回路が必要になる。</p>
+<p>これを解決するのが <strong>2 の補数 (two&#39;s complement)</strong>。<strong>身近な例</strong>：時計が 5 時のとき、3 時間戻すと 2 時、9 時間進めても 2 時。12 目盛りの輪の上では「−3」と「+9」は同じことになる。コンピュータの数も輪になっていて、4 ビットなら一周 16 目盛り。だから「−3」を「+13」、つまり 1101 と書ける。</p>
+<figure><svg viewBox="0 0 480 330" role="img" aria-label="4 ビットの数の輪：左半分は最上位が 1 で、負の数に使う"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><circle cx="240" cy="160" r="104" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><circle cx="240" cy="56" r="15" fill="var(--cds-chart-categorical-1)" fill-opacity=".13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"/><text x="240" y="60.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">0</text><text x="240" y="30" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">0000</text><circle cx="279.79907696596933" cy="63.91652861882618" r="15" fill="var(--cds-chart-categorical-1)" fill-opacity=".13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"/><text x="279.79907696596933" y="68.41652861882618" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">1</text><text x="293.57568053111254" y="40.20014264348758" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">0001</text><circle cx="313.53910524340097" cy="86.46089475659905" r="15" fill="var(--cds-chart-categorical-1)" fill-opacity=".13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"/><text x="313.53910524340097" y="90.96089475659905" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">2</text><text x="338.99494936611666" y="69.24769132100262" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">0010</text><circle cx="336.0834713811738" cy="120.20092303403067" r="15" fill="var(--cds-chart-categorical-1)" fill-opacity=".13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"/><text x="336.0834713811738" y="124.70092303403067" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">3</text><text x="369.34313455158014" y="112.72042006307797" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">0011</text><circle cx="344" cy="160" r="15" fill="var(--cds-chart-categorical-1)" fill-opacity=".13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"/><text x="344" y="164.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">4</text><text x="380" y="164" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">0100</text><circle cx="336.0834713811738" cy="199.79907696596933" r="15" fill="var(--cds-chart-categorical-1)" fill-opacity=".13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"/><text x="336.0834713811738" y="204.29907696596933" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">5</text><text x="369.34313455158014" y="215.27957993692203" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">0101</text><circle cx="313.53910524340097" cy="233.53910524340094" r="15" fill="var(--cds-chart-categorical-1)" fill-opacity=".13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"/><text x="313.53910524340097" y="238.03910524340094" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">6</text><text x="338.99494936611666" y="258.75230867899734" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">0110</text><circle cx="279.79907696596933" cy="256.0834713811738" r="15" fill="var(--cds-chart-categorical-1)" fill-opacity=".13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"/><text x="279.79907696596933" y="260.5834713811738" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">7</text><text x="293.5756805311126" y="287.7998573565124" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">0111</text><circle cx="240" cy="264" r="15" fill="var(--cds-chart-categorical-2)" fill-opacity=".13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"/><text x="240" y="268.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">−8</text><text x="240.00000000000003" y="298" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">1000</text><circle cx="200.20092303403067" cy="256.0834713811738" r="15" fill="var(--cds-chart-categorical-2)" fill-opacity=".13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"/><text x="200.20092303403067" y="260.5834713811738" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">−7</text><text x="186.42431946888746" y="287.79985735651246" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">1001</text><circle cx="166.46089475659906" cy="233.53910524340097" r="15" fill="var(--cds-chart-categorical-2)" fill-opacity=".13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"/><text x="166.46089475659906" y="238.03910524340097" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">−6</text><text x="141.00505063388334" y="258.7523086789974" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">1010</text><circle cx="143.9165286188262" cy="199.7990769659694" r="15" fill="var(--cds-chart-categorical-2)" fill-opacity=".13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"/><text x="143.9165286188262" y="204.2990769659694" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">−5</text><text x="110.6568654484199" y="215.27957993692212" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">1011</text><circle cx="136" cy="160.00000000000003" r="15" fill="var(--cds-chart-categorical-2)" fill-opacity=".13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"/><text x="136" y="164.50000000000003" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">−4</text><text x="100" y="164.00000000000003" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">1100</text><circle cx="143.9165286188262" cy="120.20092303403064" r="15" fill="var(--cds-chart-categorical-2)" fill-opacity=".13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"/><text x="143.9165286188262" y="124.70092303403064" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">−3</text><text x="110.65686544841986" y="112.72042006307794" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">1101</text><circle cx="166.46089475659903" cy="86.46089475659907" r="15" fill="var(--cds-chart-categorical-2)" fill-opacity=".13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"/><text x="166.46089475659903" y="90.96089475659907" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">−2</text><text x="141.00505063388334" y="69.24769132100265" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">1110</text><circle cx="200.2009230340306" cy="63.916528618826206" r="15" fill="var(--cds-chart-categorical-2)" fill-opacity=".13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"/><text x="200.2009230340306" y="68.4165286188262" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">−1</text><text x="186.42431946888735" y="40.20014264348761" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">1111</text><text x="240" y="146" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">+1 は時計回り</text><text x="240" y="166" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">−3 = 3 つ戻る</text><text x="240" y="186" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">= 13 進む</text><text x="240" y="326" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">7 に 1 を足すと −8 に飛ぶ：これがオーバフロー</text></svg><figcaption>4 ビットの数の輪：左半分は最上位が 1 で、負の数に使う</figcaption></figure>
+<p>これで<strong>引き算が足し算になる</strong>：5 − 3 = 5 + (−3) = 0101 + 1101 = 1 0010。あふれた桁を捨てると 0010 = 2。足し算の回路だけで済む。</p>
+<h3>3.1 求め方</h3>
+<p>−x は「一周の目盛り数 − x」、つまり 2ⁿ − x。手計算では<strong>全ビットを反転して 1 を足す</strong>のが早い。</p>
+<p>8 ビットの −20：20 = 0001 0100 → 反転 1110 1011 → 1 を足す → <strong>1110 1100</strong>（16 進で EC）。</p>
+<p>逆も同じ。1111 1011 は最上位が 1 なので負の数。反転して 1 を足すと 0000 0101 = 5 なので <strong>−5</strong>。</p>
+<h3>3.2 三つの書き方を区別する</h3>
+<table>
+<thead>
+<tr>
+<th>書き方</th>
+<th>−20（8 ビット）</th>
+<th>特徴</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>符号付き絶対値</td>
+<td>1001 0100</td>
+<td>符号ビットだけ変える。+0 と −0 がある</td>
+</tr>
+<tr>
+<td>1 の補数</td>
+<td>1110 1011</td>
+<td>反転だけ。これも 0 が二つある</td>
+</tr>
+<tr>
+<td><strong>2 の補数</strong></td>
+<td>1110 1100</td>
+<td>反転して 1 を足す。0 は一つ。試験ではふつうこれを使う</td>
+</tr>
+</tbody></table>
+<h3>3.3 表せる範囲</h3>
+<table>
+<thead>
+<tr>
+<th>ビット数</th>
+<th>符号なし</th>
+<th>2 の補数</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>4</td>
+<td>0〜15</td>
+<td>−8〜7</td>
+</tr>
+<tr>
+<td>8</td>
+<td>0〜255</td>
+<td>−128〜127</td>
+</tr>
+<tr>
+<td>16</td>
+<td>0〜65535</td>
+<td>−32768〜32767</td>
+</tr>
+</tbody></table>
+<p>負の側が一つ多いのは、0 が正の側の場所を一つ使うから。範囲を超えることを<strong>オーバフロー (overflow)</strong> という。走行距離計が一周するのに似ていて、8 ビットの 100 + 50 = 150 は 127 を超えるため −106 と読まれる。見分け方は、<strong>正 + 正が負になる、または負 + 負が正になる</strong>こと。</p>
+<blockquote>
+<p>消去法：2 の補数の問題では、符号付き絶対値と 1 の補数が選択肢に混ざることが多い。負の数なら最上位は必ず 1。元の数が偶数なら補数の末尾も 0。</p>
+</blockquote>
+<h2 id="s4">4 シフト演算 (shift operation)：ずらすだけで掛け算と割り算</h2>
+<p><strong>何か</strong>：全ビットをまとめて左か右へずらす。10 進数の 12 を左へ 1 桁ずらすと 120 で 10 倍。2 進数では左へ 1 桁で <strong>×2</strong>、右へ 1 桁で <strong>÷2</strong>。掛け算の回路よりずっと速い。</p>
+<p>ずらすと空きができる。その埋め方で二種類に分かれる。</p>
+<figure><svg viewBox="0 0 480 230" role="img" aria-label="同じビット列を右へ 2 ビット：上は符号なし、下は符号付き"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><text x="10" y="30" text-anchor="start" font-size="11.5" fill="var(--cds-text-secondary)">符号なし（元）</text><rect x="130" y="12" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="144" y="29.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="158" y="12" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="172" y="29.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">0</text><rect x="186" y="12" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="200" y="29.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="214" y="12" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="228" y="29.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="242" y="12" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="256" y="29.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">0</text><rect x="270" y="12" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="284" y="29.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="298" y="12" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="312" y="29.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">0</text><rect x="326" y="12" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="340" y="29.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">0</text><text x="364" y="30" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">180</text><path d="M242 42L298 62" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><rect x="130" y="66" width="28" height="26" rx="0" fill="var(--cds-chart-categorical-1)" fill-opacity="0.22" stroke="var(--cds-chart-categorical-1)" stroke-width="1"/><text x="144" y="83.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">0</text><rect x="158" y="66" width="28" height="26" rx="0" fill="var(--cds-chart-categorical-1)" fill-opacity="0.22" stroke="var(--cds-chart-categorical-1)" stroke-width="1"/><text x="172" y="83.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">0</text><rect x="186" y="66" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="200" y="83.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="214" y="66" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="228" y="83.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">0</text><rect x="242" y="66" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="256" y="83.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="270" y="66" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="284" y="83.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="298" y="66" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="312" y="83.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">0</text><rect x="326" y="66" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="340" y="83.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><text x="10" y="84" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">論理シフト</text><text x="364" y="84" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-1)">45（0 を補う）</text><path d="M10 108H470" fill="none" stroke="var(--cds-chart-axis)" stroke-width="0.8"/><text x="10" y="138" text-anchor="start" font-size="11.5" fill="var(--cds-text-secondary)">符号付き（元）</text><rect x="130" y="120" width="28" height="26" rx="0" fill="var(--cds-chart-categorical-2)" fill-opacity="0.22" stroke="var(--cds-chart-categorical-2)" stroke-width="1"/><text x="144" y="137.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="158" y="120" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="172" y="137.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">0</text><rect x="186" y="120" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="200" y="137.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="214" y="120" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="228" y="137.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="242" y="120" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="256" y="137.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">0</text><rect x="270" y="120" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="284" y="137.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="298" y="120" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="312" y="137.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">0</text><rect x="326" y="120" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="340" y="137.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">0</text><text x="364" y="138" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">−76</text><path d="M242 150L298 170" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><rect x="130" y="174" width="28" height="26" rx="0" fill="var(--cds-chart-categorical-2)" fill-opacity="0.22" stroke="var(--cds-chart-categorical-2)" stroke-width="1"/><text x="144" y="191.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="158" y="174" width="28" height="26" rx="0" fill="var(--cds-chart-categorical-2)" fill-opacity="0.22" stroke="var(--cds-chart-categorical-2)" stroke-width="1"/><text x="172" y="191.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="186" y="174" width="28" height="26" rx="0" fill="var(--cds-chart-categorical-2)" fill-opacity="0.22" stroke="var(--cds-chart-categorical-2)" stroke-width="1"/><text x="200" y="191.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="214" y="174" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="228" y="191.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">0</text><rect x="242" y="174" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="256" y="191.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="270" y="174" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="284" y="191.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="298" y="174" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="312" y="191.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">0</text><rect x="326" y="174" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="340" y="191.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><text x="10" y="192" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">算術シフト</text><text x="364" y="192" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-2)">−19（1 を補う）</text><text x="240" y="222" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">右へ 2 ビット = ÷4</text></svg><figcaption>同じビット列を右へ 2 ビット：上は符号なし、下は符号付き</figcaption></figure>
+<ul>
+<li><strong>論理シフト (logical shift)</strong>：全部をずらし、空きには <strong>0</strong> を入れる。符号なしの数に使う。180 ÷ 4 = 45。</li>
+<li><strong>算術シフト (arithmetic shift)</strong>：符号ビットは動かさず、右シフトの空きには<strong>符号ビットと同じ値</strong>を入れる。符号付きの数に使う。−76 ÷ 4 = −19 で、負のまま保てる。</li>
+</ul>
+<p>右シフトでは余りが消える。13（1101）を右へ 1 ビットずらすと 6.5 ではなく 6。左シフトで意味のある 1 が押し出されると<strong>あふれ (overflow)</strong> となり、結果は 2 倍にならない。</p>
+<p><strong>よく出る組合せ</strong>：x × 10 = x × 8 + x × 2 =「x を左へ 3 ビット」+「x を左へ 1 ビット」。「(x を左へ 2 ビット + x) を左へ 1 ビット」でもよい。</p>
+<blockquote>
+<p>消去法：「負の数」「符号付き」とあれば、右シフトの空きに 0 を入れる選択肢を消す。「符号なし」なら逆。</p>
+</blockquote>
+<h2 id="s5">5 論理演算 (logical operation)：0 と 1 の判断</h2>
+<p><strong>何か</strong>：1 を「はい」、0 を「いいえ」とみなし、「かつ」「または」「でない」を計算する。</p>
+<table>
+<thead>
+<tr>
+<th>演算</th>
+<th>日本語</th>
+<th>1 になるとき</th>
+<th>身近な例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AND（A・B）</td>
+<td>論理積（ろんりせき）</td>
+<td>両方とも 1</td>
+<td>券があり、<strong>かつ</strong>開場時刻を過ぎていれば入れる</td>
+</tr>
+<tr>
+<td>OR（A + B）</td>
+<td>論理和（ろんりわ）</td>
+<td>少なくとも一方が 1</td>
+<td>現金<strong>または</strong>カードがあれば払える</td>
+</tr>
+<tr>
+<td>NOT（A の上に横線）</td>
+<td>否定（ひてい）</td>
+<td>元が 0</td>
+<td>逆にする</td>
+</tr>
+<tr>
+<td>XOR（A ⊕ B）</td>
+<td>排他的論理和（はいたてきろんりわ）</td>
+<td>二つが<strong>異なる</strong></td>
+<td>階段の上下のスイッチ。どちらを押しても明かりが切り替わる</td>
+</tr>
+<tr>
+<td>NAND / NOR</td>
+<td>否定論理積 / 否定論理和</td>
+<td>AND / OR の結果の逆</td>
+<td></td>
+</tr>
+</tbody></table>
+<p>すべての入力の組を並べた表を<strong>真理値表 (truth table)</strong> という。</p>
+<table>
+<thead>
+<tr>
+<th>A</th>
+<th>B</th>
+<th>AND</th>
+<th>OR</th>
+<th>XOR</th>
+<th>NAND</th>
+<th>NOR</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody></table>
+<h3>5.1 マスク (mask)：狙った桁だけ変える</h3>
+<p><strong>身近な例</strong>：塗装のとき、塗りたくない所をテープで覆う。覆い役のビット列（マスク）とデータを演算すると、狙った桁だけを変えられる。</p>
+<figure><svg viewBox="0 0 480 200" role="img" aria-label="00001111 をマスクにして、下位 4 ビットに三つの操作をする"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><text x="12" y="28" text-anchor="start" font-size="11.5" fill="var(--cds-text-secondary)">データ</text><rect x="130" y="10" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="144" y="27.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="158" y="10" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="172" y="27.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">0</text><rect x="186" y="10" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="200" y="27.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="214" y="10" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="228" y="27.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="242" y="10" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="256" y="27.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">0</text><rect x="270" y="10" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="284" y="27.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="298" y="10" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="312" y="27.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="326" y="10" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="340" y="27.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">0</text><text x="12" y="60" text-anchor="start" font-size="11.5" fill="var(--cds-text-secondary)">マスク</text><rect x="130" y="42" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="144" y="59.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">0</text><rect x="158" y="42" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="172" y="59.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">0</text><rect x="186" y="42" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="200" y="59.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">0</text><rect x="214" y="42" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="228" y="59.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">0</text><rect x="242" y="42" width="28" height="26" rx="0" fill="var(--cds-chart-categorical-1)" fill-opacity="0.22" stroke="var(--cds-chart-categorical-1)" stroke-width="1"/><text x="256" y="59.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="270" y="42" width="28" height="26" rx="0" fill="var(--cds-chart-categorical-1)" fill-opacity="0.22" stroke="var(--cds-chart-categorical-1)" stroke-width="1"/><text x="284" y="59.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="298" y="42" width="28" height="26" rx="0" fill="var(--cds-chart-categorical-1)" fill-opacity="0.22" stroke="var(--cds-chart-categorical-1)" stroke-width="1"/><text x="312" y="59.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="326" y="42" width="28" height="26" rx="0" fill="var(--cds-chart-categorical-1)" fill-opacity="0.22" stroke="var(--cds-chart-categorical-1)" stroke-width="1"/><text x="340" y="59.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><path d="M12 78H470" fill="none" stroke="var(--cds-chart-axis)" stroke-width="0.8"/><text x="12" y="106" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">AND</text><rect x="130" y="88" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="144" y="105.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">0</text><rect x="158" y="88" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="172" y="105.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">0</text><rect x="186" y="88" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="200" y="105.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">0</text><rect x="214" y="88" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="228" y="105.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">0</text><rect x="242" y="88" width="28" height="26" rx="0" fill="var(--cds-chart-categorical-1)" fill-opacity="0.22" stroke="var(--cds-chart-categorical-1)" stroke-width="1"/><text x="256" y="105.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">0</text><rect x="270" y="88" width="28" height="26" rx="0" fill="var(--cds-chart-categorical-1)" fill-opacity="0.22" stroke="var(--cds-chart-categorical-1)" stroke-width="1"/><text x="284" y="105.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="298" y="88" width="28" height="26" rx="0" fill="var(--cds-chart-categorical-1)" fill-opacity="0.22" stroke="var(--cds-chart-categorical-1)" stroke-width="1"/><text x="312" y="105.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="326" y="88" width="28" height="26" rx="0" fill="var(--cds-chart-categorical-1)" fill-opacity="0.22" stroke="var(--cds-chart-categorical-1)" stroke-width="1"/><text x="340" y="105.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">0</text><text x="362" y="106" text-anchor="start" font-size="11.5" fill="var(--cds-text-primary)">下位 4 ビット抽出</text><text x="12" y="142" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">OR</text><rect x="130" y="124" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="144" y="141.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="158" y="124" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="172" y="141.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">0</text><rect x="186" y="124" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="200" y="141.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="214" y="124" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="228" y="141.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="242" y="124" width="28" height="26" rx="0" fill="var(--cds-chart-categorical-2)" fill-opacity="0.22" stroke="var(--cds-chart-categorical-2)" stroke-width="1"/><text x="256" y="141.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="270" y="124" width="28" height="26" rx="0" fill="var(--cds-chart-categorical-2)" fill-opacity="0.22" stroke="var(--cds-chart-categorical-2)" stroke-width="1"/><text x="284" y="141.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="298" y="124" width="28" height="26" rx="0" fill="var(--cds-chart-categorical-2)" fill-opacity="0.22" stroke="var(--cds-chart-categorical-2)" stroke-width="1"/><text x="312" y="141.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="326" y="124" width="28" height="26" rx="0" fill="var(--cds-chart-categorical-2)" fill-opacity="0.22" stroke="var(--cds-chart-categorical-2)" stroke-width="1"/><text x="340" y="141.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><text x="362" y="142" text-anchor="start" font-size="11.5" fill="var(--cds-text-primary)">下位を 1 にする</text><text x="12" y="178" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">XOR</text><rect x="130" y="160" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="144" y="177.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="158" y="160" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="172" y="177.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">0</text><rect x="186" y="160" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="200" y="177.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="214" y="160" width="28" height="26" rx="0" fill="none" fill-opacity="0.22" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="228" y="177.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="242" y="160" width="28" height="26" rx="0" fill="var(--cds-chart-categorical-3)" fill-opacity="0.22" stroke="var(--cds-chart-categorical-3)" stroke-width="1"/><text x="256" y="177.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><rect x="270" y="160" width="28" height="26" rx="0" fill="var(--cds-chart-categorical-3)" fill-opacity="0.22" stroke="var(--cds-chart-categorical-3)" stroke-width="1"/><text x="284" y="177.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">0</text><rect x="298" y="160" width="28" height="26" rx="0" fill="var(--cds-chart-categorical-3)" fill-opacity="0.22" stroke="var(--cds-chart-categorical-3)" stroke-width="1"/><text x="312" y="177.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">0</text><rect x="326" y="160" width="28" height="26" rx="0" fill="var(--cds-chart-categorical-3)" fill-opacity="0.22" stroke="var(--cds-chart-categorical-3)" stroke-width="1"/><text x="340" y="177.5" text-anchor="middle" font-size="13" fill="var(--cds-text-primary)">1</text><text x="362" y="178" text-anchor="start" font-size="11.5" fill="var(--cds-text-primary)">下位を反転</text></svg><figcaption>00001111 をマスクにして、下位 4 ビットに三つの操作をする</figcaption></figure>
+<ul>
+<li>一部を<strong>取り出し</strong>、残りを 0 にする：<strong>AND</strong></li>
+<li>一部を <strong>1 にする</strong>：<strong>OR</strong></li>
+<li>一部を<strong>反転する</strong>：<strong>XOR</strong></li>
+</ul>
+<p>XOR には、<strong>同じ値で 2 回演算すると元に戻る</strong>という性質もある。簡単な暗号や RAID 5 のデータ復元はこれを使う。</p>
+<h3>5.2 式を簡単にする規則</h3>
+<ul>
+<li><strong>ド・モルガンの法則 (De Morgan&#39;s laws)</strong>：「(A かつ B) でない」=「A でない、または B でない」。<strong>横線を切ると、AND と OR が入れ替わる</strong>。NOT (A AND B) = NOT A OR NOT B、NOT (A OR B) = NOT A AND NOT B。</li>
+<li><strong>分配法則 (distributive law)</strong>：A・(B + C) = A・B + A・C。</li>
+<li><strong>吸収法則 (absorption law)</strong>：A + A・B = A。</li>
+<li>XOR を分解すると：A ⊕ B =（A かつ B でない）または（A でない かつ B）。</li>
+</ul>
+<p>忘れたら真理値表を書き、4 通りを代入すれば確実に判定できる。</p>
+<h3>5.3 加算器 (adder)：判断から足し算を作る</h3>
+<p>1 桁どうしを足すと、和の桁は二つが異なるときだけ 1 なので XOR。桁上がりは両方 1 のときだけなので AND になる。</p>
+<figure><svg viewBox="0 0 480 170" role="img" aria-label="半加算器：XOR と AND が一つずつで 1 桁の足し算ができる"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><text x="40" y="45" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">A</text><text x="40" y="105" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">B</text><rect x="200" y="24" width="100" height="46" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="250" y="43" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">XOR</text><text x="250" y="60" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">違えば 1</text><rect x="200" y="100" width="100" height="46" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="250" y="119" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">AND</text><text x="250" y="136" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">両方 1 なら 1</text><path d="M52 40H196" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M52 100H100V56H196" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M130 40V114H196" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M100 100V134H196" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><circle cx="130" cy="40" r="3.5" fill="var(--cds-chart-axis)"/><circle cx="100" cy="100" r="3.5" fill="var(--cds-chart-axis)"/><path d="M301 47L350 47" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M301 123L350 123" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><text x="358" y="51" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">和（この桁）</text><text x="358" y="127" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">桁上がり</text><text x="240" y="166" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">1 + 1 → 和 0、桁上がり 1、つまり 10</text></svg><figcaption>半加算器：XOR と AND が一つずつで 1 桁の足し算ができる</figcaption></figure>
+<p>これが<strong>半加算器 (half adder)</strong>。下の桁からの桁上がりも受け取れるようにしたものが<strong>全加算器 (full adder)</strong> で、つないでいけば何桁でも足せる。</p>
+<blockquote>
+<p>消去法：OR は「論理和」だが足し算ではない。1 OR 1 = 1 で、桁上がりはしない。回路図に XOR と AND が一つずつあれば半加算器。</p>
+</blockquote>
+<h2 id="s6">6 浮動小数点 (floating point) と誤差</h2>
+<h3>6.1 小数点が動く書き方</h3>
+<p><strong>何を解決するか</strong>：とても大きな数も小さな数も、決まった桁数で持ちたい。そこで 123000 を 1.23 × 10⁵ と書くのと同じように、「1.23」と「5」だけを記録する。</p>
+<figure><svg viewBox="0 0 480 130" role="img" aria-label="単精度 32 ビット：符号・指数・仮数。例は 5.75 = 1.0111 × 2²"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><rect x="10" y="24" width="40" height="44" rx="0" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.4"/><text x="30" y="50.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">0</text><rect x="50" y="24" width="130" height="44" rx="0" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="115" y="50.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">10000001</text><rect x="180" y="24" width="290" height="44" rx="0" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="325" y="50.5" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">0111 0000 0000 0000 0000 000</text><text x="30" y="16" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">1 桁</text><text x="115" y="16" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">8 桁</text><text x="325" y="16" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">23 桁</text><text x="30" y="88" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">符号部</text><text x="115" y="88" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">指数部</text><text x="325" y="88" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">仮数部</text><text x="30" y="108" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">正</text><text x="115" y="108" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">2 + 127 = 129</text><text x="325" y="108" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">1. より後ろの 0111</text></svg><figcaption>単精度 32 ビット：符号・指数・仮数。例は 5.75 = 1.0111 × 2²</figcaption></figure>
+<ul>
+<li><strong>符号部 (sign)</strong>：正か負か。1 ビット。</li>
+<li><strong>指数部 (exponent)</strong>：小数点を何桁動かすか。<strong>表せる範囲の広さ</strong>を決める。単精度では 8 ビットで、127 を足して記録する（<strong>バイアス (bias)</strong>）。こうすると負の指数も持てる。</li>
+<li><strong>仮数部 (mantissa)</strong>：有効数字。<strong>精度</strong>を決める。23 ビットで、先頭の 1 はいつも 1 なので省略する。</li>
+</ul>
+<p>「1.xxx × 2 の何乗」の形にそろえることを<strong>正規化 (normalization)</strong> という。仮数部を無駄なく使うためである。例：0.000101 = 1.01 × 2⁻⁴。</p>
+<h3>6.2 四つの誤差</h3>
+<p>桁数に限りがあるので誤差が出る。試験では現象の説明から名前を選ぶ。</p>
+<figure><svg viewBox="0 0 480 170" role="img" aria-label="消え方は二つ：引き算で有効数字が減る、足し算で小さい方が消える"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><text x="120" y="18" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">桁落ち（引き算）</text><text x="170" y="48" text-anchor="end" font-size="16" fill="var(--cds-text-primary)">1.2345</text><text x="170" y="72" text-anchor="end" font-size="16" fill="var(--cds-text-primary)">− 1.2344</text><path d="M60 82H190" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6"/><text x="170" y="106" text-anchor="end" font-size="16" font-weight="600" fill="var(--cds-chart-status-critical)">0.0001</text><text x="120" y="136" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">有効数字 5 桁が</text><text x="120" y="153" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">1 桁だけになる</text><path d="M240 10V160" fill="none" stroke="var(--cds-chart-axis)" stroke-width="0.8"/><text x="360" y="18" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">情報落ち（足し算）</text><text x="430" y="48" text-anchor="end" font-size="16" fill="var(--cds-text-primary)">10000</text><text x="430" y="72" text-anchor="end" font-size="16" fill="var(--cds-text-primary)">+ 0.0001</text><path d="M300 82H450" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6"/><text x="430" y="106" text-anchor="end" font-size="16" font-weight="600" fill="var(--cds-chart-status-critical)">10000</text><text x="360" y="136" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">5 桁しか持てないとき</text><text x="360" y="153" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">小さい方は消える</text></svg><figcaption>消え方は二つ：引き算で有効数字が減る、足し算で小さい方が消える</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>名前</th>
+<th>何が起きるか</th>
+<th>例</th>
+<th>避け方</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>丸め誤差</strong>（まるめごさ，rounding error）</td>
+<td>桁に収まらず、四捨五入や切捨てをする</td>
+<td>0.1 を 2 進数で持つ</td>
+<td>桁数を増やす（倍精度）</td>
+</tr>
+<tr>
+<td><strong>桁落ち</strong>（けたおち，cancellation）</td>
+<td><strong>ほぼ等しい</strong>数の引き算で、有効数字がほとんどなくなる</td>
+<td>1.2345 − 1.2344 = 0.0001</td>
+<td>その引き算をしない式に直す</td>
+</tr>
+<tr>
+<td><strong>情報落ち</strong>（じょうほうおち，loss of trailing digits）</td>
+<td><strong>非常に大きい</strong>数と<strong>非常に小さい</strong>数の足し算で、小さい方が反映されない</td>
+<td>100 億 + 0.0000000001</td>
+<td>小さい数から足す</td>
+</tr>
+<tr>
+<td><strong>打切り誤差</strong>（うちきりごさ，truncation error）</td>
+<td>無限に続く計算を<strong>途中でやめる</strong></td>
+<td>級数を 5 項目までで止める</td>
+<td>項を増やす</td>
+</tr>
+</tbody></table>
+<p>ほかに、結果の絶対値が大きすぎて表せないのが<strong>オーバフロー (overflow)</strong>、0 に近すぎて表せないのが<strong>アンダフロー (underflow)</strong>。</p>
+<blockquote>
+<p>消去法：キーワードを拾う。「ほぼ等しい」「減算」→ 桁落ち。「絶対値が非常に小さい」「加える」→ 情報落ち。「途中で打ち切る」→ 打切り誤差。「切り捨て」は丸め誤差なので、「切」の字に引っかからないこと。</p>
+</blockquote>
+<h2 id="s7">7 科目B：擬似言語の記法</h2>
+<p><strong>何か</strong>：科目B は特定のプログラム言語ではなく、IPA が決めた<strong>擬似言語（ぎじげんご，pseudo-code）</strong>で出題される。まず短い例を一つ見てみる。</p>
+<pre><code class="language-text">○整数型: countOnes(整数型: n)
+  整数型: cnt ← 0
+  while (n &gt; 0)
+    cnt ← cnt + (n mod 2)
+    n ← n ÷ 2 の商
+  endwhile
+  return cnt
+</code></pre>
+<p>読み方：整数 n を受け取り、整数を返す関数。n が 0 より大きい間、2 で割った余り（いちばん右の桁）を cnt に足し、n を 2 で割る（右へ 1 ビットずらす）。つまり <strong>n を 2 進数にしたときの 1 の個数</strong>を数えている。n = 13（1101）で追ってみる。</p>
+<table>
+<thead>
+<tr>
+<th>周回</th>
+<th>n mod 2</th>
+<th>cnt</th>
+<th>新しい n</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>6</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0</td>
+<td>1</td>
+<td>3</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1</td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr>
+<td>4</td>
+<td>1</td>
+<td>3</td>
+<td>0 で終了</td>
+</tr>
+</tbody></table>
+<p>このように 1 周 1 行で変数を書き出すことを<strong>トレース (trace)</strong> といい、科目B でいちばん確実な解き方である。以下は記法の細かい決まり。忘れたら戻って確認すればよい。</p>
+
 <p>科目B のアルゴリズム 16 問は、すべて IPA が定めた擬似言語で書かれています。文法は多くありません。つまずきやすいのは、配列の要素番号が 1 から始まること、÷ の意味、演算子の優先順位、そしてループの境界です。「宣言 → 演算 → 制御 → 配列 → 関数」の順に見ていきます。</p>
 <p><strong>① 宣言と代入</strong></p>
 <pre><code>整数型: x, y          // 整数
@@ -131,8 +429,168 @@ endfor</code></pre>
 <p>「○」で始まる行が定義です。return すると関数はすぐに終わります。再帰では、局所変数は呼び出しごとに別々に用意されますが、大域変数は共有されます。</p>
 <p><strong>⑥ トレース (trace) のやり方</strong></p>
 <ol><li><p>メモ用紙に変数表を書きます。1 列に 1 変数、1 行にループ 1 回分です。</p></li><li><p>値が変わったときだけ新しい値を書き、ループ条件の判定結果は毎回書きます。</p></li><li><p>2〜3 周したら規則性を探します（例えば「2進数に含まれる 1 の個数を数えている」など）。見つけた規則で選択肢を検算します。</p></li><li><p>空欄の問題は選択肢を順に当てはめ、問題文の例の入力で動かしてみます。科目B は 1 問平均 5 分です。暗算より表を書くほうが確実です。</p></li></ol>
-<h2 id="7-易混点速查">7. 混同しやすい用語の早見表</h2>
-<table><thead><tr><th>混同しやすい 2 つ</th><th>違い</th></tr></thead><tbody><tr><td>1の補数 vs 2の補数</td><td>反転するだけ vs 反転して +1。FE では断りがなければ 2の補数</td></tr><tr><td>論理シフト vs 算術シフト</td><td>符号ビットも一緒にずらして 0 を入れる vs 符号ビットは動かさず、右シフトでは符号ビットの値を入れる</td></tr><tr><td>AND / OR / XOR マスク</td><td>取り出す（ほかは 0）/ 1 にする / 反転する</td></tr><tr><td>桁落ち vs 情報落ち</td><td>近い値どうしの<strong>引き算</strong> vs 大きさがかけ離れた数の<strong>足し算</strong></td></tr><tr><td>丸め誤差 vs 打切り誤差</td><td>1 つの値が桁数に収まらない vs 無限に続く計算を途中でやめる</td></tr><tr><td>オーバフロー vs アンダフロー</td><td>絶対値が大きすぎる vs 小さすぎる（0 に近い）</td></tr><tr><td>while vs do…while</td><td>前判定（0 回のこともある）vs 後判定（少なくとも 1 回）</td></tr><tr><td>÷ vs mod</td><td>商 vs 余り。整数の割り算になるのは「の商」とあるとき</td></tr><tr><td>手続 vs 関数</td><td>戻り値なし vs 戻り値あり（○ の後に型を書く）</td></tr><tr><td>配列 a[1]</td><td>1 番目の要素（2 番目ではない）</td></tr></tbody></table>
-<p>必ず覚える公式は 3 つだけです。2の補数 = 2ⁿ − x、n ビットの 2の補数の範囲 = −2ⁿ⁻¹〜2ⁿ⁻¹−1、左/右へ n ビットシフト = ×/÷ 2ⁿ。</p>
+
+<h2 id="s8">日英用語集</h2>
+<table>
+<thead>
+<tr>
+<th>日本語</th>
+<th>読み</th>
+<th>英語</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>基数変換</td>
+<td>きすうへんかん</td>
+<td>base conversion</td>
+<td>別の基数の書き方に直す</td>
+</tr>
+<tr>
+<td>重み</td>
+<td>おもみ</td>
+<td>weight</td>
+<td>各桁の額面</td>
+</tr>
+<tr>
+<td>循環小数</td>
+<td>じゅんかんしょうすう</td>
+<td>repeating decimal</td>
+<td>同じ並びが無限に続く小数</td>
+</tr>
+<tr>
+<td>補数</td>
+<td>ほすう</td>
+<td>complement</td>
+<td>負の数を表す仕組み</td>
+</tr>
+<tr>
+<td>符号ビット</td>
+<td>ふごうビット</td>
+<td>sign bit</td>
+<td>正負を示す最上位ビット</td>
+</tr>
+<tr>
+<td>論理シフト</td>
+<td>ろんりシフト</td>
+<td>logical shift</td>
+<td>空きに 0 を入れてずらす</td>
+</tr>
+<tr>
+<td>算術シフト</td>
+<td>さんじゅつシフト</td>
+<td>arithmetic shift</td>
+<td>符号を保ってずらす</td>
+</tr>
+<tr>
+<td>論理積 / 論理和</td>
+<td>ろんりせき / ろんりわ</td>
+<td>AND / OR</td>
+<td>かつ / または</td>
+</tr>
+<tr>
+<td>排他的論理和</td>
+<td>はいたてきろんりわ</td>
+<td>XOR</td>
+<td>異なるとき 1</td>
+</tr>
+<tr>
+<td>真理値表</td>
+<td>しんりちひょう</td>
+<td>truth table</td>
+<td>全入力の結果の表</td>
+</tr>
+<tr>
+<td>半加算器 / 全加算器</td>
+<td>はんかさんき / ぜんかさんき</td>
+<td>half / full adder</td>
+<td>1 桁の足し算回路</td>
+</tr>
+<tr>
+<td>浮動小数点数</td>
+<td>ふどうしょうすうてんすう</td>
+<td>floating-point number</td>
+<td>指数と仮数で表す数</td>
+</tr>
+<tr>
+<td>仮数部 / 指数部</td>
+<td>かすうぶ / しすうぶ</td>
+<td>mantissa / exponent</td>
+<td>有効数字 / 小数点の位置</td>
+</tr>
+<tr>
+<td>丸め誤差</td>
+<td>まるめごさ</td>
+<td>rounding error</td>
+<td>桁に収めるための誤差</td>
+</tr>
+<tr>
+<td>桁落ち</td>
+<td>けたおち</td>
+<td>cancellation</td>
+<td>有効数字が減る</td>
+</tr>
+<tr>
+<td>情報落ち</td>
+<td>じょうほうおち</td>
+<td>loss of trailing digits</td>
+<td>小さい数が消える</td>
+</tr>
+<tr>
+<td>打切り誤差</td>
+<td>うちきりごさ</td>
+<td>truncation error</td>
+<td>計算を途中でやめた誤差</td>
+</tr>
+</tbody></table>
+<h2 id="s9">混同しやすい用語の早見表</h2>
+<table>
+<thead>
+<tr>
+<th>混同しやすいもの</th>
+<th>一言で区別</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1 の補数 と 2 の補数</td>
+<td>反転だけ / 反転して 1 を足す</td>
+</tr>
+<tr>
+<td>論理シフト と 算術シフト</td>
+<td>空きに 0 / 右シフトは符号ビットを入れる</td>
+</tr>
+<tr>
+<td>AND と OR と XOR</td>
+<td>取り出す / 1 にする / 反転する</td>
+</tr>
+<tr>
+<td>指数部 と 仮数部</td>
+<td>範囲の広さ / 精度</td>
+</tr>
+<tr>
+<td>桁落ち と 情報落ち</td>
+<td>近い数の引き算 / 大小差が大きい足し算</td>
+</tr>
+<tr>
+<td>丸め誤差 と 打切り誤差</td>
+<td>桁に収まらない / 計算を途中でやめる</td>
+</tr>
+<tr>
+<td>オーバフロー と アンダフロー</td>
+<td>絶対値が大きすぎる / 0 に近すぎる</td>
+</tr>
+<tr>
+<td>while と do…while</td>
+<td>先に判定（0 回もある） / 先に 1 回実行</td>
+</tr>
+<tr>
+<td>÷ と mod</td>
+<td>商 / 余り</td>
+</tr>
+<tr>
+<td>手続 と 関数</td>
+<td>戻り値なし / 戻り値あり</td>
+</tr>
+</tbody></table>
 <p class="top"><a href="../../app/index.html#ch-1">読み終わったら、第 1 章の問題へ</a> · 次へ：<a href="01-2-applied-math.html">基礎理論 ②：応用数学（確率・統計・待ち行列）</a></p>
 </body></html>
