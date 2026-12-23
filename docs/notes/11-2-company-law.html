@@ -1,0 +1,606 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>经营战略 ②：組織・会計・データ分析・法務・標準化</title>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--muted:#666;--bd:#ccc;--code:#f4f4f4;--acc:#2b6cb0;
+--cds-text-primary:#1a1a1a;--cds-text-secondary:#666;--cds-chart-axis:#777;--cds-chart-grid:#e2e2e2;--cds-chart-categorical-1:#2b6cb0;--cds-chart-categorical-2:#c05621;--cds-chart-categorical-3:#2f855a;--cds-chart-status-critical:#c53030;--cds-chart-status-good:#2f855a;--cds-chart-status-warning:#b7791f;--cds-chart-reference-tint:#f2f4f7}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1b1b;--fg:#eee;--muted:#aaa;--bd:#555;--code:#262626;--acc:#63b3ed;
+--cds-text-primary:#eee;--cds-text-secondary:#aaa;--cds-chart-axis:#999;--cds-chart-grid:#3a3a3a;--cds-chart-categorical-1:#63b3ed;--cds-chart-categorical-2:#f6ad55;--cds-chart-categorical-3:#68d391;--cds-chart-status-critical:#fc8181;--cds-chart-status-good:#68d391;--cds-chart-status-warning:#f6e05e;--cds-chart-reference-tint:#252a31}}
+html{background:var(--bg)}body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans CJK SC",sans-serif;max-width:780px;margin:0 auto;padding:16px;line-height:1.7;color:var(--fg);background:var(--bg)}
+a{color:var(--acc)}h1{font-size:1.5em;line-height:1.35}h2{margin-top:1.8em;border-bottom:1px solid var(--bd);padding-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:10px 0;display:block;overflow-x:auto}td,th{border:1px solid var(--bd);padding:6px 8px;text-align:left;font-size:14px;vertical-align:top}th{background:var(--code)}
+pre{background:var(--code);padding:10px;border-radius:8px;overflow:auto;font-size:13px}code{font-family:ui-monospace,Menlo,Consolas,monospace}
+figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{font-size:12px;color:var(--muted);text-align:center}
+.top{font-size:13px;color:var(--muted)}.math{overflow-x:auto;padding:6px 0}
+figure svg{max-width:620px;margin:0 auto}blockquote{margin:14px 0;padding:2px 14px;border-left:4px solid var(--acc);background:var(--code)}
+code{overflow-wrap:anywhere}
+</style></head><body>
+<p class="top"><a href="../app/index.html#learn">← 学习目录</a> · <a href="ja/11-2-company-law.html" lang="ja">日本語</a></p>
+<h1>经营战略 ②：組織・会計・データ分析・法務・標準化</h1>
+<p>这份讲公司内部的三件事：怎么组织人、怎么看数字、要守哪些法律。计算题集中在第 3、4 节，法律题集中在第 5〜7 节，两边都是记住少数规则就能拿分的地方。</p>
+<h2 id="s0">核心记忆（先背这几条）</h2>
+<ul>
+<li>组织：<strong>職能別按工种分，事業部制按产品分且自负盈亏，マトリックス有两个上司</strong>。</li>
+<li><strong>損益分岐点 = 固定費 ÷ (1 − 変動費率)</strong>。</li>
+<li>利润从上到下：売上総利益 → 営業利益 → 経常利益 → 税引前当期純利益 → 当期純利益。</li>
+<li>パレート図找重点，特性要因図找原因，管理図看异常，散布図看相关。</li>
+<li>著作权：<strong>不用申请，保护程序和手册，不保护编程语言、规约、算法</strong>。</li>
+<li>产业财产权四种都要申请：特許 20 年、実用新案 10 年、意匠 25 年、商標 10 年（可续）。</li>
+<li><strong>派遣由用人方指挥，請負由承包方自己指挥</strong>。</li>
+<li>2026 年 1 月起，下請法改名为<strong>中小受託取引適正化法（取適法）</strong>。</li>
+</ul>
+<h2 id="s1">1 組織和人</h2>
+<h3>1.1 公司为什么存在</h3>
+<p><strong>MVV</strong>：ミッション (mission) 是使命，ビジョン (vision) 是将来的样子，バリュー (value) 是行为准则。公司还要对员工、顾客、社会等<strong>ステークホルダ (stakeholder)</strong> 负责，这叫 <strong>CSR (corporate social responsibility)</strong>；把经营信息公开叫<strong>ディスクロージャー (disclosure)</strong>；<strong>SDGs</strong> 是联合国的可持续发展目标。</p>
+<p>决策循环有两种：<strong>PDCA</strong> 适合有计划的持续改进；<strong>OODA</strong>（观察 observe → 判断 orient → 决定 decide → 行动 act）适合情况变化快的时候。</p>
+<h3>1.2 组织形态</h3>
+<figure><svg viewBox="0 0 480 285" role="img" aria-label="四种组织：按工种、按产品、两条线、临时组队"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><text x="115" y="16" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">職能別</text><rect x="80" y="26" width="70" height="24" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1.4"/><text x="115" y="42.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">社長</text><path d="M115 51V60H45V68" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><rect x="14" y="68" width="62" height="26" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="45" y="85.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">営業</text><path d="M115 51V60H115V68" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><rect x="84" y="68" width="62" height="26" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="115" y="85.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">製造</text><path d="M115 51V60H185V68" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><rect x="154" y="68" width="62" height="26" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="185" y="85.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">経理</text>0<text x="360" y="16" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">事業部制</text><rect x="325" y="26" width="70" height="24" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1.4"/><text x="360" y="42.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">社長</text><path d="M360 51V60H290V68" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><rect x="259" y="68" width="62" height="26" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="290" y="85.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">家電</text><path d="M360 51V60H360V68" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><rect x="329" y="68" width="62" height="26" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="360" y="85.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">食品</text><path d="M360 51V60H430V68" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><rect x="399" y="68" width="62" height="26" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="430" y="85.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">海外</text><rect x="259" y="98" width="62" height="22" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="0.8"/><text x="290" y="113.5" text-anchor="middle" font-size="10.5" fill="var(--cds-text-primary)">营・产・账</text><rect x="329" y="98" width="62" height="22" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="0.8"/><text x="360" y="113.5" text-anchor="middle" font-size="10.5" fill="var(--cds-text-primary)">营・产・账</text><rect x="399" y="98" width="62" height="22" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="0.8"/><text x="430" y="113.5" text-anchor="middle" font-size="10.5" fill="var(--cds-text-primary)">营・产・账</text><path d="M10 136H470" fill="none" stroke="var(--cds-chart-axis)" stroke-width="0.8"/><text x="115" y="156" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">マトリックス</text><rect x="90" y="166" width="60" height="24" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="120" y="182.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">営業</text><rect x="160" y="166" width="60" height="24" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="190" y="182.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">製造</text><rect x="14" y="198" width="62" height="26" rx="7" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.4"/><text x="45" y="215.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">案件A</text><rect x="14" y="232" width="62" height="26" rx="7" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.4"/><text x="45" y="249.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">案件B</text><circle cx="120" cy="211" r="9" fill="none" fill-opacity=".13" stroke="var(--cds-chart-axis)" stroke-width="1.5"/><path d="M120 190V202" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="1.6"/><path d="M76 211H111" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.6"/><circle cx="120" cy="245" r="9" fill="none" fill-opacity=".13" stroke="var(--cds-chart-axis)" stroke-width="1.5"/><path d="M120 220V236" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="1.6"/><path d="M76 245H111" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.6"/><circle cx="190" cy="211" r="9" fill="none" fill-opacity=".13" stroke="var(--cds-chart-axis)" stroke-width="1.5"/><path d="M190 190V202" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="1.6"/><path d="M129 211H181" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.6"/><circle cx="190" cy="245" r="9" fill="none" fill-opacity=".13" stroke="var(--cds-chart-axis)" stroke-width="1.5"/><path d="M190 220V236" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="1.6"/><path d="M129 245H181" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.6"/><text x="130" y="276" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">○ 的人有两个上司</text><text x="360" y="156" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">プロジェクト</text><rect x="300" y="176" width="120" height="74" rx="7" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.4" stroke-dasharray="5 4"/><circle cx="328" cy="205" r="10" fill="var(--cds-chart-categorical-1)" fill-opacity=".13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"/><circle cx="360" cy="205" r="10" fill="var(--cds-chart-categorical-2)" fill-opacity=".13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"/><circle cx="392" cy="205" r="10" fill="var(--cds-chart-categorical-3)" fill-opacity=".13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.5"/><text x="360" y="238" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">各部门抽人</text><text x="360" y="276" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">做完就解散</text></svg><figcaption>四种组织：按工种、按产品、两条线、临时组队</figcaption></figure>
+<ul>
+<li><strong>職能別組織 (functional organization)</strong>：按销售、开发、人事等工种分。专业性强，跨部门协调慢。</li>
+<li><strong>事業部制組織 (divisional organization)</strong>：按产品或地区分，每个部门自己有销售和制造，<strong>独立核算利润</strong>。决定快，但各部门会重复设岗。</li>
+<li><strong>マトリックス組織 (matrix organization)</strong>：一个人同时属于职能部门和项目，<strong>有两个上司</strong>，命令可能打架。</li>
+<li><strong>プロジェクト組織 (project organization)</strong>：为一个目的临时组队，做完解散。</li>
+<li><strong>カンパニー制</strong>：公司内部像独立公司一样经营，权限比事業部更大。<strong>持株会社 (holding company)</strong> 则是真的分成不同公司，上面有一家控股。</li>
+</ul>
+<p>负责人：CEO 最高经营、COO 最高执行、CFO 财务、<strong>CIO</strong> 信息系统战略、CTO 技术、<strong>CISO</strong> 信息安全。</p>
+<h3>1.3 人的培养</h3>
+<ul>
+<li><strong>OJT (on-the-job training)</strong> 边干边学；<strong>Off-JT</strong> 离开岗位去培训。</li>
+<li><strong>MBO (management by objectives, 目標管理)</strong>：自己定目标，按达成度评价。（和收购里的 MBO 同名不同义。）</li>
+<li><strong>リスキリング (reskilling)</strong>：为新工作重新学技能。</li>
+<li><strong>コーチング (coaching)</strong> 用提问引导自己找答案，<strong>メンタリング (mentoring)</strong> 由前辈陪伴指导。</li>
+<li><strong>DX (digital transformation)</strong>：用数据和技术改变产品、业务和公司文化。只是把纸换成电脑，不算 DX。</li>
+</ul>
+<blockquote>
+<p>排除法：「二つの指揮命令系統」只有マトリックス；「独立採算」只有事業部制（或カンパニー制）。</p>
+</blockquote>
+<h2 id="s2">2 用图看数据，再做判断</h2>
+<p><strong>解决什么问题</strong>：客人投诉有几十种，先处理哪个？凭感觉会吵架，画成图就清楚了。</p>
+<figure><svg viewBox="0 0 480 230" role="img" aria-label="パレート図：前两项就占了七成多"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><path d="M50 190H440" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6"/><path d="M50 190V20M440 190V20" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6"/><rect x="62" y="118" width="56" height="72" fill="var(--cds-chart-categorical-1)" fill-opacity="0.8"/><text x="90" y="207" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">送达慢</text><text x="90" y="132" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">45</text><rect x="138" y="145.2" width="56" height="44.800000000000004" fill="var(--cds-chart-categorical-1)" fill-opacity="0.8"/><text x="166" y="207" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">破损</text><text x="166" y="139.2" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">28</text><rect x="214" y="170.8" width="56" height="19.200000000000003" fill="var(--cds-chart-categorical-1)" fill-opacity="0.3"/><text x="242" y="207" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">发错</text><text x="242" y="164.8" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">12</text><rect x="290" y="175.6" width="56" height="14.4" fill="var(--cds-chart-categorical-1)" fill-opacity="0.3"/><text x="318" y="207" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">态度</text><text x="318" y="169.6" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">9</text><rect x="366" y="180.4" width="56" height="9.600000000000001" fill="var(--cds-chart-categorical-1)" fill-opacity="0.3"/><text x="394" y="207" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">其他</text><text x="394" y="174.4" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">6</text><path d="M90 118L166 73.19999999999999L242 54L318 39.599999999999994L394 30" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="2.4"/><circle cx="90" cy="118" r="4" fill="var(--cds-chart-categorical-2)"/><circle cx="166" cy="73.19999999999999" r="4" fill="var(--cds-chart-categorical-2)"/><text x="166" y="63.19999999999999" text-anchor="middle" font-size="11.5" fill="var(--cds-chart-categorical-2)">73%</text><circle cx="242" cy="54" r="4" fill="var(--cds-chart-categorical-2)"/><text x="242" y="44" text-anchor="middle" font-size="11.5" fill="var(--cds-chart-categorical-2)">85%</text><circle cx="318" cy="39.599999999999994" r="4" fill="var(--cds-chart-categorical-2)"/><text x="318" y="29.599999999999994" text-anchor="middle" font-size="11.5" fill="var(--cds-chart-categorical-2)">94%</text><circle cx="394" cy="30" r="4" fill="var(--cds-chart-categorical-2)"/><text x="394" y="20" text-anchor="middle" font-size="11.5" fill="var(--cds-chart-categorical-2)">100%</text><text x="245" y="226" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">柱 = 件数，线 = 累计比例</text></svg><figcaption>パレート図：前两项就占了七成多</figcaption></figure>
+<p><strong>パレート図 (Pareto chart)</strong>：柱子从大到小排，折线是累计百分比，用来<strong>找重点</strong>。<strong>ABC 分析</strong> 就是照它分级：累计到约 70% 的是 A 类，重点管；到 90% 的是 B 类；其余 C 类，简单管。</p>
+<figure><svg viewBox="0 0 480 210" role="img" aria-label="特性要因図：结果在鱼头，原因是鱼骨"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><path d="M20 105H372" fill="none" stroke="var(--cds-chart-axis)" stroke-width="2.6" marker-end="url(#ar)"/><rect x="376" y="80" width="98" height="50" rx="7" fill="var(--cds-chart-status-critical)" fill-opacity="0.13" stroke="var(--cds-chart-status-critical)" stroke-width="1.4"/><text x="425" y="101" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">送达慢</text><text x="425" y="118" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">（特性）</text><rect x="60" y="8" width="70" height="28" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="95" y="26.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">人</text><path d="M95 37L150 102" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><text x="118" y="74" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">新人多</text><rect x="190" y="8" width="70" height="28" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="225" y="26.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">方法</text><path d="M225 37L280 102" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><text x="248" y="74" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">路线没规划</text><rect x="60" y="172" width="70" height="28" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="95" y="190.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">設備</text><path d="M95 171L150 108" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><text x="118" y="144" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">车太旧</text><rect x="190" y="172" width="70" height="28" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="225" y="190.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">環境</text><path d="M225 171L280 108" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><text x="248" y="144" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">雨天堵车</text></svg><figcaption>特性要因図：结果在鱼头，原因是鱼骨</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>图</th>
+<th>用来做什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>特性要因図 (fishbone diagram)</td>
+<td>整理一个结果有哪些原因</td>
+</tr>
+<tr>
+<td>散布図 (scatter diagram)</td>
+<td>看两个量有没有关系</td>
+</tr>
+<tr>
+<td>管理図 (control chart)</td>
+<td>看工序是否异常：超出上下限，或连续偏在一边</td>
+</tr>
+<tr>
+<td>ヒストグラム (histogram)</td>
+<td>看数据分布的形状</td>
+</tr>
+<tr>
+<td>レーダーチャート (radar chart)</td>
+<td>看几个方面的平衡</td>
+</tr>
+<tr>
+<td>箱ひげ図 (box plot)</td>
+<td>看中位数和离散程度</td>
+</tr>
+<tr>
+<td>親和図 (affinity diagram)</td>
+<td>把零散的意见按相近程度归类</td>
+</tr>
+<tr>
+<td>連関図 (relation diagram)</td>
+<td>理清复杂的因果关系</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>相関 (correlation) 不等于因果 (causation)</strong>：冰淇淋卖得多的日子溺水也多，真正的原因是天热。这种叫<strong>擬似相関 (spurious correlation)</strong>。</li>
+<li><strong>回帰分析 (regression analysis)</strong>：用一条线表示关系来预测，常用<strong>最小二乗法 (least squares method)</strong> 求这条线。</li>
+<li>检验假设时，本来没问题却判成有问题是<strong>第 1 種の誤り</strong>（误报），有问题却没发现是<strong>第 2 種の誤り</strong>（漏报）。</li>
+</ul>
+<p>想点子用<strong>ブレーンストーミング (brainstorming)</strong>，四条规矩：不批评、欢迎离谱的想法、数量优先、可以搭别人的便车。写在纸上传着写的是<strong>ブレーンライティング (brainwriting)</strong>。</p>
+<blockquote>
+<p>排除法：「重点的に管理すべき項目」是パレート図；「原因を体系的に」是特性要因図。ブレスト的选项里出现「批判」「実現可能性を評価しながら」的划掉。</p>
+</blockquote>
+<h2 id="s3">3 用数学做决定</h2>
+<h3>3.1 線形計画法 (linear programming)</h3>
+<p><strong>生活例子</strong>：你卖蛋糕和饼干。蛋糕赚得多但费面粉，饼干费时间。面粉和时间都有限，各做几个最赚？</p>
+<p>例：产品 X 每个要材料 2 kg、工时 1 小时，赚 3 万；产品 Y 每个要材料 1 kg、工时 1 小时，赚 2 万。材料共 100 kg，工时共 80 小时。</p>
+<figure><svg viewBox="0 0 480 250" role="img" aria-label="可行范围是个多边形，最赚的点一定在角上"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><path d="M60 210H420" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M60 210V15" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M60 210L60 50L120 90L210 210z" fill="var(--cds-chart-categorical-1)" fill-opacity="0.2" stroke="none" stroke-width="1.6"/><path d="M60 10L210 210" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="2"/><path d="M60 50L300 210" fill="none" stroke="var(--cds-chart-categorical-3)" stroke-width="2"/><text x="218" y="200" text-anchor="middle" font-size="12.5" fill="var(--cds-text-primary)"></text><text x="82" y="24" text-anchor="start" font-size="11.5" fill="var(--cds-chart-categorical-2)">材料 2X+Y≤100</text><text x="228" y="150" text-anchor="start" font-size="11.5" fill="var(--cds-chart-categorical-3)">工时 X+Y≤80</text><circle cx="120" cy="90" r="6" fill="var(--cds-chart-status-critical)"/><text x="132" y="88" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-chart-status-critical)">(20, 60) → 180 万</text><text x="52" y="54" text-anchor="end" font-size="11.5" fill="var(--cds-text-primary)">80</text><text x="210" y="226" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">50</text><text x="300" y="226" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">80</text><text x="425" y="226" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">X</text><text x="46" y="22" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">Y</text><text x="112" y="165" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">可行范围</text></svg><figcaption>可行范围是个多边形，最赚的点一定在角上</figcaption></figure>
+<ol>
+<li>列限制：2X + Y ≤ 100，X + Y ≤ 80。</li>
+<li>求交点：两式相减得 X = 20，Y = 60。</li>
+<li>比较各个角的利润 3X + 2Y：(50, 0) → 150；(0, 80) → 160；<strong>(20, 60) → 180 万</strong>，最大。</li>
+</ol>
+<p>最优解在可行范围的角上，所以把角都算一遍就行。</p>
+<h3>3.2 库存：什么时候订、订多少</h3>
+<ul>
+<li><strong>定量発注方式 (fixed order quantity)</strong>：库存降到<strong>発注点</strong>就订<strong>固定的量</strong>。日期不定。适合便宜、用量稳定的东西。</li>
+<li><strong>定期発注方式 (fixed order period)</strong>：<strong>固定日期</strong>订，每次按需要量重算。适合贵重、要精细管理的 A 类。</li>
+<li><strong>発注点</strong> = 每天用量 × 到货天数 + 安全在庫。例：每天用 20 个，5 天到货，安全库存 30 个 → 20 × 5 + 30 = <strong>130 个</strong>时下单。</li>
+<li>一次订得多，订货次数少但保管费高；订得少则相反。两种费用之和最小的量叫<strong>経済的発注量 (EOQ, economic order quantity)</strong>。</li>
+</ul>
+<h3>3.3 不确定时怎么选</h3>
+<ul>
+<li><strong>マクシミン原理 (maximin)</strong>：比各方案最坏的结果，选其中最好的。保守。</li>
+<li><strong>マクシマックス原理 (maximax)</strong>：比各方案最好的结果，选最大的。冒险。</li>
+<li><strong>期待値 (expected value)</strong>：按概率加权平均。</li>
+</ul>
+<blockquote>
+<p>排除法：「定量」就是量固定、时间不固定。选项把两者写反的划掉。</p>
+</blockquote>
+<h2 id="s4">4 会計：看懂公司的数字</h2>
+<h3>4.1 三张表</h3>
+<ul>
+<li><strong>貸借対照表 (B/S, balance sheet)</strong>：某一天公司<strong>有什么、欠什么</strong>。資産 = 負債 + 純資産。像家庭的存款、房子和房贷清单。</li>
+<li><strong>損益計算書 (P/L, profit and loss statement)</strong>：一段时间<strong>赚了多少</strong>。像一年的工资和开销。</li>
+<li><strong>キャッシュフロー計算書 (C/F, cash flow statement)</strong>：一段时间<strong>现金</strong>进出多少。赚钱但现金没收到，也会倒闭（黒字倒産），所以要单独看。</li>
+</ul>
+<figure><svg viewBox="0 0 480 230" role="img" aria-label="利润一层层往下减"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><path d="M20 185H465" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6"/><rect x="24" y="35" width="50" height="150" fill="var(--cds-chart-categorical-1)" fill-opacity="0.75"/><text x="49" y="28" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">100</text><text x="49" y="202" text-anchor="middle" font-size="10.5" fill="var(--cds-text-primary)">売上高</text><rect x="87" y="35" width="50" height="90" fill="var(--cds-chart-categorical-2)" fill-opacity="0.35"/><text x="112" y="28" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">−60</text><text x="112" y="202" text-anchor="middle" font-size="10.5" fill="var(--cds-text-primary)">売上原価</text><rect x="150" y="125" width="50" height="60" fill="var(--cds-chart-categorical-3)" fill-opacity="0.75"/><text x="175" y="118" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">40</text><text x="175" y="202" text-anchor="middle" font-size="10.5" fill="var(--cds-text-primary)">売上総利益</text><rect x="213" y="125" width="50" height="37.5" fill="var(--cds-chart-categorical-2)" fill-opacity="0.35"/><text x="238" y="118" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">−25</text><text x="238" y="202" text-anchor="middle" font-size="10.5" fill="var(--cds-text-primary)">販管費</text><rect x="276" y="162.5" width="50" height="22.5" fill="var(--cds-chart-categorical-3)" fill-opacity="0.75"/><text x="301" y="155.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">15</text><text x="301" y="202" text-anchor="middle" font-size="10.5" fill="var(--cds-text-primary)">営業利益</text><rect x="339" y="162.5" width="50" height="4.5" fill="var(--cds-chart-categorical-2)" fill-opacity="0.35"/><text x="364" y="155.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">−3</text><text x="364" y="202" text-anchor="middle" font-size="10.5" fill="var(--cds-text-primary)">営業外</text><rect x="402" y="167" width="50" height="18" fill="var(--cds-chart-categorical-3)" fill-opacity="0.75"/><text x="427" y="160" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">12</text><text x="427" y="202" text-anchor="middle" font-size="10.5" fill="var(--cds-text-primary)">経常利益</text><text x="240" y="224" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">例：单位 百万円。绿色是一层层剩下的利润</text></svg><figcaption>利润一层层往下减</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>利润</th>
+<th>怎么算</th>
+<th>说明什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>売上総利益（粗利）</td>
+<td>売上高 − 売上原価</td>
+<td>商品本身赚不赚</td>
+</tr>
+<tr>
+<td>営業利益</td>
+<td>− 販売費及び一般管理費</td>
+<td><strong>主业</strong>赚不赚</td>
+</tr>
+<tr>
+<td>経常利益</td>
+<td>± 営業外（利息等）</td>
+<td>平常状态赚不赚</td>
+</tr>
+<tr>
+<td>税引前当期純利益</td>
+<td>± 特別損益（卖地、灾害）</td>
+<td>加上偶发的事</td>
+</tr>
+<tr>
+<td>当期純利益</td>
+<td>− 法人税等</td>
+<td>最后剩下的</td>
+</tr>
+</tbody></table>
+<h3>4.2 損益分岐点</h3>
+<p><strong>生活例子</strong>：摆摊租金 3 万（不卖也要付，<strong>固定費</strong>），一杯饮料卖 500、材料 200（卖多少花多少，<strong>変動費</strong>）。每杯净剩 300，先要卖 100 杯才把租金赚回来。从第 101 杯开始才是真赚。</p>
+<figure><svg viewBox="0 0 480 240" role="img" aria-label="两线相交的地方不赚不亏"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><path d="M55 200H440" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M55 200V15" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M55 200L400 27.5" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="2.6"/><path d="M55 155L400 86" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="2.6"/><path d="M55 155H400" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M205 125V200" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" stroke-dasharray="5 4"/><circle cx="205" cy="125" r="6" fill="var(--cds-chart-status-critical)"/><text x="205" y="217" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">100 杯</text><text x="196" y="108" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--cds-chart-status-critical)">損益分岐点</text><text x="408" y="32" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-1)">売上</text><text x="408" y="90" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-2)">総費用</text><text x="408" y="159" text-anchor="start" font-size="12.5" fill="var(--cds-text-primary)">固定費</text><text x="340" y="88" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-1)">赚</text><text x="80" y="178" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-chart-status-critical)">亏</text><text x="440" y="217" text-anchor="end" font-size="11.5" fill="var(--cds-text-primary)">销量</text><text x="62" y="20" text-anchor="start" font-size="11.5" fill="var(--cds-text-primary)">金额</text></svg><figcaption>两线相交的地方不赚不亏</figcaption></figure>
+<div class="math"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>損益分岐点売上高</mtext><mo>=</mo><mfrac><mtext>固定費</mtext><mrow><mn>1</mn><mo>−</mo><mtext>変動費率</mtext></mrow></mfrac><mspace width="2em"/><mtext>変動費率</mtext><mo>=</mo><mfrac><mtext>変動費</mtext><mtext>売上高</mtext></mfrac></mrow><annotation encoding="application/x-tex">\text{損益分岐点売上高} = \frac{\text{固定費}}{1 − \text{変動費率}} \qquad \text{変動費率} = \frac{\text{変動費}}{\text{売上高}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">損益分岐点売上高</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.1297em;vertical-align:-0.7693em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord text"><span class="mord cjk_fallback">変動費率</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">固定費</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7693em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:2em;"></span><span class="mord text"><span class="mord cjk_fallback">変動費率</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0463em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">売上高</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">変動費</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></div>
+<p>用公式验证：変動費率 = 200 ÷ 500 = 0.4，30,000 ÷ 0.6 = 50,000 日元 = 100 杯。</p>
+<p>想赚到目标利润：<strong>(固定費 + 目標利益) ÷ (1 − 変動費率)</strong>。想赚 15,000：45,000 ÷ 0.6 = 75,000 日元。</p>
+<h3>4.3 折旧和库存评价</h3>
+<ul>
+<li><strong>減価償却 (depreciation)</strong>：买 40 万的设备能用 5 年，就把钱分摊到 5 年里。<strong>定額法 (straight-line)</strong> 每年一样多；<strong>定率法 (declining-balance)</strong> 每年按剩余价值的固定比例算，开头多、后面少。</li>
+<li>库存评价：先进的先算出去是<strong>先入先出法 (FIFO)</strong>，每次进货重新算平均价是<strong>移動平均法 (moving average)</strong>。
+例：1 日以 100 日元进 10 个，5 日以 130 日元进 20 个，10 日卖出 15 个。先入先出的话，卖掉的是 10 个 100 的和 5 个 130 的，成本 1,650；剩 15 个 × 130 = <strong>1,950 日元</strong>。移动平均的话，单价 (1,000 + 2,600) ÷ 30 = 120，剩 15 × 120 = <strong>1,800 日元</strong>。</li>
+</ul>
+<h3>4.4 看公司好不好的比率</h3>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>公式</th>
+<th>看什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ROE (return on equity, 自己資本利益率)</td>
+<td>当期純利益 ÷ 自己資本</td>
+<td>股东的钱用得好不好</td>
+</tr>
+<tr>
+<td>ROA (return on assets, 総資産利益率)</td>
+<td>利益 ÷ 総資産</td>
+<td>全部资产用得好不好</td>
+</tr>
+<tr>
+<td>ROI (return on investment, 投資利益率)</td>
+<td>利益 ÷ 投資額</td>
+<td>这笔投资值不值</td>
+</tr>
+<tr>
+<td>流動比率 (current ratio)</td>
+<td>流動資産 ÷ 流動負債</td>
+<td>短期还不还得起钱（一年内）</td>
+</tr>
+<tr>
+<td>自己資本比率 (equity ratio)</td>
+<td>自己資本 ÷ 総資本</td>
+<td>稳不稳，借的钱多不多</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>排除法：看到「利息」就到営業外，営業利益的计算里不该出现；看到「土地の売却」就是特別利益。</p>
+</blockquote>
+<h2 id="s5">5 知的財産権：谁的创意归谁</h2>
+<figure><svg viewBox="0 0 480 190" role="img" aria-label="不用申请的和要申请的"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><rect x="6" y="24" width="220" height="150" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1.4"/><text x="116" y="16" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">自动产生 / 不用登记</text><rect x="20" y="38" width="192" height="54" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="116" y="61" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">著作権</text><text x="116" y="78" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">程序、手册、文章、图片</text><rect x="20" y="106" width="192" height="54" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="116" y="129" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">営業秘密</text><text x="116" y="146" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">不正競争防止法で保護</text><rect x="254" y="24" width="220" height="150" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1.4"/><text x="364" y="16" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">要向特許庁申请</text><rect x="264" y="38" width="96" height="54" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="312" y="61" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">特許</text><text x="312" y="78" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">发明</text><rect x="366" y="38" width="96" height="54" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="414" y="61" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">実用新案</text><text x="414" y="78" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">小改良</text><rect x="264" y="106" width="96" height="54" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="312" y="129" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">意匠</text><text x="312" y="146" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">外观</text><rect x="366" y="106" width="96" height="54" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="414" y="129" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">商標</text><text x="414" y="146" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">名字标志</text></svg><figcaption>不用申请的和要申请的</figcaption></figure>
+<h3>5.1 著作権 (copyright)</h3>
+<ul>
+<li>做出来<strong>自动产生</strong>，不用申请。</li>
+<li><strong>保护</strong>：程序、手册、网页、有创意编排的数据库。</li>
+<li><strong>不保护</strong>：プログラム言語、規約（接口协议）、解法（算法）。因为这些锁住了，别人就没法写程序了。</li>
+<li>保护期：作者死后 70 年；公司名义的作品，公布后 70 年。</li>
+<li>分两块：<strong>著作者人格権</strong>（署名、不被乱改等，<strong>不能转让</strong>）和<strong>著作財産権</strong>（复制、发布等，可以转让）。</li>
+<li>归谁：员工职务上写的归公司；外包写的归<strong>承包方</strong>，除非合同写明转让。<strong>派遣</strong>员工写的归<strong>用人的公司（派遣先）</strong>，因为是在它指挥下做的。</li>
+</ul>
+<h3>5.2 産業財産権：要向特許庁申请</h3>
+<table>
+<thead>
+<tr>
+<th>权利</th>
+<th>保护什么</th>
+<th>期限</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>特許権 (patent)</td>
+<td>高度的发明</td>
+<td>申请日起 20 年</td>
+</tr>
+<tr>
+<td>実用新案権 (utility model)</td>
+<td>物品形状、构造的小改良</td>
+<td>申请日起 10 年</td>
+</tr>
+<tr>
+<td>意匠権 (design)</td>
+<td>外观设计</td>
+<td>申请日起 25 年</td>
+</tr>
+<tr>
+<td>商標権 (trademark)</td>
+<td>名称、标志</td>
+<td>登记日起 10 年，<strong>可以一直续</strong></td>
+</tr>
+</tbody></table>
+<p>用新的 IT 做法实现生意的发明叫<strong>ビジネスモデル特許 (business model patent)</strong>。</p>
+<h3>5.3 不正競争防止法</h3>
+<p>保护<strong>営業秘密 (trade secret)</strong>，如客户名单、配方。要同时满足三条：<strong>秘密管理性</strong>（当秘密管着）、<strong>有用性</strong>（对业务有用）、<strong>非公知性</strong>（外面不知道）。随便放在共享文件夹里谁都能看的，不算。</p>
+<h3>5.4 软件许可</h3>
+<ul>
+<li><strong>OSS (open source software)</strong>：公开源代码，可以自由使用、修改、再分发，<strong>也可以商用和收费</strong>。不等于放弃著作权。</li>
+<li><strong>コピーレフト (copyleft)</strong>：如 GPL，改了再发布也必须用同样条件公开。MIT、BSD 许可就宽松得多。</li>
+<li><strong>パブリックドメインソフトウェア (public domain software)</strong>：放弃了著作权。</li>
+<li><strong>ボリュームライセンス (volume license)</strong> 一次买多份，<strong>サイトライセンス (site license)</strong> 限定场所内随便装，<strong>CAL (client access license)</strong> 是连服务器的使用权。</li>
+<li><strong>クリエイティブ・コモンズ (creative commons)</strong>：作者用标记说明「可以怎么用」。</li>
+</ul>
+<blockquote>
+<p>排除法：问著作权保护对象，先找「言語・規約・解法（アルゴリズム）」划掉。</p>
+</blockquote>
+<h2 id="s6">6 劳动和交易的法律</h2>
+<h3>6.1 谁指挥谁：派遣、請負、準委任</h3>
+<figure><svg viewBox="0 0 480 205" role="img" aria-label="箭头是谁下命令"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><text x="76" y="16" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">労働者派遣</text><rect x="4" y="28" width="62" height="40" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="35" y="52.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">派遣先</text><rect x="88" y="28" width="62" height="40" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="119" y="52.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">派遣元</text><path d="M67 48H87" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6"/><circle cx="77" cy="128" r="20" fill="none" fill-opacity=".13" stroke="var(--cds-chart-axis)" stroke-width="1.5"/><text x="77" y="132.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">员工</text><path d="M116 69L90 110" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M38 69L62 111" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="3" marker-end="url(#ar)"/><text x="76" y="170" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">用人方下命令</text><text x="240" y="16" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">請負</text><rect x="168" y="28" width="62" height="40" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="199" y="52.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">注文主</text><rect x="252" y="28" width="62" height="40" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="283" y="52.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">請負元</text><path d="M231 48H251" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6"/><circle cx="241" cy="128" r="20" fill="none" fill-opacity=".13" stroke="var(--cds-chart-axis)" stroke-width="1.5"/><text x="241" y="132.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">员工</text><path d="M280 69L254 110" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M292 69C298 100 280 118 263 124" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="3" marker-end="url(#ar)"/><text x="240" y="170" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">承包方下命令</text><text x="402" y="16" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">準委任</text><rect x="330" y="28" width="62" height="40" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="361" y="52.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">委任者</text><rect x="414" y="28" width="62" height="40" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="445" y="52.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">受任者</text><path d="M393 48H413" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6"/><circle cx="403" cy="128" r="20" fill="none" fill-opacity=".13" stroke="var(--cds-chart-axis)" stroke-width="1.5"/><text x="403" y="132.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">员工</text><path d="M442 69L416 110" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M454 69C460 100 442 118 425 124" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="3" marker-end="url(#ar)"/><text x="402" y="170" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">受托方下命令</text><text x="240" y="198" text-anchor="middle" font-size="11.5" fill="var(--cds-chart-categorical-2)">粗箭头 = 指挥命令，虚线 = 雇用合同</text></svg><figcaption>箭头是谁下命令</figcaption></figure>
+<ul>
+<li><strong>労働者派遣 (worker dispatch)</strong>：员工和<strong>派遣元</strong>签雇用合同，但由<strong>派遣先</strong>下命令。</li>
+<li><strong>請負契約 (contract for work)</strong>：对<strong>完成成果</strong>负责，承包方自己指挥员工。发包方直接下命令就是<strong>偽装請負</strong>，违法。</li>
+<li><strong>準委任契約 (quasi-mandate)</strong>：答应「认真做事」，不保证成果，如咨询、运维支援。同样由受托方自己指挥。</li>
+<li><strong>出向 (secondment)</strong>：保留原公司身份，到别的公司工作，和两边都有雇用关系。</li>
+</ul>
+<p>派遣还有几条：不能把派来的人再派出去（<strong>二重派遣</strong>）；派遣先原则上不能指名、事先面试挑人；离职后 1 年内原则上不能以派遣身份回原公司。</p>
+<h3>6.2 工作时间</h3>
+<ul>
+<li><strong>労働基準法 (Labor Standards Act)</strong>：每天 8 小时、每周 40 小时是上限。</li>
+<li><strong>36 協定 (さぶろくきょうてい)</strong>：要加班，必须先和员工代表签协议并提交给劳动基准监督署。</li>
+<li><strong>フレックスタイム制 (flextime)</strong>：自己决定上下班时间。<strong>裁量労働制 (discretionary work)</strong>：不管实际几小时，按约定的时间算。</li>
+</ul>
+<h3>6.3 交易</h3>
+<ul>
+<li><strong>中小受託取引適正化法（取適法）</strong>：2026 年 1 月 1 日起，原来的<strong>下請法</strong>改成这个名字，加强保护接活的中小企业。叫法也变了：「親事業者」→「<strong>委託事業者</strong>」，「下請事業者」→「<strong>中小受託事業者</strong>」。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>规则</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>適用范围</td>
+<td>除了资本金标准，新增<strong>从业人数</strong>标准（300 人 / 100 人）</td>
+</tr>
+<tr>
+<td>发包方义务</td>
+<td>书面或电子方式写明发注内容、<strong>收货起 60 日内</strong>付款、保存记录 2 年、迟付要付利息</td>
+</tr>
+<tr>
+<td>禁止</td>
+<td>拒收、拖延付款、减价、退货、压价、<strong>不协商就单方面决定价格</strong>（新增）、<strong>用手形付款</strong>（新增）</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>特定商取引法</strong>：管上门推销、网购等。<strong>クーリングオフ (cooling-off)</strong> 是一定期间内可以无条件解约，但<strong>网购（通信販売）不适用</strong>。</li>
+<li><strong>PL 法 (product liability, 製造物責任法)</strong>：产品缺陷造成伤害，制造商要赔，<strong>不需要证明制造商有过失</strong>。软件本身不算「製造物」，装了软件的机器算。</li>
+<li><strong>景品表示法</strong>：禁止夸大宣传和过分的赠品。</li>
+<li><strong>独占禁止法</strong>：禁止垄断和串通定价。</li>
+<li><strong>資金決済法</strong>：管预付卡、加密资产等。</li>
+</ul>
+<blockquote>
+<p>排除法：請負的选项里出现「発注者が作業者に直接指示」就是违法，问「適切なもの」时划掉。</p>
+</blockquote>
+<h2 id="s7">7 其他法律、伦理和标准</h2>
+<p>信息安全相关的法律（不正アクセス禁止法、個人情報保護法等）在「信息安全 ③」里讲过，这里补其余的：</p>
+<ul>
+<li><strong>公益通報者保護法</strong>：保护举报公司违法行为的人，不能因此解雇。</li>
+<li><strong>情報公開法</strong>：可以要求行政机关公开文件。</li>
+<li><strong>内部統制報告制度</strong>：上市公司每年要评价并报告内部统制，依据金融商品取引法，俗称 J-SOX。</li>
+<li><strong>デジタルタトゥー (digital tattoo)</strong>：发到网上的东西很难彻底删掉。</li>
+<li><strong>エコーチェンバー (echo chamber)</strong>：周围都是同样意见，越听越确信；<strong>フィルターバブル (filter bubble)</strong>：算法只推你爱看的。</li>
+<li><strong>ファクトチェック (fact check)</strong>：核实信息真假。<strong>ELSI</strong> 是伦理、法律、社会方面的课题。</li>
+</ul>
+<h3>7.1 標準化：为什么插头都一样</h3>
+<ul>
+<li><strong>デジュレスタンダード (de jure standard)</strong>：正式机构定的，如 ISO。</li>
+<li><strong>デファクトスタンダード (de facto standard)</strong>：没人规定，但大家都在用，成了事实标准。</li>
+<li><strong>フォーラム標準 (forum standard)</strong>：几家企业组团商量定的。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>编号或组织</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ISO 9000 系列</td>
+<td>质量管理</td>
+</tr>
+<tr>
+<td>ISO 14000 系列</td>
+<td>环境管理</td>
+</tr>
+<tr>
+<td>ISO/IEC 20000</td>
+<td>IT 服务管理</td>
+</tr>
+<tr>
+<td>ISO/IEC 27000 系列</td>
+<td>信息安全管理</td>
+</tr>
+<tr>
+<td>ISO 26000</td>
+<td>社会责任（是指南，不用于认证）</td>
+</tr>
+<tr>
+<td>JIS</td>
+<td>日本的国家标准</td>
+</tr>
+<tr>
+<td>IEEE</td>
+<td>电气电子学会，定了 LAN 等标准</td>
+</tr>
+<tr>
+<td>W3C</td>
+<td>Web 的标准</td>
+</tr>
+<tr>
+<td>IETF</td>
+<td>互联网协议（RFC）</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>JAN コード</strong>：日本的商品条码，标准 13 位，最后一位是检查位。</li>
+<li><strong>QR コード</strong>：二维码，角上三个定位图案，任何方向都能读，脏了一部分也能恢复。</li>
+</ul>
+<blockquote>
+<p>排除法：9 = 质量、14 = 环境、27 = 安全，记住这三个就能划掉大部分选项。</p>
+</blockquote>
+<h2 id="s8">中日英术语表</h2>
+<table>
+<thead>
+<tr>
+<th>日语</th>
+<th>读法</th>
+<th>英语</th>
+<th>中文</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>職能別組織</td>
+<td>しょくのうべつそしき</td>
+<td>functional organization</td>
+<td>职能型组织</td>
+</tr>
+<tr>
+<td>事業部制組織</td>
+<td>じぎょうぶせいそしき</td>
+<td>divisional organization</td>
+<td>事业部制</td>
+</tr>
+<tr>
+<td>持株会社</td>
+<td>もちかぶがいしゃ</td>
+<td>holding company</td>
+<td>控股公司</td>
+</tr>
+<tr>
+<td>特性要因図</td>
+<td>とくせいよういんず</td>
+<td>fishbone diagram</td>
+<td>鱼骨图</td>
+</tr>
+<tr>
+<td>管理図</td>
+<td>かんりず</td>
+<td>control chart</td>
+<td>控制图</td>
+</tr>
+<tr>
+<td>擬似相関</td>
+<td>ぎじそうかん</td>
+<td>spurious correlation</td>
+<td>伪相关</td>
+</tr>
+<tr>
+<td>発注点</td>
+<td>はっちゅうてん</td>
+<td>reorder point</td>
+<td>订货点</td>
+</tr>
+<tr>
+<td>貸借対照表</td>
+<td>たいしゃくたいしょうひょう</td>
+<td>balance sheet</td>
+<td>资产负债表</td>
+</tr>
+<tr>
+<td>損益計算書</td>
+<td>そんえきけいさんしょ</td>
+<td>income statement</td>
+<td>利润表</td>
+</tr>
+<tr>
+<td>売上総利益</td>
+<td>うりあげそうりえき</td>
+<td>gross profit</td>
+<td>毛利</td>
+</tr>
+<tr>
+<td>経常利益</td>
+<td>けいじょうりえき</td>
+<td>ordinary income</td>
+<td>经常利润</td>
+</tr>
+<tr>
+<td>固定費 / 変動費</td>
+<td>こていひ / へんどうひ</td>
+<td>fixed / variable cost</td>
+<td>固定费 / 变动费</td>
+</tr>
+<tr>
+<td>自己資本利益率</td>
+<td>じこしほんりえきりつ</td>
+<td>ROE</td>
+<td>净资产收益率</td>
+</tr>
+<tr>
+<td>著作者人格権</td>
+<td>ちょさくしゃじんかくけん</td>
+<td>moral rights</td>
+<td>作者人格权</td>
+</tr>
+<tr>
+<td>実用新案権</td>
+<td>じつようしんあんけん</td>
+<td>utility model right</td>
+<td>实用新型权</td>
+</tr>
+<tr>
+<td>意匠権</td>
+<td>いしょうけん</td>
+<td>design right</td>
+<td>外观设计权</td>
+</tr>
+<tr>
+<td>商標権</td>
+<td>しょうひょうけん</td>
+<td>trademark right</td>
+<td>商标权</td>
+</tr>
+<tr>
+<td>営業秘密</td>
+<td>えいぎょうひみつ</td>
+<td>trade secret</td>
+<td>商业秘密</td>
+</tr>
+<tr>
+<td>準委任契約</td>
+<td>じゅんいにんけいやく</td>
+<td>quasi-mandate contract</td>
+<td>准委任合同</td>
+</tr>
+<tr>
+<td>中小受託取引適正化法</td>
+<td>ちゅうしょうじゅたくとりひきてきせいかほう</td>
+<td>（旧）Subcontract Act</td>
+<td>中小受托交易规范法（旧下請法）</td>
+</tr>
+</tbody></table>
+<h2 id="s9">易混点速查</h2>
+<table>
+<thead>
+<tr>
+<th>容易混的</th>
+<th>区别一句话</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>事業部制 vs 職能別</td>
+<td>按产品、独立核算 vs 按工种</td>
+</tr>
+<tr>
+<td>パレート図 vs ヒストグラム</td>
+<td>从大到小排、看重点 vs 按数值区间排、看分布</td>
+</tr>
+<tr>
+<td>第 1 種の誤り vs 第 2 種の誤り</td>
+<td>误报 vs 漏报</td>
+</tr>
+<tr>
+<td>定量発注 vs 定期発注</td>
+<td>量固定 vs 日子固定</td>
+</tr>
+<tr>
+<td>マクシミン vs マクシマックス</td>
+<td>最坏里选最好 vs 最好里选最大</td>
+</tr>
+<tr>
+<td>B/S vs P/L</td>
+<td>某一天的家底 vs 一段时间的赚亏</td>
+</tr>
+<tr>
+<td>営業利益 vs 経常利益</td>
+<td>只看主业 vs 加上利息等</td>
+</tr>
+<tr>
+<td>定額法 vs 定率法</td>
+<td>每年一样 vs 开头多后面少</td>
+</tr>
+<tr>
+<td>ROE vs ROA</td>
+<td>除以自己资本 vs 除以总资产</td>
+</tr>
+<tr>
+<td>著作権 vs 特許権</td>
+<td>自动产生、保护表达 vs 要申请、保护发明</td>
+</tr>
+<tr>
+<td>特許 vs 実用新案</td>
+<td>高度的发明 vs 小改良</td>
+</tr>
+<tr>
+<td>請負 vs 準委任</td>
+<td>保证成果 vs 只保证认真做</td>
+</tr>
+<tr>
+<td>派遣 vs 請負</td>
+<td>用人方指挥 vs 承包方指挥</td>
+</tr>
+<tr>
+<td>OSS vs パブリックドメイン</td>
+<td>著作权还在 vs 放弃了</td>
+</tr>
+<tr>
+<td>デファクト vs デジュレ</td>
+<td>用的人多成标准 vs 正式机构定的</td>
+</tr>
+<tr>
+<td>ISO 9000 vs 14000 vs 27000</td>
+<td>质量 vs 环境 vs 安全</td>
+</tr>
+</tbody></table>
+<p class="top"><a href="../app/index.html#ch-11">读完了，做第 11 章的题</a></p>
+</body></html>

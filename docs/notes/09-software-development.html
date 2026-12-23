@@ -1,0 +1,697 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>软件开发：開発モデル・モジュール設計・テスト・構成管理</title>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--muted:#666;--bd:#ccc;--code:#f4f4f4;--acc:#2b6cb0;
+--cds-text-primary:#1a1a1a;--cds-text-secondary:#666;--cds-chart-axis:#777;--cds-chart-grid:#e2e2e2;--cds-chart-categorical-1:#2b6cb0;--cds-chart-categorical-2:#c05621;--cds-chart-categorical-3:#2f855a;--cds-chart-status-critical:#c53030;--cds-chart-status-good:#2f855a;--cds-chart-status-warning:#b7791f;--cds-chart-reference-tint:#f2f4f7}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1b1b;--fg:#eee;--muted:#aaa;--bd:#555;--code:#262626;--acc:#63b3ed;
+--cds-text-primary:#eee;--cds-text-secondary:#aaa;--cds-chart-axis:#999;--cds-chart-grid:#3a3a3a;--cds-chart-categorical-1:#63b3ed;--cds-chart-categorical-2:#f6ad55;--cds-chart-categorical-3:#68d391;--cds-chart-status-critical:#fc8181;--cds-chart-status-good:#68d391;--cds-chart-status-warning:#f6e05e;--cds-chart-reference-tint:#252a31}}
+html{background:var(--bg)}body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans CJK SC",sans-serif;max-width:780px;margin:0 auto;padding:16px;line-height:1.7;color:var(--fg);background:var(--bg)}
+a{color:var(--acc)}h1{font-size:1.5em;line-height:1.35}h2{margin-top:1.8em;border-bottom:1px solid var(--bd);padding-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:10px 0;display:block;overflow-x:auto}td,th{border:1px solid var(--bd);padding:6px 8px;text-align:left;font-size:14px;vertical-align:top}th{background:var(--code)}
+pre{background:var(--code);padding:10px;border-radius:8px;overflow:auto;font-size:13px}code{font-family:ui-monospace,Menlo,Consolas,monospace}
+figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{font-size:12px;color:var(--muted);text-align:center}
+.top{font-size:13px;color:var(--muted)}.math{overflow-x:auto;padding:6px 0}
+figure svg{max-width:620px;margin:0 auto}blockquote{margin:14px 0;padding:2px 14px;border-left:4px solid var(--acc);background:var(--code)}
+code{overflow-wrap:anywhere}
+</style></head><body>
+<p class="top"><a href="../app/index.html#learn">← 学习目录</a> · <a href="ja/09-software-development.html" lang="ja">日本語</a></p>
+<h1>软件开发：開発モデル・モジュール設計・テスト・構成管理</h1>
+<p>这份讲「一个软件从想法到上线再到下线，中间都要做哪些事、怎么保证质量」。按第一次接触来写，每节先讲它解决什么问题，再讲考试怎么问。片假名术语都附了英文原词。</p>
+<h2 id="s0">核心记忆（先背这几条）</h2>
+<ul>
+<li>顺序：<strong>企画 → 要件定義 → 開発（设计・编码・测试）→ 運用 → 保守</strong>。</li>
+<li><strong>RFI 要信息，RFP 要方案和报价</strong>。先 RFI 后 RFP。</li>
+<li><strong>瀑布 = 一次做完、不走回头路；敏捷 = 短周期反复交付</strong>。</li>
+<li>Scrum 三个角色：<strong>产品负责人</strong>（决定做什么）、<strong>スクラムマスター</strong>（帮团队顺利跑）、<strong>开发者</strong>（决定怎么做）。</li>
+<li>模块要<strong>强度（凝聚度）高、結合度低</strong>。最好的是「機能的強度」+「データ結合」。</li>
+<li>V 字：编码↔単体、内部設計↔結合、外部設計↔システム、要件定義↔受入。</li>
+<li><strong>ドライバ装上级，スタブ装下级</strong>。</li>
+<li>黑盒看说明书，白盒看代码。</li>
+</ul>
+<h2 id="s1">1 软件的一生：从企划到废弃</h2>
+<p><strong>是什么</strong>：做软件像盖房子。先想「为什么要盖」（企画），再写清楚「要几间房、能抗几级地震」（要件定義），然后画图纸、施工、验收（開発），住进去日常使用（運用），漏水了修、家里添人了改（保守），最后拆掉（廃棄）。</p>
+<p><strong>解决什么问题</strong>：客户和开发公司对「设计」「测试」这些词的理解常常不一样，最后吵起来：「这个不是该你做吗？」所以业界定了一套共同的词典，叫<strong>共通フレーム (common frame)</strong>，它依据国际标准 <strong>SLCP (software life cycle processes)</strong>。它统一的是「有哪些作业、叫什么、谁负责」，不规定你用哪种开发方法。</p>
+<figure><svg viewBox="0 0 480 150" role="img" aria-label="从企画到保守，谁来牵头"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><rect x="6" y="24" width="80" height="52" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="46" y="46" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">企画</text><text x="46" y="63" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">想做什么</text><rect x="101" y="24" width="80" height="52" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="141" y="46" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">要件定義</text><text x="141" y="63" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">写清要求</text><rect x="196" y="24" width="80" height="52" rx="7" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.4"/><text x="236" y="46" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">開発</text><text x="236" y="63" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">设计到测试</text><rect x="291" y="24" width="80" height="52" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="331" y="46" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">運用</text><text x="331" y="63" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">日常使用</text><rect x="386" y="24" width="80" height="52" rx="7" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.4"/><text x="426" y="46" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">保守</text><text x="426" y="63" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">修和改</text><path d="M87 50L99 50" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M182 50L194 50" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M277 50L289 50" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M372 50L384 50" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><rect x="110" y="106" width="14" height="14" rx="3" fill="var(--cds-chart-categorical-1)" fill-opacity="0.4" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="130" y="118" text-anchor="start" font-size="12.5" fill="var(--cds-text-primary)">用户企业牵头</text><rect x="270" y="106" width="14" height="14" rx="3" fill="var(--cds-chart-categorical-2)" fill-opacity="0.4" stroke="var(--cds-chart-categorical-2)" stroke-width="1.4"/><text x="290" y="118" text-anchor="start" font-size="12.5" fill="var(--cds-text-primary)">开发公司牵头</text></svg><figcaption>从企画到保守，谁来牵头</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>日语（英语）</th>
+<th>做什么</th>
+<th>谁牵头</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>规划</td>
+<td>企画 (planning)</td>
+<td>从经营目标出发，决定做一个什么系统</td>
+<td>用户企业</td>
+</tr>
+<tr>
+<td>需求定义</td>
+<td>要件定義 (requirements definition)</td>
+<td>写清楚系统必须做到什么</td>
+<td>用户企业负责，开发方协助</td>
+</tr>
+<tr>
+<td>开发</td>
+<td>開発 (development)</td>
+<td>设计、编码、测试</td>
+<td>开发商</td>
+</tr>
+<tr>
+<td>运行</td>
+<td>運用 (operation)</td>
+<td>日常监控、支持用户</td>
+<td>用户企业</td>
+</tr>
+<tr>
+<td>维护</td>
+<td>保守 (maintenance)</td>
+<td>修 bug、跟上环境变化</td>
+<td>开发商</td>
+</tr>
+</tbody></table>
+<h3>1.1 機能要件和非機能要件</h3>
+<ul>
+<li><strong>機能要件 (functional requirement)</strong>：系统要「能做什么」。例：能按部门查考勤。</li>
+<li><strong>非機能要件 (non-functional requirement)</strong>：做得「有多好」。例：3 秒内显示、全年停机不超过 1 小时、数据要加密。</li>
+</ul>
+<p>判断方法：把这条删掉，如果少了一个按钮或一个画面，就是機能要件；如果功能都还在、只是变慢变脆弱了，就是非機能要件。</p>
+<h3>1.2 怎么选开发公司：RFI 和 RFP</h3>
+<p>像装修房子：先问几家「你们做过什么、大概什么水平」，再把户型和要求发过去，让他们出方案和报价。</p>
+<ol>
+<li><strong>RFI (request for information, 情報提供依頼書)</strong>：请对方提供技术、实绩等<strong>信息</strong>。</li>
+<li><strong>RFP (request for proposal, 提案依頼書)</strong>：把要求写清楚，请对方提交<strong>提案和报价</strong>。</li>
+<li>比较提案 → 选定 → 签合同。评价标准要在收到提案<strong>之前</strong>定好，不然容易偏心。</li>
+</ol>
+<p>政府采购常用<strong>一般競争入札 (open competitive bidding)</strong>，谁都能投标、主要看价格；<strong>企画競争 (planning competition)</strong> 看方案内容；<strong>随意契約 (negotiated contract)</strong> 是不经竞争直接指定。</p>
+<h3>1.3 上线和维护</h3>
+<ul>
+<li><strong>受入れテスト (acceptance test)</strong>：用户自己确认「这就是我要的」。通过后办理<strong>検収 (inspection and acceptance)</strong>，即正式签收，一般到这一步才付款。</li>
+<li><strong>並行運用 (parallel operation)</strong>：新旧系统同时跑一段时间，对比结果，稳妥但费人手。</li>
+<li>上线后的修改分几类，考试给场景让你选：</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>维护种类</th>
+<th>什么时候做</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>是正保守 (corrective)</td>
+<td>出了问题之后修</td>
+<td>修掉算错税的 bug</td>
+</tr>
+<tr>
+<td>予防保守 (preventive)</td>
+<td>还没出问题，先处理隐患</td>
+<td>换掉快到寿命的部件、修潜在缺陷</td>
+</tr>
+<tr>
+<td>適応保守 (adaptive)</td>
+<td>环境变了，跟着改</td>
+<td>OS 升级、税率调整</td>
+</tr>
+<tr>
+<td>完全化保守 (perfective)</td>
+<td>功能没错，改得更好</td>
+<td>提速、让代码好维护</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>排除法：问「RFP に記載するもの」时，选项里说「开发公司的技术实绩」的是对方回答的内容，划掉；RFP 是<strong>发包方</strong>写的，写的是自己的要求和条件。</p>
+</blockquote>
+<h2 id="s2">2 开发模型：按什么节奏做</h2>
+<p><strong>解决什么问题</strong>：软件看不见摸不着，客户往往看到成品才知道自己想要什么。不同的开发模型，就是对「什么时候让客户看到东西」的不同回答。</p>
+<figure><svg viewBox="0 0 480 330" role="img" aria-label="三种节奏：一次到底、按风险转圈、短周期交付"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><text x="10" y="20" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">ウォーターフォール</text><rect x="150" y="8" width="72" height="26" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="186" y="25.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">要件</text><rect x="230" y="28" width="72" height="26" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="266" y="45.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">設計</text><rect x="310" y="48" width="72" height="26" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="346" y="65.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">製造</text><rect x="390" y="68" width="72" height="26" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="426" y="85.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">テスト</text><text x="10" y="40" text-anchor="start" font-size="11.5" fill="var(--cds-text-secondary)">只在最后交付一次</text><path d="M10 108H470" fill="none" stroke="var(--cds-chart-axis)" stroke-width="0.8"/><text x="10" y="134" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">スパイラル</text><text x="10" y="154" text-anchor="start" font-size="11.5" fill="var(--cds-text-secondary)">每圈先评估风险，越转越大</text><path d="M330 168 a10 10 0 0 1 20 0 a20 20 0 0 1 -40 0 a30 30 0 0 1 60 0 a40 40 0 0 1 -80 0 a50 45 0 0 1 100 0" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="2" marker-end="url(#ar)"/><text x="435" y="150" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">リスク評価</text><text x="435" y="205" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">設計・開発</text><path d="M10 226H470" fill="none" stroke="var(--cds-chart-axis)" stroke-width="0.8"/><text x="10" y="250" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">アジャイル</text><text x="10" y="270" text-anchor="start" font-size="11.5" fill="var(--cds-text-secondary)">每 1〜4 周交付一次</text><rect x="160" y="240" width="84" height="42" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="202" y="257" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">反復 1</text><text x="202" y="274" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">计划・做・测</text><path d="M202 283V300" fill="none" stroke="var(--cds-chart-categorical-3)" stroke-width="1.6" marker-end="url(#ar)"/><text x="202" y="316" text-anchor="middle" font-size="11" fill="var(--cds-text-primary)">能用的成果</text><rect x="265" y="240" width="84" height="42" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="307" y="257" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">反復 2</text><text x="307" y="274" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">计划・做・测</text><path d="M307 283V300" fill="none" stroke="var(--cds-chart-categorical-3)" stroke-width="1.6" marker-end="url(#ar)"/><text x="307" y="316" text-anchor="middle" font-size="11" fill="var(--cds-text-primary)">能用的成果</text><rect x="370" y="240" width="84" height="42" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="412" y="257" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">反復 3</text><text x="412" y="274" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">计划・做・测</text><path d="M412 283V300" fill="none" stroke="var(--cds-chart-categorical-3)" stroke-width="1.6" marker-end="url(#ar)"/><text x="412" y="316" text-anchor="middle" font-size="11" fill="var(--cds-text-primary)">能用的成果</text><path d="M245 261L263 261" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M350 261L368 261" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/></svg><figcaption>三种节奏：一次到底、按风险转圈、短周期交付</figcaption></figure>
+<ul>
+<li><strong>ウォーターフォールモデル (waterfall model)</strong>：像瀑布一样从上往下，每一步做完、审查通过再进下一步，原则上不回头。计划好管理，适合要求很明确的大系统。缺点是最后才看到成品，要求理解错了代价很大。</li>
+<li><strong>プロトタイピングモデル (prototyping model)</strong>：先做个样品给客户看，确认「是不是这个意思」，再正式开发。像裁缝先用便宜布料做个样衣。</li>
+<li><strong>スパイラルモデル (spiral model)</strong>：把系统拆成几部分，每部分都走一遍「设计→开发→评价」，每转一圈先评估风险，逐步扩大。</li>
+<li><strong>段階的モデル (incremental model)</strong>：要求一开始就全部定好，分几批做、分几批交付。</li>
+<li><strong>進展的モデル (evolutionary model)</strong>：一开始要求不确定，做一版、用一用、再决定下一版。</li>
+<li><strong>アジャイル (agile)</strong>：1〜4 周为一个周期，每个周期都交出能用的东西，边做边调整。</li>
+</ul>
+<p><strong>段階的 vs 進展的</strong> 的区别只有一个：要求是不是一开始就定好。</p>
+<h3>2.1 DevOps 和自动化</h3>
+<ul>
+<li><strong>DevOps (development + operations)</strong>：开发团队想快点上新功能，运维团队想稳定别出事，两边容易对立。DevOps 让两边用同样的工具和目标协作，快速又稳定地发布。</li>
+<li><strong>継続的インテグレーション (CI, continuous integration)</strong>：每次提交代码，自动构建和测试，早点发现「合到一起就坏了」。</li>
+<li><strong>継続的デリバリー (CD, continuous delivery)</strong>：在 CI 基础上，随时保持「按一下就能发布」的状态。</li>
+<li><strong>MLOps</strong>：把 DevOps 的做法用在机器学习模型上，持续训练、部署、监控模型。</li>
+<li><strong>ローコード／ノーコード (low-code / no-code)</strong>：少写或不写代码，靠拖拽组件做应用。</li>
+</ul>
+<blockquote>
+<p>排除法：题干出现「要求が明確」「工程を後戻りしない」选瀑布；「試作品」选プロトタイピング；「リスクを評価しながら繰り返す」选スパイラル；「短い期間で反復」选アジャイル。</p>
+</blockquote>
+<h2 id="s3">3 アジャイル：XP 和 Scrum</h2>
+<p><strong>是什么</strong>：敏捷是一种价值观，《アジャイルソフトウェア開発宣言》说：比起流程和工具，更看重<strong>个人和对话</strong>；比起详尽的文档，更看重<strong>能动的软件</strong>；比起谈合同，更看重<strong>和客户协作</strong>；比起照计划走，更看重<strong>应对变化</strong>。注意它说的是「更看重」，没有说「不要文档、不要计划」。</p>
+<h3>3.1 XP (extreme programming)：写代码的好习惯</h3>
+<ul>
+<li><strong>ペアプログラミング (pair programming)</strong>：两人一台电脑，一个写（ドライバ, driver），一个看和指路（ナビゲータ, navigator），定期换。边写边审查。三人以上一起做叫<strong>モブプログラミング (mob programming)</strong>。</li>
+<li><strong>テスト駆動開発 (TDD, test-driven development)</strong>：先写测试 → 写最少的代码让测试通过 → 整理代码，循环。</li>
+<li><strong>リファクタリング (refactoring)</strong>：外面看起来的行为不变，把里面的代码整理干净。</li>
+<li><strong>YAGNI (you aren&#39;t gonna need it)</strong>：现在用不到的功能不要先做。</li>
+<li><strong>継続的インテグレーション</strong>、<strong>コードの共同所有 (collective ownership)</strong>：谁都可以改任何代码。</li>
+</ul>
+<h3>3.2 Scrum (スクラム)：团队怎么跑</h3>
+<p><strong>生活例子</strong>：几个人合办一家小店。店长列一张「想做的事」清单，把最赚钱的放最上面；大家每两周挑几件做完、端给客人尝，再开会说哪里可以改。</p>
+<figure><svg viewBox="0 0 480 210" role="img" aria-label="Scrum 的一圈：清单 → 冲刺 → 成果 → 反省"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><rect x="6" y="70" width="112" height="62" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="62" y="88.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">プロダクト</text><text x="62" y="105.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">バックログ</text><text x="62" y="122.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">按价值排序</text><path d="M119 101L137 101" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><rect x="139" y="70" width="100" height="62" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="189" y="88.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">スプリント</text><text x="189" y="105.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">バックログ</text><text x="189" y="122.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">这次做的</text><path d="M240 101L262 101" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><circle cx="312" cy="101" r="46" fill="var(--cds-chart-categorical-2)" fill-opacity=".13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"/><text x="312" y="98" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">スプリント</text><text x="312" y="115" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">1〜4 周</text><path d="M282 58C284 28 340 28 344 54" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.6" marker-end="url(#ar)"/><text x="312" y="20" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">每天 15 分钟碰头</text><path d="M359 101L381 101" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><rect x="383" y="70" width="92" height="62" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="429" y="97" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">インクリメント</text><text x="429" y="114" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">能用的成果</text><path d="M429 133V172H62V134" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><text x="245" y="192" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">レビュー（看成果）→ レトロスペクティブ（反省做法）→ 下一圈</text></svg><figcaption>Scrum 的一圈：清单 → 冲刺 → 成果 → 反省</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>负责什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>プロダクトオーナー (product owner)</td>
+<td>决定做什么、先后顺序，让产品价值最大。管理产品清单</td>
+</tr>
+<tr>
+<td>スクラムマスター (scrum master)</td>
+<td>让 Scrum 正确运行，清除障碍。<strong>不是</strong>下命令的项目经理</td>
+</tr>
+<tr>
+<td>開発者 (developers)</td>
+<td>决定怎么做，把清单变成能用的成果</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>活动</th>
+<th>什么时候</th>
+<th>做什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>スプリントプランニング (sprint planning)</td>
+<td>冲刺开始</td>
+<td>从清单里挑这次做的，变成スプリントバックログ (sprint backlog)</td>
+</tr>
+<tr>
+<td>デイリースクラム (daily scrum)</td>
+<td>每天 15 分钟</td>
+<td>对一下进度和障碍</td>
+</tr>
+<tr>
+<td>スプリントレビュー (sprint review)</td>
+<td>冲刺末尾</td>
+<td>把<strong>成果</strong>给利益相关者看，听意见</td>
+</tr>
+<tr>
+<td>スプリントレトロスペクティブ (sprint retrospective)</td>
+<td>最后</td>
+<td>反省<strong>做法</strong>，下次怎么改进</td>
+</tr>
+</tbody></table>
+<p>反省时常用 <strong>KPT</strong>：Keep（继续）、Problem（问题）、Try（下次试试）。</p>
+<blockquote>
+<p>排除法：レビュー看的是「东西」，レトロスペクティブ看的是「做法」。选项里「スクラムマスターが作業を割り当てる」一律划掉，任务由开发者自己领。</p>
+</blockquote>
+<h2 id="s4">4 把要求画成图：DFD、E-R 图、UML</h2>
+<p><strong>解决什么问题</strong>：用文字写「客户下单后仓库发货」，十个人读出十种意思。画成图就清楚了。不同的图只回答一个问题，考试就考「哪张图回答哪个问题」。</p>
+<figure><svg viewBox="0 0 480 300" role="img" aria-label="同一家网店：DFD 看数据怎么流，E-R 图看数据之间的关系"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><text x="10" y="18" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">DFD</text><rect x="10" y="50" width="84" height="40" rx="0" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1.4"/><text x="52" y="74.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">顧客</text><path d="M95 70L163 70" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><text x="129" y="62" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">注文</text><circle cx="200" cy="70" r="36" fill="var(--cds-chart-categorical-1)" fill-opacity=".13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"/><text x="200" y="74.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">注文受付</text><path d="M237 70L313 70" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><text x="275" y="62" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">出荷指示</text><circle cx="350" cy="70" r="36" fill="var(--cds-chart-categorical-1)" fill-opacity=".13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"/><text x="350" y="74.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">出荷処理</text><path d="M387 70L470 70" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><text x="430" y="62" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">商品</text><path d="M200 107L200 134" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M150 136H250M150 158H250" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6"/><text x="200" y="152" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">注文ファイル</text><text x="275" y="152" text-anchor="start" font-size="11.5" fill="var(--cds-text-secondary)">两条横线 = 存起来的数据</text><path d="M10 178H470" fill="none" stroke="var(--cds-chart-axis)" stroke-width="0.8"/><text x="10" y="202" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">E-R 図</text><rect x="10" y="222" width="100" height="40" rx="0" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="60" y="246.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">顧客</text><rect x="190" y="222" width="100" height="40" rx="0" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="240" y="246.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">注文</text><rect x="370" y="222" width="100" height="40" rx="0" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="420" y="246.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">商品</text><path d="M110 242H190M290 242H370" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6"/><text x="120" y="235" text-anchor="middle" font-size="12.5" fill="var(--cds-text-primary)">1</text><text x="180" y="235" text-anchor="middle" font-size="12.5" fill="var(--cds-text-primary)">多</text><text x="300" y="235" text-anchor="middle" font-size="12.5" fill="var(--cds-text-primary)">多</text><text x="360" y="235" text-anchor="middle" font-size="12.5" fill="var(--cds-text-primary)">多</text><text x="240" y="286" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">一个顾客可以下很多订单；一张订单含多种商品，一种商品出现在多张订单里</text></svg><figcaption>同一家网店：DFD 看数据怎么流，E-R 图看数据之间的关系</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>图</th>
+<th>回答的问题</th>
+<th>认法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DFD (data flow diagram)</td>
+<td>数据从哪来、经过什么处理、到哪去</td>
+<td>圆 = 处理，箭头 = 数据流，两条横线 = 文件，方框 = 外部的人或系统</td>
+</tr>
+<tr>
+<td>E-R 図 (entity-relationship diagram)</td>
+<td>有哪些「东西」，它们是几对几</td>
+<td>实体 + 关系</td>
+</tr>
+<tr>
+<td>状態遷移図 (state transition diagram)</td>
+<td>发生什么事会从哪个状态变成哪个</td>
+<td>圆是状态，箭头是事件</td>
+</tr>
+<tr>
+<td>決定表 (decision table)</td>
+<td>条件组合对应什么动作</td>
+<td>上半条件、下半动作的表</td>
+</tr>
+<tr>
+<td>ユースケース図 (use case diagram)</td>
+<td>谁能用系统做什么</td>
+<td>小人和椭圆</td>
+</tr>
+<tr>
+<td>シーケンス図 (sequence diagram)</td>
+<td>对象之间按时间怎么发消息</td>
+<td>竖线是时间</td>
+</tr>
+</tbody></table>
+<p>DFD <strong>不表示时间顺序和条件判断</strong>，那是流程图的事，这点常出成干扰项。</p>
+<p>E-R 图的「1 对多」：一个部门有很多员工，一个员工只属于一个部门，就是部門 1 对 社員 多。IPA 考题里如果用箭头表示，<strong>箭头尖指向「多」的那边</strong>（部門 → 社員）；用 UML 写就在两头标 <code>1</code> 和 <code>0..*</code>。</p>
+<blockquote>
+<p>排除法：问 DFD 时，凡是说到「処理の順序」「時間」「条件分岐」的选项先划掉。</p>
+</blockquote>
+<h2 id="s5">5 画面和结构设计</h2>
+<h3>5.1 GUI 部件 (graphical user interface)</h3>
+<figure><svg viewBox="0 0 480 190" role="img" aria-label="四种选择部件，差别在「能选几个」和「能不能自己打字」"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><text x="120" y="20" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">ラジオボタン</text><circle cx="60" cy="42" r="7" fill="none" fill-opacity=".13" stroke="var(--cds-chart-axis)" stroke-width="1.5"/><circle cx="60" cy="42" r="3.5" fill="var(--cds-chart-categorical-1)"/><text x="76" y="46" text-anchor="start" font-size="12.5" fill="var(--cds-text-primary)">现金</text><circle cx="140" cy="42" r="7" fill="none" fill-opacity=".13" stroke="var(--cds-chart-axis)" stroke-width="1.5"/><text x="156" y="46" text-anchor="start" font-size="12.5" fill="var(--cds-text-primary)">刷卡</text><text x="120" y="74" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">只能选一个</text><text x="360" y="20" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">チェックボックス</text><rect x="285" y="35" width="14" height="14" rx="2" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1.4"/><path d="M288 42l4 4l6 -9" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="2.2"/><text x="305" y="46" text-anchor="start" font-size="12.5" fill="var(--cds-text-primary)">音乐</text><rect x="350" y="35" width="14" height="14" rx="2" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1.4"/><path d="M353 42l4 4l6 -9" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="2.2"/><text x="370" y="46" text-anchor="start" font-size="12.5" fill="var(--cds-text-primary)">旅行</text><rect x="412" y="35" width="14" height="14" rx="2" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1.4"/><text x="432" y="46" text-anchor="start" font-size="12.5" fill="var(--cds-text-primary)">料理</text><text x="360" y="74" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">可以选多个</text><text x="120" y="112" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">プルダウンメニュー</text><rect x="50" y="124" width="140" height="28" rx="4" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1.4"/><text x="62" y="143" text-anchor="start" font-size="12.5" fill="var(--cds-text-primary)">東京都</text><path d="M170 134h12l-6 8z" fill="var(--cds-chart-categorical-1)" fill-opacity="1" stroke="none" stroke-width="1.6"/><text x="120" y="174" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">点开选一个</text><text x="360" y="112" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">コンボボックス</text><rect x="290" y="124" width="140" height="28" rx="4" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1.4"/><text x="302" y="143" text-anchor="start" font-size="12.5" fill="var(--cds-chart-categorical-1)">自己输入|</text><path d="M410 134h12l-6 8z" fill="var(--cds-chart-categorical-1)" fill-opacity="1" stroke="none" stroke-width="1.6"/><text x="360" y="174" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">能选，也能自己打字</text></svg><figcaption>四种选择部件，差别在「能选几个」和「能不能自己打字」</figcaption></figure>
+<ul>
+<li><strong>ラジオボタン (radio button)</strong>：几个里面只能选一个（性别、支付方式）。</li>
+<li><strong>チェックボックス (check box)</strong>：可以选多个，也可以都不选（兴趣）。</li>
+<li><strong>プルダウンメニュー (pull-down menu)</strong>：点开才列出选项，选一个，省地方。</li>
+<li><strong>コンボボックス (combo box)</strong>：能从列表里选，也能自己打字。</li>
+</ul>
+<p>对比：<strong>CUI (character user interface)</strong> 是只用文字命令操作的黑窗口。</p>
+<h3>5.2 几种常考的结构</h3>
+<ul>
+<li><strong>MVC (model-view-controller)</strong>：把程序分成三份：模型（数据和业务规则）、视图（显示）、控制器（接收操作、指挥前两者）。像餐厅：厨房、摆盘端上桌的样子、点单的服务员。好处是换画面不用动业务逻辑。</li>
+<li><strong>デザインパターン (design pattern)</strong>：前人总结的、反复好用的设计套路，起了名字方便交流。</li>
+<li><strong>ドメイン駆動設計 (DDD, domain-driven design)</strong>：用业务专家说的词来设计程序，让代码和业务对得上。</li>
+<li><strong>マイクロサービス (microservices)</strong>：把大系统拆成很多独立的小服务，各自开发和部署，互相用 API 沟通。</li>
+<li><strong>マッシュアップ (mashup)</strong>：把几个现成的网络服务拼成新服务，比如在店铺页面里嵌地图。</li>
+</ul>
+<blockquote>
+<p>排除法：「どちらか一方だけを選ばせる」就不可能是チェックボックス；「一覧にない値も入力できる」只有コンボボックス。</p>
+</blockquote>
+<h2 id="s6">6 模块怎么切：強度和結合度</h2>
+<p><strong>是什么</strong>：<strong>モジュール (module)</strong> 是程序的一个零件。切得好不好看两点：零件内部是不是只干一件事（<strong>強度 / 凝集度, cohesion</strong>），零件之间牵扯多不多（<strong>結合度, coupling</strong>）。</p>
+<p><strong>生活例子</strong>：好的抽屉只放一类东西（强度高），拉开一个抽屉不会带动另一个（結合度低）。坏的抽屉里剪刀、药、发票混在一起，找什么都要翻一遍。</p>
+<p><strong>解决什么问题</strong>：改一处，坏三处。独立性高的模块，改的时候影响范围小。</p>
+<figure><svg viewBox="0 0 480 320" role="img" aria-label="左边从弱到强，右边从强到弱，越往下越好"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><text x="115" y="20" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">モジュール強度</text><text x="360" y="20" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">モジュール結合度</text><text x="115" y="40" text-anchor="middle" font-size="12.5" fill="var(--cds-chart-status-critical)">弱（差）</text><text x="360" y="40" text-anchor="middle" font-size="12.5" fill="var(--cds-chart-status-critical)">強（差）</text><rect x="10" y="50" width="212" height="28" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="22" y="69" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">暗合的</text><text x="212" y="69" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">凑巧放一起</text><rect x="10" y="84" width="212" height="28" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="22" y="103" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">論理的</text><text x="212" y="103" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">类似的凑一起</text><rect x="10" y="118" width="212" height="28" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="22" y="137" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">時間的</text><text x="212" y="137" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">同时执行</text><rect x="10" y="152" width="212" height="28" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="22" y="171" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">手順的</text><text x="212" y="171" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">按顺序执行</text><rect x="10" y="186" width="212" height="28" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="22" y="205" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">連絡的</text><text x="212" y="205" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">还共用数据</text><rect x="10" y="220" width="212" height="28" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="22" y="239" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">情報的</text><text x="212" y="239" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">围绕同一数据</text><rect x="10" y="254" width="212" height="28" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="2.2"/><text x="22" y="273" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">機能的</text><text x="212" y="273" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">只做一件事</text><rect x="254" y="50" width="216" height="32" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="266" y="71" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">内容</text><text x="460" y="71" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">直接改对方内部</text><rect x="254" y="90" width="216" height="32" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="266" y="111" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">共通</text><text x="460" y="111" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">共用公共区</text><rect x="254" y="130" width="216" height="32" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="266" y="151" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">外部</text><text x="460" y="151" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">共用外部变量</text><rect x="254" y="170" width="216" height="32" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="266" y="191" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">制御</text><text x="460" y="191" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">传开关</text><rect x="254" y="210" width="216" height="32" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="266" y="231" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">スタンプ</text><text x="460" y="231" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">传整个结构体</text><rect x="254" y="250" width="216" height="32" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="2.2"/><text x="266" y="271" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">データ</text><text x="460" y="271" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">只传需要的数据</text><text x="115" y="308" text-anchor="middle" font-size="12.5" fill="var(--cds-chart-categorical-3)">強（好）</text><text x="360" y="308" text-anchor="middle" font-size="12.5" fill="var(--cds-chart-categorical-3)">弱（好）</text></svg><figcaption>左边从弱到强，右边从强到弱，越往下越好</figcaption></figure>
+<p>結合度从差到好，记关键词就够：</p>
+<ul>
+<li><strong>内容結合 (content)</strong>：直接看、直接改对方内部。最差。</li>
+<li><strong>共通結合 (common)</strong>：共用一大块公共数据。</li>
+<li><strong>外部結合 (external)</strong>：共用一个个声明为外部的变量。</li>
+<li><strong>制御結合 (control)</strong>：传一个开关过去，指挥对方走哪条路。</li>
+<li><strong>スタンプ結合 (stamp)</strong>：把整个结构体传过去，对方只用其中一部分。</li>
+<li><strong>データ結合 (data)</strong>：只传需要的数据项。最好。</li>
+</ul>
+<p>強度最差的是<strong>暗合的 (coincidental)</strong>（凑巧放在一起），最好的是<strong>機能的 (functional)</strong>（只做一件事）。中间的<strong>時間的 (temporal)</strong> 也常考：因为「同时执行」才放一起，比如初始化处理。</p>
+<blockquote>
+<p>排除法：看到「大域変数」「共有」就不是最好的結合；看到「制御フラグを渡す」就是制御結合；看到「初期設定をまとめた」就是時間的強度。</p>
+</blockquote>
+<h2 id="s7">7 レビュー：动手前先互相看</h2>
+<p><strong>解决什么问题</strong>：错误越晚发现，返工越贵。设计书里的一句话错了，当场改只要一分钟；写完代码才发现，要改几十个文件。所以每个阶段做完都要让人看一遍。</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>特点</th>
+<th>关键词</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ウォークスルー (walkthrough)</td>
+<td><strong>作者自己</strong>讲解，同事提意见，比较随意</td>
+<td>作成者が主体</td>
+</tr>
+<tr>
+<td>インスペクション (inspection)</td>
+<td>有<strong>モデレータ (moderator)</strong> 主持，事先分好角色、用检查清单，最正式</td>
+<td>役割、チェックリスト</td>
+</tr>
+<tr>
+<td>ラウンドロビン (round robin)</td>
+<td>参加者<strong>轮流</strong>当负责人</td>
+<td>持ち回り</td>
+</tr>
+<tr>
+<td>ピアレビュー (peer review)</td>
+<td>同级同事互相看，是总称</td>
+<td>同僚</td>
+</tr>
+</tbody></table>
+<p>不运行程序、只分析代码的叫<strong>静的解析 (static analysis)</strong>，工具能自动查命名、未使用变量、复杂度。<strong>サイクロマティック複雑度 (cyclomatic complexity)</strong> 用数字表示分支有多少：<strong>分支数 + 1</strong>。没有分支是 1，两个 if 是 3。数字越大，要测的路径越多、越难维护。</p>
+<blockquote>
+<p>排除法：モデレータ出现就是インスペクション；「作成者が説明」就是ウォークスルー。</p>
+</blockquote>
+<h2 id="s8">8 测试</h2>
+<h3>8.1 V 字模型：每一步设计都有对应的验收</h3>
+<figure><svg viewBox="0 0 480 250" role="img" aria-label="左边往下拆，右边往上装，同一高度的互相验证"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><rect x="10" y="14" width="104" height="34" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="62" y="35.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">要件定義</text><rect x="366" y="14" width="104" height="34" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="418" y="35.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">受入テスト</text><path d="M116 31H362" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M62 49L95 68" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M388 69L416 50" fill="none" stroke="var(--cds-chart-categorical-3)" stroke-width="1.6" marker-end="url(#ar)"/><rect x="50" y="70" width="104" height="34" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="102" y="91.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">外部設計</text><rect x="326" y="70" width="104" height="34" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="378" y="91.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">システムテスト</text><path d="M156 87H322" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M102 105L135 124" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M348 125L376 106" fill="none" stroke="var(--cds-chart-categorical-3)" stroke-width="1.6" marker-end="url(#ar)"/><rect x="90" y="126" width="104" height="34" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="142" y="147.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">内部設計</text><rect x="286" y="126" width="104" height="34" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="338" y="147.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">結合テスト</text><path d="M196 143H282" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M142 161L175 180" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M308 181L336 162" fill="none" stroke="var(--cds-chart-categorical-3)" stroke-width="1.6" marker-end="url(#ar)"/><rect x="130" y="182" width="100" height="34" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="180" y="203.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">コーディング</text><rect x="250" y="182" width="100" height="34" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="300" y="203.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">単体テスト</text><text x="240" y="24" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">对照要求检查</text><text x="240" y="242" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">左边拆小，右边装回</text></svg><figcaption>左边往下拆，右边往上装，同一高度的互相验证</figcaption></figure>
+<p>左边从要求一路拆到代码，右边从零件一路装回整机。<strong>同一高度</strong>的互相检查：内部設計写的是「零件怎么配合」，所以由結合テスト检查。越早的错误越晚才被发现，这就是要做评审的原因。</p>
+<h3>8.2 黑盒：只看说明书</h3>
+<p><strong>ブラックボックステスト (black box test)</strong> 不看代码，按说明书检查输入和输出。像试一台自动售货机：投币、按钮、看出来的对不对，不拆开看。</p>
+<ul>
+<li><strong>同値分割 (equivalence partitioning)</strong>：结果会一样的归成一组，每组挑一个代表。</li>
+<li><strong>限界値分析 (boundary value analysis)</strong>：专挑边界两侧。「18〜64 岁有效」就测 17、18、64、65。写程序最容易把 <code>≥</code> 写成 <code>&gt;</code>，错都在边上。</li>
+<li><strong>原因結果グラフ (cause-effect graph)</strong>：把条件和结果的关系画成图，再变成决定表，用来找条件组合。</li>
+</ul>
+<h3>8.3 白盒：看着代码测</h3>
+<p><strong>ホワイトボックステスト (white box test)</strong> 看着代码，确保该走的路都走过。考点是「覆盖到什么程度」。用一个例子讲清楚：<code>if (A and B) 処理X</code></p>
+<figure><svg viewBox="0 0 480 214" role="img" aria-label="同一个 if，不同标准要的测试数据不同"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><text x="12" y="20" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">標準</text><text x="150" y="20" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">测试数据（A と B）</text><text x="330" y="20" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">整个判断的结果</text><rect x="4" y="32" width="472" height="36" rx="7" fill="none" fill-opacity="0.08" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="14" y="55" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">命令網羅</text><text x="150" y="55" text-anchor="start" font-size="12.5" fill="var(--cds-text-primary)">真真</text><text x="330" y="55" text-anchor="start" font-size="12.5" fill="var(--cds-text-primary)">执行</text><rect x="4" y="76" width="472" height="36" rx="7" fill="none" fill-opacity="0.08" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="14" y="99" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">判定条件網羅</text><text x="150" y="99" text-anchor="start" font-size="12.5" fill="var(--cds-text-primary)">真真・假真</text><text x="330" y="99" text-anchor="start" font-size="12.5" fill="var(--cds-text-primary)">真和假都有</text><rect x="4" y="120" width="472" height="36" rx="7" fill="var(--cds-chart-status-critical)" fill-opacity="0.08" stroke="var(--cds-chart-status-critical)" stroke-width="1"/><text x="14" y="143" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">条件網羅</text><text x="150" y="143" text-anchor="start" font-size="12.5" fill="var(--cds-text-primary)">真假・假真</text><text x="330" y="143" text-anchor="start" font-size="12.5" fill="var(--cds-chart-status-critical)">全是假，X 没执行</text><rect x="4" y="164" width="472" height="36" rx="7" fill="none" fill-opacity="0.08" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="14" y="187" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">複数条件網羅</text><text x="150" y="187" text-anchor="start" font-size="12.5" fill="var(--cds-text-primary)">真真・真假・假真・假假</text><text x="330" y="187" text-anchor="start" font-size="12.5" fill="var(--cds-text-primary)">全部组合</text></svg><figcaption>同一个 if，不同标准要的测试数据不同</figcaption></figure>
+<ul>
+<li><strong>命令網羅 (statement coverage)</strong>：每条命令至少跑一次。A、B 都真，跑到处理 X，一组就够。</li>
+<li><strong>判定条件網羅 / 分岐網羅 (decision / branch coverage)</strong>：整个判断的真和假都要有。要「真真」和「假真」两组。</li>
+<li><strong>条件網羅 (condition coverage)</strong>：每个<strong>单独条件</strong>的真和假都要有。「真假」和「假真」两组就满足：A 有真有假，B 也有真有假。但注意，这两组的整个判断<strong>都是假</strong>，处理 X 一次都没执行！</li>
+<li><strong>複数条件網羅 (multiple condition coverage)</strong>：所有组合，2 个条件就是 4 组。最严格。</li>
+</ul>
+<p>所以条件網羅不一定能盖住分岐網羅，两者看的对象不同。能稳稳盖住其他几种的只有複数条件網羅。</p>
+<h3>8.4 替身：ドライバ和スタブ</h3>
+<p>模块要一起测，但有的还没写好，就用假的顶替。</p>
+<figure><svg viewBox="0 0 480 190" role="img" aria-label="从下往上测缺上司，从上往下测缺部下"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><text x="120" y="18" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">ボトムアップ</text><rect x="60" y="32" width="120" height="36" rx="7" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.4" stroke-dasharray="5 4"/><text x="120" y="54.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">ドライバ</text><path d="M120 69L120 98" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><text x="130" y="88" text-anchor="start" font-size="11.5" fill="var(--cds-text-primary)">调用</text><rect x="60" y="100" width="120" height="36" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="120" y="122.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">要测的模块</text><text x="120" y="162" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">假的上级来发号施令</text><path d="M240 10V180" fill="none" stroke="var(--cds-chart-axis)" stroke-width="0.8"/><text x="360" y="18" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">トップダウン</text><rect x="300" y="32" width="120" height="36" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="360" y="54.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">要测的模块</text><path d="M360 69L360 98" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><text x="370" y="88" text-anchor="start" font-size="11.5" fill="var(--cds-text-primary)">调用</text><rect x="300" y="100" width="120" height="36" rx="7" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.4" stroke-dasharray="5 4"/><text x="360" y="122.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">スタブ</text><text x="360" y="162" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">假的下级返回固定值</text></svg><figcaption>从下往上测缺上司，从上往下测缺部下</figcaption></figure>
+<ul>
+<li><strong>ボトムアップテスト (bottom-up test)</strong>：从下级开始测，缺「叫它的人」，用<strong>テストドライバ (driver)</strong> 代替上级。</li>
+<li><strong>トップダウンテスト (top-down test)</strong>：从上级开始测，缺「被叫的人」，用<strong>スタブ (stub)</strong> 代替下级，返回固定的值。重要的上层先测到。</li>
+</ul>
+<h3>8.5 其他测试</h3>
+<ul>
+<li><strong>回帰テスト / リグレッションテスト (regression test)</strong>：改完一处，确认原来好的地方没坏。</li>
+<li><strong>性能テスト / 負荷テスト (performance / load test)</strong>：速度够不够、压力大了会不会垮。</li>
+<li><strong>ファジング (fuzzing)</strong>：塞大量奇怪的数据，看会不会崩，用来找漏洞。</li>
+<li><strong>探索的テスト (exploratory test)</strong>：不事先写好用例，边用边想下一步试什么。</li>
+<li><strong>検証 (verification)</strong> 是「有没有按规格做对」，<strong>妥当性確認 (validation)</strong> 是「做出来的是不是用户真正要的」。</li>
+</ul>
+<h3>8.6 测够了没有：信頼度成長曲線和エラー埋込法</h3>
+<figure><svg viewBox="0 0 480 210" role="img" aria-label="累计发现的 bug 数：慢 → 快 → 平"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><path d="M50 180H450" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M50 180V20" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M50 178C150 176 160 130 220 85C270 48 320 38 440 36" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="2.6"/><path d="M50 178L330 30" fill="none" stroke="var(--cds-chart-status-critical)" stroke-width="1.6" stroke-dasharray="5 4"/><text x="450" y="200" text-anchor="end" font-size="11.5" fill="var(--cds-text-primary)">测试时间</text><text x="58" y="18" text-anchor="start" font-size="11.5" fill="var(--cds-text-primary)">累计 bug 数</text><text x="120" y="196" text-anchor="middle" font-size="12.5" fill="var(--cds-text-primary)">慢</text><text x="165" y="95" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">快</text><text x="400" y="58" text-anchor="middle" font-size="12.5" fill="var(--cds-chart-categorical-1)">变平：接近测完</text><text x="338" y="24" text-anchor="start" font-size="11.5" fill="var(--cds-chart-status-critical)">还在直线上升：不能上线</text></svg><figcaption>累计发现的 bug 数：慢 → 快 → 平</figcaption></figure>
+<p><strong>信頼度成長曲線 (reliability growth curve)</strong>：横轴是测试时间，纵轴是累计发现的 bug 数，通常是 S 形（<strong>ゴンペルツ曲線, Gompertz curve</strong>）。开始还不熟，发现得慢；中间猛增；后面变平，说明剩下的不多了。如果测到最后还在直线上升，就还不能上线。</p>
+<p><strong>エラー埋込法 (error seeding)</strong>：想知道池塘里有多少鱼，先放 100 条做了记号的鱼，再捞一网看比例。测试也一样，故意埋入已知的 bug：</p>
+<div class="math"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>本来のバグ総数</mtext><mo>=</mo><mfrac><mrow><mtext>埋め込んだ数</mtext><mo>×</mo><mtext>発見した本来のバグ数</mtext></mrow><mtext>発見した埋込みバグ数</mtext></mfrac></mrow><annotation encoding="application/x-tex">\text{本来のバグ総数} = \frac{\text{埋め込んだ数} \times  \text{発見した本来のバグ数}}{\text{発見した埋込みバグ数}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">本来のバグ総数</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0463em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">発見した埋込みバグ数</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">埋め込んだ数</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord text"><span class="mord cjk_fallback">発見した本来のバグ数</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></div>
+<p>例：埋了 20 个，找到其中 16 个，同时找到 40 个原本的 bug。原本的总数估计是 20 × 40 ÷ 16 = 50 个，所以还剩 50 − 40 = <strong>10 个</strong>没找到。考题常问「残り」，别忘了减。</p>
+<blockquote>
+<p>排除法：「内部構造に着目」是白盒，「仕様に着目」是黑盒，先用这一条划掉两个选项，再细看。</p>
+</blockquote>
+<h2 id="s9">9 质量标准和再利用</h2>
+<p><strong>JIS X 25010</strong> 把软件质量分成几个方面（考题常用的 2013 年版是 8 个）。给场景让你选：</p>
+<table>
+<thead>
+<tr>
+<th>特性</th>
+<th>一句话</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>機能適合性 (functional suitability)</td>
+<td>该有的功能有没有、对不对</td>
+</tr>
+<tr>
+<td>性能効率性 (performance efficiency)</td>
+<td>快不快、占不占资源</td>
+</tr>
+<tr>
+<td>互換性 (compatibility)</td>
+<td>能不能和别的系统共存、交换信息</td>
+</tr>
+<tr>
+<td>使用性 (usability)</td>
+<td>好不好学、好不好用</td>
+</tr>
+<tr>
+<td>信頼性 (reliability)</td>
+<td>稳不稳、坏了能不能恢复</td>
+</tr>
+<tr>
+<td>セキュリティ (security)</td>
+<td>数据保护得好不好</td>
+</tr>
+<tr>
+<td>保守性 (maintainability)</td>
+<td>好不好改、好不好测</td>
+</tr>
+<tr>
+<td>移植性 (portability)</td>
+<td>能不能搬到别的环境</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>CMMI (capability maturity model integration)</strong>：给开发组织的成熟度打 1〜5 级。1 是靠个人英雄，2 是项目级有管理，3 是全公司有标准流程，4 是用数字管理，5 是持续优化。</li>
+<li><strong>リバースエンジニアリング (reverse engineering)</strong>：从现成的程序倒推出设计。对应的正向叫<strong>フォワードエンジニアリング (forward engineering)</strong>，倒推之后再重做整套叫<strong>リエンジニアリング (reengineering)</strong>。</li>
+<li>注意和<strong>リファクタリング</strong>区别：前者是「看懂」，后者是「整理」。</li>
+</ul>
+<blockquote>
+<p>排除法：「別の OS に移す」是移植性，「他のシステムと一緒に動く」是互換性，这两个最容易放在一起迷惑你。</p>
+</blockquote>
+<h2 id="s10">10 构成管理和权利</h2>
+<h3>10.1 構成管理：哪个是最新版</h3>
+<p><strong>解决什么问题</strong>：<code>设计书_最终版_真的最终_v3.docx</code>。<strong>構成管理 (configuration management)</strong> 就是管清楚「系统由哪些东西组成、各是哪个版本、谁改了什么」。</p>
+<ul>
+<li><strong>リポジトリ (repository)</strong>：集中存放代码和资料、记录变更历史的地方。你的 GitHub 仓库就是。</li>
+<li><strong>変更管理 (change management)</strong>：改之前要申请、评估影响、批准，不能随手就改。</li>
+<li><strong>SBOM (software bill of materials, ソフトウェア部品表)</strong>：软件用了哪些开源组件、什么版本的清单，像食品的配料表。某个组件爆出漏洞时，马上能查到自己中没中招。</li>
+<li><strong>ステージング環境 (staging environment)</strong>：和正式环境几乎一样的彩排场地，发布前最后确认。</li>
+</ul>
+<h3>10.2 开发中的权利问题</h3>
+<ul>
+<li><strong>職務著作 (work made for hire)</strong>：员工工作中写的程序，没有特别约定时，著作权归<strong>公司</strong>。</li>
+<li>委托别的公司开发，没有约定时，著作权归<strong>写的那家（受託方）</strong>。想要就要在合同里写明转让。</li>
+<li>特许可以授权别人用：<strong>専用実施権 (exclusive license)</strong> 只给一家，连权利人自己都不能用；<strong>通常実施権 (non-exclusive license)</strong> 可以给很多家。</li>
+<li><strong>DRM (digital rights management)</strong>：限制数字内容随便复制的技术总称。<strong>アクティベーション (activation)</strong> 是联网认证后才能用。</li>
+</ul>
+<blockquote>
+<p>排除法：著作权归谁，先看「谁写的」：员工写归公司，外包写归外包公司。选项里「費用を支払った側」是陷阱。</p>
+</blockquote>
+<h2 id="s11">11 EA：站在公司整体看系统</h2>
+<p><strong>EA (enterprise architecture, エンタープライズアーキテクチャ)</strong>：每个部门各买各的系统，结果数据对不上、重复花钱。EA 把全公司的业务和系统画成四层，先画现状（<strong>As-is</strong>），再画理想（<strong>To-be</strong>），一步步靠近，追求<strong>全体最適 (overall optimization)</strong>。</p>
+<figure><svg viewBox="0 0 480 190" role="img" aria-label="EA 四层，从业务到设备"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><rect x="100" y="10" width="280" height="36" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="240" y="27" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">ビジネスアーキテクチャ</text><text x="240" y="42" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">业务怎么流转</text><rect x="76" y="54" width="328" height="36" rx="7" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.4"/><text x="240" y="71" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">データアーキテクチャ</text><text x="240" y="86" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">有哪些数据</text><rect x="52" y="98" width="376" height="36" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="240" y="115" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">アプリケーションアーキテクチャ</text><text x="240" y="130" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">用哪些系统</text><rect x="28" y="142" width="424" height="36" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1.4"/><text x="240" y="159" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">テクノロジアーキテクチャ</text><text x="240" y="174" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">用什么设备和网络</text></svg><figcaption>EA 四层，从业务到设备</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>关心什么</th>
+<th>代表成果物</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ビジネスアーキテクチャ (business)</td>
+<td>业务怎么流转</td>
+<td>業務フロー、DFD</td>
+</tr>
+<tr>
+<td>データアーキテクチャ (data)</td>
+<td>有哪些数据、什么关系</td>
+<td>E-R 図</td>
+</tr>
+<tr>
+<td>アプリケーションアーキテクチャ (application)</td>
+<td>用哪些系统支持业务</td>
+<td>情報システム関連図</td>
+</tr>
+<tr>
+<td>テクノロジアーキテクチャ (technology)</td>
+<td>用什么设备、网络</td>
+<td>ネットワーク構成図</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>排除法：先找成果物。出现 E-R 图就是数据层，出现网络或硬件就是技术层。</p>
+</blockquote>
+<h2 id="s12">中日英术语表</h2>
+<table>
+<thead>
+<tr>
+<th>日语</th>
+<th>读法</th>
+<th>英语</th>
+<th>中文</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>共通フレーム</td>
+<td>きょうつうフレーム</td>
+<td>common frame</td>
+<td>共同框架</td>
+</tr>
+<tr>
+<td>要件定義</td>
+<td>ようけんていぎ</td>
+<td>requirements definition</td>
+<td>需求定义</td>
+</tr>
+<tr>
+<td>非機能要件</td>
+<td>ひきのうようけん</td>
+<td>non-functional requirement</td>
+<td>非功能需求</td>
+</tr>
+<tr>
+<td>検収</td>
+<td>けんしゅう</td>
+<td>acceptance inspection</td>
+<td>验收签收</td>
+</tr>
+<tr>
+<td>是正保守</td>
+<td>ぜせいほしゅ</td>
+<td>corrective maintenance</td>
+<td>纠错性维护</td>
+</tr>
+<tr>
+<td>予防保守</td>
+<td>よぼうほしゅ</td>
+<td>preventive maintenance</td>
+<td>预防性维护</td>
+</tr>
+<tr>
+<td>継続的インテグレーション</td>
+<td>けいぞくてき〜</td>
+<td>continuous integration</td>
+<td>持续集成</td>
+</tr>
+<tr>
+<td>状態遷移図</td>
+<td>じょうたいせんいず</td>
+<td>state transition diagram</td>
+<td>状态转移图</td>
+</tr>
+<tr>
+<td>決定表</td>
+<td>けっていひょう</td>
+<td>decision table</td>
+<td>决策表</td>
+</tr>
+<tr>
+<td>モジュール強度</td>
+<td>〜きょうど</td>
+<td>cohesion</td>
+<td>内聚度</td>
+</tr>
+<tr>
+<td>モジュール結合度</td>
+<td>〜けつごうど</td>
+<td>coupling</td>
+<td>耦合度</td>
+</tr>
+<tr>
+<td>静的解析</td>
+<td>せいてきかいせき</td>
+<td>static analysis</td>
+<td>静态分析</td>
+</tr>
+<tr>
+<td>同値分割</td>
+<td>どうちぶんかつ</td>
+<td>equivalence partitioning</td>
+<td>等价类划分</td>
+</tr>
+<tr>
+<td>限界値分析</td>
+<td>げんかいちぶんせき</td>
+<td>boundary value analysis</td>
+<td>边界值分析</td>
+</tr>
+<tr>
+<td>命令網羅</td>
+<td>めいれいもうら</td>
+<td>statement coverage</td>
+<td>语句覆盖</td>
+</tr>
+<tr>
+<td>分岐網羅</td>
+<td>ぶんきもうら</td>
+<td>branch coverage</td>
+<td>分支覆盖</td>
+</tr>
+<tr>
+<td>回帰テスト</td>
+<td>かいきテスト</td>
+<td>regression test</td>
+<td>回归测试</td>
+</tr>
+<tr>
+<td>妥当性確認</td>
+<td>だとうせいかくにん</td>
+<td>validation</td>
+<td>有效性确认</td>
+</tr>
+<tr>
+<td>構成管理</td>
+<td>こうせいかんり</td>
+<td>configuration management</td>
+<td>配置管理</td>
+</tr>
+<tr>
+<td>職務著作</td>
+<td>しょくむちょさく</td>
+<td>work made for hire</td>
+<td>职务作品</td>
+</tr>
+<tr>
+<td>全体最適</td>
+<td>ぜんたいさいてき</td>
+<td>overall optimization</td>
+<td>全局最优</td>
+</tr>
+</tbody></table>
+<h2 id="s13">易混点速查</h2>
+<table>
+<thead>
+<tr>
+<th>容易混的</th>
+<th>区别一句话</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RFI vs RFP</td>
+<td>要信息 vs 要方案和报价</td>
+</tr>
+<tr>
+<td>機能要件 vs 非機能要件</td>
+<td>能做什么 vs 做得多好</td>
+</tr>
+<tr>
+<td>段階的モデル vs 進展的モデル</td>
+<td>要求一开始定好、分批交 vs 要求边做边定</td>
+</tr>
+<tr>
+<td>スプリントレビュー vs レトロスペクティブ</td>
+<td>看成果 vs 反省做法</td>
+</tr>
+<tr>
+<td>プロダクトオーナー vs スクラムマスター</td>
+<td>决定做什么 vs 让团队跑得顺</td>
+</tr>
+<tr>
+<td>DFD vs 流程图</td>
+<td>数据的流动 vs 处理的顺序和分支</td>
+</tr>
+<tr>
+<td>ラジオボタン vs チェックボックス</td>
+<td>只能选一个 vs 能选多个</td>
+</tr>
+<tr>
+<td>強度 vs 結合度</td>
+<td>内部越专一越好（高） vs 之间牵扯越少越好（低）</td>
+</tr>
+<tr>
+<td>制御結合 vs データ結合</td>
+<td>传开关 vs 只传数据</td>
+</tr>
+<tr>
+<td>ウォークスルー vs インスペクション</td>
+<td>作者讲解、随意 vs 主持人 + 清单、正式</td>
+</tr>
+<tr>
+<td>ドライバ vs スタブ</td>
+<td>假上级 vs 假下级</td>
+</tr>
+<tr>
+<td>分岐網羅 vs 条件網羅</td>
+<td>整个判断的真假 vs 每个条件各自的真假</td>
+</tr>
+<tr>
+<td>検証 vs 妥当性確認</td>
+<td>按规格做对了吗 vs 是用户要的吗</td>
+</tr>
+<tr>
+<td>是正保守 vs 予防保守</td>
+<td>坏了再修 vs 没坏先处理</td>
+</tr>
+<tr>
+<td>リバースエンジニアリング vs リファクタリング</td>
+<td>从代码倒推设计 vs 整理代码、行为不变</td>
+</tr>
+<tr>
+<td>専用実施権 vs 通常実施権</td>
+<td>只给一家 vs 可以给很多家</td>
+</tr>
+</tbody></table>
+<p class="top"><a href="../app/index.html#ch-9">读完了，做第 9 章的题</a> · 下一篇：<a href="10-management.html">项目管理：工程・見積り・EVM・サービス管理・監査</a></p>
+</body></html>

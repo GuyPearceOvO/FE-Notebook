@@ -1,0 +1,569 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ストラテジ ①：経営戦略・マーケティング・技術戦略・クラウド</title>
+<link rel="stylesheet" href="../../assets/katex/katex.min.css">
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--muted:#666;--bd:#ccc;--code:#f4f4f4;--acc:#2b6cb0;
+--cds-text-primary:#1a1a1a;--cds-text-secondary:#666;--cds-chart-axis:#777;--cds-chart-grid:#e2e2e2;--cds-chart-categorical-1:#2b6cb0;--cds-chart-categorical-2:#c05621;--cds-chart-categorical-3:#2f855a;--cds-chart-status-critical:#c53030;--cds-chart-status-good:#2f855a;--cds-chart-status-warning:#b7791f;--cds-chart-reference-tint:#f2f4f7}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1b1b;--fg:#eee;--muted:#aaa;--bd:#555;--code:#262626;--acc:#63b3ed;
+--cds-text-primary:#eee;--cds-text-secondary:#aaa;--cds-chart-axis:#999;--cds-chart-grid:#3a3a3a;--cds-chart-categorical-1:#63b3ed;--cds-chart-categorical-2:#f6ad55;--cds-chart-categorical-3:#68d391;--cds-chart-status-critical:#fc8181;--cds-chart-status-good:#68d391;--cds-chart-status-warning:#f6e05e;--cds-chart-reference-tint:#252a31}}
+html{background:var(--bg)}body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans CJK SC",sans-serif;max-width:780px;margin:0 auto;padding:16px;line-height:1.7;color:var(--fg);background:var(--bg)}
+a{color:var(--acc)}h1{font-size:1.5em;line-height:1.35}h2{margin-top:1.8em;border-bottom:1px solid var(--bd);padding-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:10px 0;display:block;overflow-x:auto}td,th{border:1px solid var(--bd);padding:6px 8px;text-align:left;font-size:14px;vertical-align:top}th{background:var(--code)}
+pre{background:var(--code);padding:10px;border-radius:8px;overflow:auto;font-size:13px}code{font-family:ui-monospace,Menlo,Consolas,monospace}
+figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{font-size:12px;color:var(--muted);text-align:center}
+.top{font-size:13px;color:var(--muted)}.math{overflow-x:auto;padding:6px 0}
+figure svg{max-width:620px;margin:0 auto}blockquote{margin:14px 0;padding:2px 14px;border-left:4px solid var(--acc);background:var(--code)}
+code{overflow-wrap:anywhere}
+</style></head><body>
+<p class="top"><a href="../../app/index.html#learn">← 学習の目次</a> · <a href="../11-1-strategy.html" lang="zh">中文</a></p>
+<h1>ストラテジ ①：経営戦略・マーケティング・技術戦略・クラウド</h1>
+<p>会社がどう勝つか、つまりどんな IT を使い、どこで戦い、どう売り、どの新技術に賭けるかの解説です。用語の多い章ですが、どれも素朴な問いに答えるための言葉なので、問いの方を押さえれば丸暗記は要りません。会社の組織、会計、法律は「経営戦略 ②」にあります。</p>
+<h2 id="s0">最初に覚えること</h2>
+<ul>
+<li>サーバ：<strong>自分の機器を他社の施設に置く = ハウジング、機器も借りる = ホスティング</strong>。</li>
+<li>クラウド：<strong>IaaS は設備、PaaS は開発環境、SaaS はソフトウェアそのもの</strong>を借りる。</li>
+<li>PPM：軸は占有率と成長率。<strong>低成長 + 高占有 = 金のなる木</strong>。</li>
+<li>SWOT：<strong>強み・弱みは内部、機会・脅威は外部</strong>。</li>
+<li>成長マトリクス：既存製品を既存市場へ = 市場浸透、新製品 = 新製品開発、新市場 = 市場開拓、両方新しい = 多角化。</li>
+<li><strong>KGI は最終目標、CSF は成功の鍵、KPI は途中の計器</strong>。</li>
+<li>技術の三つの関門：<strong>魔の川（研究→開発）→ 死の谷（開発→事業化）→ ダーウィンの海（事業化→産業化）</strong>。</li>
+</ul>
+<h2 id="s1">1 情報システム戦略：業務を整えてからシステムへ</h2>
+<p><strong>何を解決するか</strong>：もともと混乱している業務をそのまま電子化しても、混乱が速くなるだけ。まず現状（<strong>As-is</strong>）を見て、理想（<strong>To-be</strong>）を描き、それからシステムを決める。部門ごとに買うのではなく、会社全体の<strong>全体最適</strong>を目指す。</p>
+<table>
+<thead>
+<tr>
+<th>用語</th>
+<th>一言で</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>BPR (business process reengineering)</td>
+<td>業務の流れを<strong>抜本的に再設計</strong>する</td>
+</tr>
+<tr>
+<td>BPM (business process management)</td>
+<td>PDCA で業務の流れを<strong>継続的に</strong>改善する</td>
+</tr>
+<tr>
+<td>BPO (business process outsourcing)</td>
+<td>給与計算など、業務をまとめて<strong>外部に委託</strong>する</td>
+</tr>
+<tr>
+<td>オフショア開発 (offshore development)</td>
+<td>開発を海外に委託する</td>
+</tr>
+<tr>
+<td>RPA (robotic process automation)</td>
+<td>決まった繰り返しの PC 操作をソフトウェアのロボットに任せる</td>
+</tr>
+<tr>
+<td>SFA (sales force automation)</td>
+<td>営業活動をシステムに記録し、共有する</td>
+</tr>
+<tr>
+<td>BI (business intelligence)</td>
+<td>蓄積したデータを分析し、意思決定を助ける</td>
+</tr>
+<tr>
+<td>BYOD (bring your own device)</td>
+<td>私物の端末を業務に使う。安上がりだが危険もある</td>
+</tr>
+<tr>
+<td>シャドー IT (shadow IT)</td>
+<td>許可されていないサービスを、会社に知らせず使う</td>
+</tr>
+<tr>
+<td>デジタルデバイド (digital divide)</td>
+<td>IT を使えるかどうかで生じる格差</td>
+</tr>
+</tbody></table>
+<p>システムは二つに分けて考えることもある。<strong>SoR (systems of record)</strong> は会計のように正確な記録が中心、<strong>SoE (systems of engagement)</strong> はスマホアプリのように顧客とのつながりが中心で、頻繁に変える。</p>
+<p>ERP パッケージを導入するとき、ソフトウェアを改造せず業務の方を合わせる考え方を <strong>Fit to Standard</strong> という。</p>
+<blockquote>
+<p>消去法：「抜本的に」「再設計」は BPR、「継続的に」は BPM、「外部に委託」は BPO。</p>
+</blockquote>
+<h2 id="s2">2 システムをどこに置くか：自社からクラウドまで</h2>
+<figure><svg viewBox="0 0 480 250" role="img" aria-label="右へ行くほど、自分で管理する部分が減る（青 = 自社が管理）"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><text x="114" y="20" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-text-primary)">オンプレ</text><rect x="85" y="32" width="59" height="30" rx="4" fill="var(--cds-chart-categorical-1)" fill-opacity="0.28" stroke="var(--cds-chart-categorical-1)" stroke-width="1"/><text x="114.5" y="51.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">自社</text><rect x="85" y="68" width="59" height="30" rx="4" fill="var(--cds-chart-categorical-1)" fill-opacity="0.28" stroke="var(--cds-chart-categorical-1)" stroke-width="1"/><text x="114.5" y="87.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">自社</text><rect x="85" y="104" width="59" height="30" rx="4" fill="var(--cds-chart-categorical-1)" fill-opacity="0.28" stroke="var(--cds-chart-categorical-1)" stroke-width="1"/><text x="114.5" y="123.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">自社</text><rect x="85" y="140" width="59" height="30" rx="4" fill="var(--cds-chart-categorical-1)" fill-opacity="0.28" stroke="var(--cds-chart-categorical-1)" stroke-width="1"/><text x="114.5" y="159.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">自社</text><rect x="85" y="176" width="59" height="30" rx="4" fill="var(--cds-chart-categorical-1)" fill-opacity="0.28" stroke="var(--cds-chart-categorical-1)" stroke-width="1"/><text x="114.5" y="195.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">自社</text><text x="180" y="20" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-text-primary)">ハウジング</text><rect x="151" y="32" width="59" height="30" rx="4" fill="var(--cds-chart-categorical-1)" fill-opacity="0.28" stroke="var(--cds-chart-categorical-1)" stroke-width="1"/><text x="180.5" y="51.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">自社</text><rect x="151" y="68" width="59" height="30" rx="4" fill="var(--cds-chart-categorical-1)" fill-opacity="0.28" stroke="var(--cds-chart-categorical-1)" stroke-width="1"/><text x="180.5" y="87.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">自社</text><rect x="151" y="104" width="59" height="30" rx="4" fill="var(--cds-chart-categorical-1)" fill-opacity="0.28" stroke="var(--cds-chart-categorical-1)" stroke-width="1"/><text x="180.5" y="123.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">自社</text><rect x="151" y="140" width="59" height="30" rx="4" fill="var(--cds-chart-categorical-1)" fill-opacity="0.28" stroke="var(--cds-chart-categorical-1)" stroke-width="1"/><text x="180.5" y="159.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">自社</text><rect x="151" y="176" width="59" height="30" rx="4" fill="none" fill-opacity="0.28" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="180.5" y="195.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">業者</text><text x="246" y="20" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-text-primary)">ホスティング</text><rect x="217" y="32" width="59" height="30" rx="4" fill="var(--cds-chart-categorical-1)" fill-opacity="0.28" stroke="var(--cds-chart-categorical-1)" stroke-width="1"/><text x="246.5" y="51.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">自社</text><rect x="217" y="68" width="59" height="30" rx="4" fill="var(--cds-chart-categorical-1)" fill-opacity="0.28" stroke="var(--cds-chart-categorical-1)" stroke-width="1"/><text x="246.5" y="87.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">自社</text><rect x="217" y="104" width="59" height="30" rx="4" fill="var(--cds-chart-categorical-1)" fill-opacity="0.28" stroke="var(--cds-chart-categorical-1)" stroke-width="1"/><text x="246.5" y="123.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">自社</text><rect x="217" y="140" width="59" height="30" rx="4" fill="none" fill-opacity="0.28" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="246.5" y="159.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">業者</text><rect x="217" y="176" width="59" height="30" rx="4" fill="none" fill-opacity="0.28" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="246.5" y="195.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">業者</text><text x="312" y="20" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-text-primary)">IaaS</text><rect x="283" y="32" width="59" height="30" rx="4" fill="var(--cds-chart-categorical-1)" fill-opacity="0.28" stroke="var(--cds-chart-categorical-1)" stroke-width="1"/><text x="312.5" y="51.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">自社</text><rect x="283" y="68" width="59" height="30" rx="4" fill="var(--cds-chart-categorical-1)" fill-opacity="0.28" stroke="var(--cds-chart-categorical-1)" stroke-width="1"/><text x="312.5" y="87.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">自社</text><rect x="283" y="104" width="59" height="30" rx="4" fill="var(--cds-chart-categorical-1)" fill-opacity="0.28" stroke="var(--cds-chart-categorical-1)" stroke-width="1"/><text x="312.5" y="123.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">自社</text><rect x="283" y="140" width="59" height="30" rx="4" fill="none" fill-opacity="0.28" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="312.5" y="159.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">業者</text><rect x="283" y="176" width="59" height="30" rx="4" fill="none" fill-opacity="0.28" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="312.5" y="195.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">業者</text><text x="378" y="20" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-text-primary)">PaaS</text><rect x="349" y="32" width="59" height="30" rx="4" fill="var(--cds-chart-categorical-1)" fill-opacity="0.28" stroke="var(--cds-chart-categorical-1)" stroke-width="1"/><text x="378.5" y="51.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">自社</text><rect x="349" y="68" width="59" height="30" rx="4" fill="none" fill-opacity="0.28" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="378.5" y="87.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">業者</text><rect x="349" y="104" width="59" height="30" rx="4" fill="none" fill-opacity="0.28" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="378.5" y="123.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">業者</text><rect x="349" y="140" width="59" height="30" rx="4" fill="none" fill-opacity="0.28" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="378.5" y="159.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">業者</text><rect x="349" y="176" width="59" height="30" rx="4" fill="none" fill-opacity="0.28" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="378.5" y="195.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">業者</text><text x="444" y="20" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-text-primary)">SaaS</text><rect x="415" y="32" width="59" height="30" rx="4" fill="none" fill-opacity="0.28" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="444.5" y="51.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">業者</text><rect x="415" y="68" width="59" height="30" rx="4" fill="none" fill-opacity="0.28" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="444.5" y="87.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">業者</text><rect x="415" y="104" width="59" height="30" rx="4" fill="none" fill-opacity="0.28" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="444.5" y="123.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">業者</text><rect x="415" y="140" width="59" height="30" rx="4" fill="none" fill-opacity="0.28" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="444.5" y="159.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">業者</text><rect x="415" y="176" width="59" height="30" rx="4" fill="none" fill-opacity="0.28" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="444.5" y="195.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">業者</text><text x="4" y="52" text-anchor="start" font-size="11.5" fill="var(--cds-text-primary)">アプリ・データ</text><text x="4" y="88" text-anchor="start" font-size="11.5" fill="var(--cds-text-primary)">ミドルウェア</text><text x="4" y="124" text-anchor="start" font-size="11.5" fill="var(--cds-text-primary)">OS</text><text x="4" y="160" text-anchor="start" font-size="11.5" fill="var(--cds-text-primary)">サーバ</text><text x="4" y="196" text-anchor="start" font-size="11.5" fill="var(--cds-text-primary)">建物・電源</text><text x="240" y="236" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">SaaS でも、入力したデータの責任は利用者にある</text></svg><figcaption>右へ行くほど、自分で管理する部分が減る（青 = 自社が管理）</figcaption></figure>
+<p><strong>まず機器が誰のものか</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>形態</th>
+<th>機器</th>
+<th>場所</th>
+<th>例え</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>オンプレミス (on-premises)</td>
+<td>自社</td>
+<td>自社</td>
+<td>持ち家</td>
+</tr>
+<tr>
+<td>ハウジング (housing)</td>
+<td>自社</td>
+<td>借りる</td>
+<td>自分の車を月極駐車場に置く</td>
+</tr>
+<tr>
+<td>ホスティング (hosting)</td>
+<td>借りる</td>
+<td>借りる</td>
+<td>レンタカー</td>
+</tr>
+<tr>
+<td>クラウド (cloud)</td>
+<td>持たない</td>
+<td>持たない</td>
+<td>タクシー。使った分だけ払う</td>
+</tr>
+</tbody></table>
+<p><strong>次に、クラウドでどの層まで借りるか</strong>：</p>
+<ul>
+<li><strong>IaaS (infrastructure as a service)</strong>：仮想マシンとネットワークを借りる。OS から上は自分で入れる。自由だが手間も多い。</li>
+<li><strong>PaaS (platform as a service)</strong>：OS、データベース、実行環境まで用意され、プログラムを書くだけでよい。</li>
+<li><strong>SaaS (software as a service)</strong>：完成したソフトウェアをすぐ使う。Gmail や Zoom など。</li>
+</ul>
+<p>利用者の範囲で分けると、誰でも使える<strong>パブリック (public)</strong>、一社専用の<strong>プライベート (private)</strong>、両者を組み合わせる<strong>ハイブリッド (hybrid)</strong>。</p>
+<p><strong>SOA (service-oriented architecture, サービス指向アーキテクチャ)</strong>：機能を「サービス」という部品にし、積み木のように組み合わせてシステムを作る。</p>
+<blockquote>
+<p>消去法：「OS の管理は利用者」なら IaaS だけ、「アプリケーションの開発環境」なら PaaS。</p>
+</blockquote>
+<h2 id="s3">3 全社戦略：会社全体はどこへ向かうか</h2>
+<p><strong>何を解決するか</strong>：事業は幾つもあるのに、お金と人は限られている。どこに投じるか。</p>
+<h3>3.1 PPM：お金をどこに置くか</h3>
+<p><strong>PPM (product portfolio management)</strong> は<strong>市場成長率</strong>と<strong>市場占有率（シェア）</strong>で事業を四つに分ける。家族に例えると、働いて仕送りしてくれる子もいれば、才能はあるがまだ学費の掛かる子もいる。</p>
+<figure><svg viewBox="0 0 480 244" role="img" aria-label="PPM：矢印はお金を回す向き"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><rect x="80" y="16" width="180" height="82" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="170" y="53" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">花形</text><text x="170" y="70" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">稼ぐが費用も多い</text><rect x="270" y="16" width="180" height="82" rx="7" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.4"/><text x="360" y="53" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">問題児</text><text x="360" y="70" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">投資か、撤退か</text><rect x="80" y="108" width="180" height="82" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="170" y="145" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">金のなる木</text><text x="170" y="162" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">安定して稼ぐ</text><rect x="270" y="108" width="180" height="82" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1.4"/><text x="360" y="145" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">負け犬</text><text x="360" y="162" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">撤退を検討</text><text x="34" y="60" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">高</text><text x="34" y="152" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">低</text><text x="34" y="106" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">市場成長率</text><text x="170" y="216" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">高</text><text x="360" y="216" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">低</text><text x="265" y="234" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">市場占有率</text><path d="M240 126C290 100 310 92 336 80" fill="none" stroke="var(--cds-chart-categorical-3)" stroke-width="2.6" marker-end="url(#ar)"/><path d="M352 34H262" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="2.6" marker-end="url(#ar)"/></svg><figcaption>PPM：矢印はお金を回す向き</figcaption></figure>
+<ul>
+<li><strong>花形 (star)</strong>：成長も占有も高い。よく稼ぐが、市場の成長に合わせた投資も要る。</li>
+<li><strong>金のなる木 (cash cow)</strong>：低成長・高占有。大きな投資が要らず安定して稼ぎ、ほかを支える。</li>
+<li><strong>問題児 (problem child / question mark)</strong>：高成長・低占有。投資すれば花形になるかもしれない。しなければ脱落する。</li>
+<li><strong>負け犬 (dog)</strong>：両方低い。撤退を考える。</li>
+</ul>
+<h3>3.2 成長マトリクス：どうやって伸びるか</h3>
+<p><strong>アンゾフの成長マトリクス (Ansoff matrix)</strong> が問うのは二つだけ。製品は既存か新規か、市場は既存か新規か。</p>
+<figure><svg viewBox="0 0 480 244" role="img" aria-label="成長マトリクス：二つの問いで四つの戦略が決まる"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><rect x="80" y="16" width="180" height="82" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="170" y="53" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">市場浸透</text><text x="170" y="70" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">常連の来店を増やす</text><rect x="270" y="16" width="180" height="82" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="360" y="53" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">新製品開発</text><text x="360" y="70" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">常連に新商品を売る</text><rect x="80" y="108" width="180" height="82" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="170" y="145" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">市場開拓</text><text x="170" y="162" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">今の商品を新しい土地へ</text><rect x="270" y="108" width="180" height="82" rx="7" fill="var(--cds-chart-status-critical)" fill-opacity="0.13" stroke="var(--cds-chart-status-critical)" stroke-width="1.4"/><text x="360" y="145" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">多角化</text><text x="360" y="162" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">両方新しく、リスク最大</text><text x="34" y="60" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">既存</text><text x="34" y="152" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">新規</text><text x="34" y="106" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">市場</text><text x="170" y="216" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">既存</text><text x="360" y="216" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">新規</text><text x="265" y="234" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">製品</text></svg><figcaption>成長マトリクス：二つの問いで四つの戦略が決まる</figcaption></figure>
+<p>コンビニで考える。常連にもっと来てもらうのが<strong>市場浸透 (market penetration)</strong>、常連に新しいスイーツを売るのが<strong>新製品開発 (product development)</strong>、海外に店を出すのが<strong>市場開拓 (market development)</strong>、銀行業を始めるのが<strong>多角化 (diversification)</strong>。多角化は最も危険が大きい。</p>
+<h3>3.3 力を借りる、大きくなる</h3>
+<ul>
+<li><strong>コアコンピタンス (core competence)</strong>：他社がまねできない中核の強み。</li>
+<li><strong>シナジー (synergy)</strong>：1 + 1 が 2 より大きくなる効果。</li>
+<li><strong>規模の経済 (economies of scale)</strong>：同じ物を多く作るほど、1 個当たりの費用が下がる。</li>
+<li><strong>範囲の経済 (economies of scope)</strong>：設備や技術を共用して<strong>複数の種類</strong>を作ると、全体の費用が下がる。</li>
+<li><strong>M&amp;A (mergers and acquisitions)</strong>：合併と買収。<strong>TOB (take-over bid)</strong> は株式の公開買付け、<strong>MBO (management buyout)</strong> は経営陣による自社の買収。</li>
+<li><strong>アライアンス (alliance)</strong>：合併せずに提携する。</li>
+<li><strong>垂直統合 (vertical integration)</strong>：原料の調達や販売まで自社で手掛ける。</li>
+<li><strong>ベンチマーキング (benchmarking)</strong>：業界で最も優れたやり方と比べて改善する。</li>
+</ul>
+<blockquote>
+<p>消去法：PPM の軸は「成長率」と「占有率」だけ。「利益率」「売上高」を軸にした選択肢は消す。</p>
+</blockquote>
+<h2 id="s4">4 競争戦略：相手にどう勝つか</h2>
+<ul>
+<li><strong>SWOT 分析</strong>：強み (strengths)、弱み (weaknesses) は<strong>内部</strong>、機会 (opportunities)、脅威 (threats) は<strong>外部</strong>。</li>
+<li><strong>3C 分析</strong>：Customer（顧客）、Competitor（競合）、Company（自社）。</li>
+<li><strong>VRIO 分析</strong>：自社の資源の強さを見る。価値 (value)、希少性 (rarity)、模倣困難性 (imitability)、組織 (organization)。</li>
+<li><strong>PEST 分析</strong>：大きな環境を見る。政治 (politics)、経済 (economy)、社会 (society)、技術 (technology)。</li>
+</ul>
+<figure><svg viewBox="0 0 480 240" role="img" aria-label="五つの力：利益を奪うのは同業者だけではない"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><rect x="170" y="92" width="140" height="54" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="240" y="115" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">業界内の競合</text><text x="240" y="132" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">隣のラーメン店</text><rect x="170" y="6" width="140" height="48" rx="7" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.4"/><text x="240" y="26" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">新規参入の脅威</text><text x="240" y="43" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">新しくできた店</text><rect x="170" y="184" width="140" height="48" rx="7" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.4"/><text x="240" y="204" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">代替品の脅威</text><text x="240" y="221" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">牛丼店</text><rect x="6" y="94" width="130" height="50" rx="7" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.4"/><text x="71" y="115" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">売り手の交渉力</text><text x="71" y="132" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">小麦粉の値上げ</text><rect x="344" y="94" width="130" height="50" rx="7" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.4"/><text x="409" y="115" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">買い手の交渉力</text><text x="409" y="132" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">客の値下げ要求</text><path d="M240 55L240 89" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M240 183L240 149" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M137 119L167 119" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M343 119L313 119" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/></svg><figcaption>五つの力：利益を奪うのは同業者だけではない</figcaption></figure>
+<p><strong>ファイブフォース分析 (five forces analysis)</strong>：ラーメン店の利益は誰に取られるか。隣のラーメン店（同業者）、新しくできた店（新規参入）、近くの牛丼店（代替品）、小麦粉を値上げする業者（売り手）、高いと言う客（買い手）。</p>
+<p>ポーター (Porter) の三つの基本戦略：</p>
+<ul>
+<li><strong>コストリーダーシップ戦略 (cost leadership)</strong>：どこよりも低い費用で作る。</li>
+<li><strong>差別化戦略 (differentiation)</strong>：独自の価値で、少し高くても買ってもらう。</li>
+<li><strong>集中戦略 (focus)</strong>：狭い市場に絞る。</li>
+</ul>
+<p><strong>ブルーオーシャン戦略 (blue ocean strategy)</strong>：競合だらけの「赤い海」を避け、競争のない新しい市場を開く。</p>
+<p><strong>バリューチェーン (value chain)</strong>：会社の活動を<strong>主活動</strong>（購買物流、製造、出荷物流、販売、サービス）と<strong>支援活動</strong>（人事、技術開発、調達、全般管理）に分け、どこで価値が生まれるかを見る。</p>
+<blockquote>
+<p>消去法：SWOT では「自社で左右できるか」をまず考える。できるものだけが強み・弱み。法改正、他社の動き、為替は必ず機会か脅威。</p>
+</blockquote>
+<h2 id="s5">5 マーケティング：どうやって売るか</h2>
+<p><strong>考え方</strong>：市場は広いので、まず分け、一つ選び、客の頭の中での位置を決める。これが <strong>STP</strong>：セグメンテーション (segmentation) → ターゲティング (targeting) → ポジショニング (positioning)。次に具体的な手段 <strong>4P</strong> を決める。顧客の側から見ると <strong>4C</strong> になる。</p>
+<table>
+<thead>
+<tr>
+<th>4P（売り手）</th>
+<th>4C（買い手）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Product 製品</td>
+<td>Customer value 自分にとっての価値</td>
+</tr>
+<tr>
+<td>Price 価格</td>
+<td>Cost 自分が払う負担</td>
+</tr>
+<tr>
+<td>Place 流通</td>
+<td>Convenience 買いやすさ</td>
+</tr>
+<tr>
+<td>Promotion 販促</td>
+<td>Communication 対話</td>
+</tr>
+</tbody></table>
+<h3>5.1 製品の一生</h3>
+<figure><svg viewBox="0 0 480 210" role="img" aria-label="製品ライフサイクル：成熟期は利益も競争も大きい"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><path d="M40 175H465" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M40 175V15" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M45 172C110 168 130 150 170 95C200 55 240 38 290 38C350 38 390 70 450 130" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="2.8"/><path d="M130 175V25" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1" stroke-dasharray="5 4"/><path d="M225 175V25" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1" stroke-dasharray="5 4"/><path d="M345 175V25" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1" stroke-dasharray="5 4"/><text x="88" y="194" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">導入期</text><text x="178" y="194" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">成長期</text><text x="285" y="194" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">成熟期</text><text x="405" y="194" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">衰退期</text><text x="48" y="18" text-anchor="start" font-size="11.5" fill="var(--cds-text-primary)">売上</text><text x="88" y="135" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">知ってもらう</text><text x="180" y="135" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">伸ばす</text><text x="285" y="135" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">シェアを守る</text><text x="395" y="135" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">撤退か転換</text></svg><figcaption>製品ライフサイクル：成熟期は利益も競争も大きい</figcaption></figure>
+<p><strong>プロダクトライフサイクル (product life cycle)</strong>：<strong>導入期</strong>は知ってもらうのに費用が掛かり、赤字になりやすい。<strong>成長期</strong>は売上が急増し、競合も増える。<strong>成熟期</strong>は売上が頂点に達し、差別化でシェアを守る。<strong>衰退期</strong>は撤退を考える。</p>
+<h3>5.2 価格の決め方など</h3>
+<ul>
+<li><strong>スキミングプライシング (skimming pricing)</strong>：最初は高くし、払う気のある人から早く回収する。</li>
+<li><strong>ペネトレーションプライシング (penetration pricing)</strong>：最初は安くし、一気に市場を取る。</li>
+<li><strong>ダイナミックプライシング (dynamic pricing)</strong>：航空券のように、需要と供給で随時価格を変える。</li>
+<li><strong>サブスクリプション (subscription)</strong>：月額などで使い続けてもらう。</li>
+<li><strong>カニバリゼーション (cannibalization)</strong>：自社の新製品が自社の既存製品の売上を奪う。</li>
+<li><strong>ペルソナ (persona)</strong>：典型的な顧客を一人の人物として具体的に描いたもの。<strong>カスタマージャーニーマップ (customer journey map)</strong>：その人が知ってから買うまでを図にしたもの。</li>
+<li><strong>プッシュ戦略 (push)</strong> は販売店に働き掛けて売ってもらう。<strong>プル戦略 (pull)</strong> は広告などで顧客から来てもらう。</li>
+<li><strong>RFM 分析</strong>：最終購買日 (recency)、頻度 (frequency)、金額 (monetary) で優良顧客を見つける。</li>
+</ul>
+<h3>5.3 Web マーケティング</h3>
+<figure><svg viewBox="0 0 480 190" role="img" aria-label="表示から購入まで、段階ごとに率がある"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><path d="M60 10H420L370 58H110z" fill="var(--cds-chart-categorical-1)" fill-opacity="0.15" stroke="var(--cds-chart-categorical-1)" stroke-width="1.6"/><path d="M115 64H365L325 112H155z" fill="var(--cds-chart-categorical-1)" fill-opacity="0.28" stroke="var(--cds-chart-categorical-1)" stroke-width="1.6"/><path d="M160 118H320L290 166H190z" fill="var(--cds-chart-categorical-1)" fill-opacity="0.42" stroke="var(--cds-chart-categorical-1)" stroke-width="1.6"/><text x="240" y="39" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">表示 50,000 回</text><text x="240" y="93" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">クリック 1,000 回</text><text x="240" y="147" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">購入 40 件</text><text x="378" y="72" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-2)">CTR 2%</text><text x="338" y="126" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-2)">CVR 4%</text></svg><figcaption>表示から購入まで、段階ごとに率がある</figcaption></figure>
+<ul>
+<li><strong>CTR (click through rate, クリック率)</strong> = クリック ÷ 表示。<strong>CVR (conversion rate, コンバージョン率)</strong> = 成果 ÷ クリック（又は訪問）。<strong>CPA (cost per acquisition)</strong> = 広告費 ÷ 成果。</li>
+<li>上の図では CTR = 1,000 ÷ 50,000 = 2%、CVR = 40 ÷ 1,000 = 4%。広告費が 10 万円なら CPA = 2,500 円。</li>
+<li><strong>SEO (search engine optimization)</strong>：<strong>自然</strong>検索の結果で上位に出るようにする。<strong>リスティング広告 (search advertising)</strong>：<strong>お金を払って</strong>検索結果に広告を出す。</li>
+<li><strong>LPO (landing page optimization)</strong>：最初に開くページを改善し、離脱を防ぐ。</li>
+<li><strong>A/B テスト</strong>：二つの版を無作為に見せ、データで決める。</li>
+<li><strong>アフィリエイト (affiliate)</strong>：他人に紹介してもらい、<strong>成果が出たら払う</strong>。</li>
+<li><strong>レコメンデーション (recommendation)</strong>：「この商品を買った人はこれも買っています」。</li>
+<li><strong>CGM (consumer generated media)</strong>：口コミサイトのように、利用者が内容を作るメディア。</li>
+</ul>
+<blockquote>
+<p>消去法：「検索結果の上位に表示」で費用の話がなければ SEO、「広告料」「キーワードを購入」とあればリスティング広告。</p>
+</blockquote>
+<h2 id="s6">6 目標と経営システム</h2>
+<h3>6.1 BSC と KGI・CSF・KPI</h3>
+<p>財務だけを見ていると、利益の減少に気付いたときはもう遅い。<strong>BSC (balanced scorecard, バランススコアカード)</strong> は<strong>財務・顧客・業務プロセス・学習と成長</strong>の四つの視点で見る。</p>
+<figure><svg viewBox="0 0 480 150" role="img" aria-label="終点から逆算：目標 → 鍵 → 毎週見られる数字"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><rect x="10" y="20" width="136" height="76" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="78" y="45.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">KGI</text><text x="78" y="62.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">5 kg 減量</text><text x="78" y="79.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">最終目標</text><rect x="172" y="20" width="136" height="76" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="240" y="45.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">CSF</text><text x="240" y="62.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">食事の管理</text><text x="240" y="79.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">成功の鍵</text><rect x="334" y="20" width="136" height="76" rx="7" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.4"/><text x="402" y="45.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">KPI</text><text x="402" y="62.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">1 日 1,800kcal 以下</text><text x="402" y="79.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">途中の数字</text><path d="M147 58L170 58" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M309 58L332 58" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M402 97V124H78V99" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ar)"/><text x="240" y="142" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">KPI を達成 → KGI の達成が見えてくる</text></svg><figcaption>終点から逆算：目標 → 鍵 → 毎週見られる数字</figcaption></figure>
+<ul>
+<li><strong>KGI (key goal indicator)</strong>：最終目標の指標。5 kg 減量。</li>
+<li><strong>CSF (critical success factor)</strong>：成功の鍵。食事の管理。</li>
+<li><strong>KPI (key performance indicator)</strong>：途中の指標。1 日 1,800 kcal 以下。</li>
+</ul>
+<h3>6.2 アルファベット 3 文字のシステム</h3>
+<table>
+<thead>
+<tr>
+<th>用語</th>
+<th>管理するもの</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SCM (supply chain management)</td>
+<td>原料から顧客までの流れ全体。在庫と待ち時間を減らす</td>
+</tr>
+<tr>
+<td>CRM (customer relationship management)</td>
+<td>顧客との長い関係。<strong>LTV (life time value)</strong> を高める</td>
+</tr>
+<tr>
+<td>ERP (enterprise resource planning)</td>
+<td>全社の人、物、金、情報を一元管理する</td>
+</tr>
+<tr>
+<td>ナレッジマネジメント (knowledge management)</td>
+<td>個人の経験（<strong>暗黙知, tacit</strong>）を、皆が使える文書など（<strong>形式知, explicit</strong>）にする</td>
+</tr>
+</tbody></table>
+<p>知識が変わっていく過程を <strong>SECI モデル</strong>という：共同化（一緒に働いて体得）→ 表出化（言葉にする）→ 連結化（組み合わせて整理）→ 内面化（自分のものにする）。</p>
+<h3>6.3 改善の方法</h3>
+<ul>
+<li><strong>バリューエンジニアリング (VE, value engineering)</strong>：価値 = 機能 ÷ コスト。機能が同じで費用が下がる、費用が同じで機能が上がる、どちらも価値の向上。</li>
+<li><strong>シックスシグマ (six sigma)</strong>：統計を使って不良とばらつきを減らす。</li>
+<li><strong>TQM (total quality management)</strong>：全社で品質に取り組む。</li>
+<li><strong>TOC (theory of constraints, 制約理論)</strong>：全体の速さは最も遅い工程で決まるので、そこから改善する。</li>
+</ul>
+<blockquote>
+<p>消去法：KPI は「日頃から測れて、途中の様子が分かる」もの。年度の最終結果なら KGI。</p>
+</blockquote>
+<h2 id="s7">7 技術戦略：新技術に賭ける</h2>
+<p><strong>MOT (management of technology, 技術経営)</strong>：技術を経営の課題と捉え、研究を利益につなげる。</p>
+<figure><svg viewBox="0 0 480 180" role="img" aria-label="研究から産業まで、三つの関門"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><rect x="6" y="40" width="86" height="60" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="49" y="74.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">研究</text><rect x="133" y="40" width="86" height="60" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="176" y="74.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">開発</text><rect x="260" y="40" width="86" height="60" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="303" y="74.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">事業化</text><rect x="387" y="40" width="86" height="60" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="430" y="74.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">産業化</text><path d="M94 100q18 52 37 0" fill="var(--cds-chart-status-critical)" fill-opacity="0.15" stroke="var(--cds-chart-status-critical)" stroke-width="2"/><path d="M94 70L130 70" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ar)"/><text x="112" y="145" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-chart-status-critical)">魔の川</text><text x="112" y="163" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">使い道が見つからない</text><path d="M221 100q18 52 37 0" fill="var(--cds-chart-status-critical)" fill-opacity="0.15" stroke="var(--cds-chart-status-critical)" stroke-width="2"/><path d="M221 70L257 70" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ar)"/><text x="239" y="145" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-chart-status-critical)">死の谷</text><text x="239" y="163" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">資金と人材の不足</text><path d="M348 100q18 52 37 0" fill="var(--cds-chart-status-critical)" fill-opacity="0.15" stroke="var(--cds-chart-status-critical)" stroke-width="2"/><path d="M348 70L384 70" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ar)"/><text x="366" y="145" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-chart-status-critical)">ダーウィンの海</text><text x="366" y="163" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">市場での競争</text></svg><figcaption>研究から産業まで、三つの関門</figcaption></figure>
+<ul>
+<li><strong>魔の川 (devil river)</strong>：研究 → 開発。使い道が見つからない。</li>
+<li><strong>死の谷 (valley of death)</strong>：開発 → 事業化。<strong>資金や人材が足りず</strong>越えられない。</li>
+<li><strong>ダーウィンの海 (Darwinian sea)</strong>：事業化 → 産業化。市場の競争で生き残る。</li>
+</ul>
+<figure><svg viewBox="0 0 480 190" role="img" aria-label="キャズム：新しい物好きと一般の人の間にある溝"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><path d="M20 150C90 148 110 140 146 112L146 150z" fill="var(--cds-chart-categorical-1)" fill-opacity="0.15" stroke="var(--cds-chart-categorical-1)" stroke-width="2"/><path d="M166 150V96C200 50 225 32 262 32C330 32 350 140 460 149L460 150z" fill="var(--cds-chart-categorical-1)" fill-opacity="0.15" stroke="var(--cds-chart-categorical-1)" stroke-width="2"/><text x="140" y="78" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-chart-status-critical)">キャズム</text><path d="M156 86V146" fill="none" stroke="var(--cds-chart-status-critical)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M262 32V150M350 104V150M84 141V150" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1" stroke-dasharray="5 4"/><text x="50" y="168" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">革新者</text><text x="50" y="183" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">2.5%</text><text x="118" y="168" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">初期採用者</text><text x="118" y="183" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">13.5%</text><text x="214" y="168" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">前期多数派</text><text x="214" y="183" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">34%</text><text x="306" y="168" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">後期多数派</text><text x="306" y="183" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">34%</text><text x="405" y="168" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">遅滞者</text><text x="405" y="183" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">16%</text></svg><figcaption>キャズム：新しい物好きと一般の人の間にある溝</figcaption></figure>
+<p>新製品はまず新しい物好きに受け入れられる：<strong>イノベータ</strong>（2.5%）→ <strong>アーリーアダプタ</strong>（13.5%）→ <strong>アーリーマジョリティ</strong>（34%）→ <strong>レイトマジョリティ</strong>（34%）→ <strong>ラガード</strong>（16%）。二つ目と三つ目の間の深い溝が<strong>キャズム (chasm)</strong> で、多くの製品がここで消える。一般の人が求めるのは「新しさ」ではなく「安心」だからだ。</p>
+<ul>
+<li><strong>イノベーションのジレンマ (innovator&#39;s dilemma)</strong>：大企業が既存顧客の声を聞き過ぎ、初期の粗い新技術を軽視して、最後に負ける。</li>
+<li><strong>プロセスイノベーション (process innovation)</strong> は作り方の革新、<strong>プロダクトイノベーション (product innovation)</strong> は製品の革新。</li>
+<li><strong>オープンイノベーション (open innovation)</strong>：外部の企業や大学と一緒に革新を起こす。</li>
+<li><strong>リーンスタートアップ (lean startup)</strong>：最小限の製品 (MVP, minimum viable product) を出し、試しながら直す。</li>
+<li><strong>PoC (proof of concept, 概念実証)</strong>：本格的に投資する前に、小さく「本当にできるか」を確かめる。</li>
+<li><strong>ハッカソン (hackathon)</strong>：短期間に集中して試作品を作る催し。</li>
+<li><strong>技術ロードマップ (technology roadmap)</strong>：横軸を時間とし、技術や製品の発展の計画を示した図。</li>
+<li><strong>API エコノミー (API economy)</strong>：企業どうしが API を公開し合い、新しい商売を作る。</li>
+<li><strong>デザイン思考 (design thinking)</strong>：利用者への共感から問題を見つけ、試作と検証を繰り返す。</li>
+</ul>
+<blockquote>
+<p>消去法：三つの関門は市場への近さで並べる。「事業化の資金」なら死の谷、「競争」「市場で生き残る」ならダーウィンの海。</p>
+</blockquote>
+<h2 id="s8">8 ビジネスシステムと電子商取引</h2>
+<h3>8.1 誰と誰の取引か</h3>
+<p>B = 企業、C = 消費者、G = 政府、E = 従業員。B2B は企業間、B2C はネット通販、<strong>C2C</strong> はフリマアプリのような個人間、G2B は政府調達、B2E は従業員向けの福利厚生など。</p>
+<ul>
+<li><strong>EDI (electronic data interchange)</strong>：企業間で、注文や請求のデータを<strong>標準の形式</strong>で直接やり取りする。FAX や手入力が要らない。</li>
+<li><strong>ロングテール (long tail)</strong>：ネットの棚は無限なので、売れ筋でない商品も合計すれば大きな売上になる。</li>
+<li><strong>オムニチャネル (omni-channel)</strong>：店舗、Web、アプリをつなぎ、顧客に違いを感じさせない。<strong>O2O (online to offline)</strong>：クーポンなどで、オンラインから実店舗へ誘導する。</li>
+<li><strong>シェアリングエコノミー (sharing economy)</strong>：使っていない物を貸し借りする。<strong>クラウドファンディング (crowdfunding)</strong>：ネットで多くの人から資金を集める。</li>
+<li><strong>ブロックチェーン (blockchain)</strong>：取引の記録を鎖のようにつなぎ、多くの人が同じ写しを持つ。一か所変えると合わなくなるので改ざんしにくい。検証作業をして報酬を得るのが<strong>マイニング (mining)</strong>、その上で約束を自動実行するプログラムが<strong>スマートコントラクト (smart contract)</strong>。</li>
+</ul>
+<h3>8.2 産業と公共のシステム</h3>
+<table>
+<thead>
+<tr>
+<th>用語</th>
+<th>一言で</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>POS (point of sales)</td>
+<td>会計時に、何がいつ幾つ売れたかを記録する</td>
+</tr>
+<tr>
+<td>CDN (content delivery network)</td>
+<td>利用者に近いサーバから配信し、表示を速くする</td>
+</tr>
+<tr>
+<td>デジタルツイン (digital twin)</td>
+<td>現実と同じ「双子」をコンピュータ内に作り、試す</td>
+</tr>
+<tr>
+<td>CPS (cyber-physical system)</td>
+<td>現実のデータを集め → 分析し → 現実に返す</td>
+</tr>
+<tr>
+<td>スマートグリッド (smart grid)</td>
+<td>IT で電力の需要と供給を調整する送電網</td>
+</tr>
+<tr>
+<td>HEMS (home energy management system)</td>
+<td>家庭の電力の見える化と制御</td>
+</tr>
+<tr>
+<td>ITS (intelligent transport systems)</td>
+<td>ETC などの高度道路交通システム</td>
+</tr>
+<tr>
+<td>デジタルサイネージ (digital signage)</td>
+<td>電子看板</td>
+</tr>
+<tr>
+<td>e-Gov</td>
+<td>行政手続と法令検索の窓口サイト</td>
+</tr>
+<tr>
+<td>LGWAN</td>
+<td>地方公共団体を結ぶ専用ネットワーク</td>
+</tr>
+<tr>
+<td>XBRL</td>
+<td>財務報告データの標準形式</td>
+</tr>
+<tr>
+<td>EDINET</td>
+<td>金融庁の、有価証券報告書などの開示システム</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>消去法：「現実世界を仮想空間に再現」はデジタルツイン。VR は人に体験させるもので、実物とは同期しない。</p>
+</blockquote>
+<h2 id="s9">9 AI の利用とリスク</h2>
+<p><strong>生成 AI (generative AI)</strong> は大量のデータから規則性を学び、文章、画像、プログラムを作る。「最もそれらしい続き」を作っているのであって、資料を調べているわけではない。そのため、</p>
+<ul>
+<li><strong>ハルシネーション (hallucination)</strong>：本当らしく見えるが、事実ではない内容を作る。大事な内容は人が確かめる。</li>
+<li><strong>バイアス (bias)</strong>：学習データが偏ると、結果も偏る。</li>
+<li><strong>ディープフェイク (deepfake)</strong>：AI で作った偽の人物の映像や声。</li>
+<li><strong>XAI (explainable AI, 説明可能な AI)</strong>：なぜそう判断したかを説明できる。</li>
+<li><strong>HITL (human in the loop, ヒューマンインザループ)</strong>：重要な判断に人が加わる。</li>
+<li>会社の機密や個人情報を外部のサービスに安易に入力しない。学習に使われることがある。</li>
+<li>日本の「人間中心の AI 社会原則」は、AI は人のためにあるとし、人間の尊厳、公平性、透明性、説明責任を重んじる。</li>
+</ul>
+<blockquote>
+<p>消去法：「AI の回答は常に正しい」「人の確認は不要」とする選択肢は必ず誤り。</p>
+</blockquote>
+<h2 id="s10">10 生産：無駄なく作る</h2>
+<figure><svg viewBox="0 0 480 200" role="img" aria-label="プッシュ型は予測で後ろへ送り、プル型は後ろから求める"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><text x="10" y="18" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">プッシュ：予測で作って後ろへ送る</text><rect x="20" y="30" width="90" height="36" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1.4"/><text x="65" y="52.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">前工程</text><rect x="190" y="30" width="90" height="36" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1.4"/><text x="235" y="52.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">後工程</text><rect x="360" y="30" width="90" height="36" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1.4"/><text x="405" y="52.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">顧客</text><path d="M112 48L186 48" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M282 48L356 48" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><text x="150" y="82" text-anchor="middle" font-size="11.5" fill="var(--cds-chart-status-critical)">在庫がたまる</text><text x="320" y="82" text-anchor="middle" font-size="11.5" fill="var(--cds-chart-status-critical)">在庫がたまる</text><path d="M10 98H470" fill="none" stroke="var(--cds-chart-axis)" stroke-width="0.8"/><text x="10" y="120" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">かんばん：後工程が求めた分だけ作る</text><rect x="20" y="136" width="90" height="36" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="65" y="158.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">前工程</text><rect x="190" y="136" width="90" height="36" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="235" y="158.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">後工程</text><rect x="360" y="136" width="90" height="36" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="405" y="158.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">顧客</text><path d="M112 146L186 146" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M188 163H114" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ar)"/><text x="150" y="186" text-anchor="middle" font-size="11.5" fill="var(--cds-chart-categorical-2)">「5 個ほしい」</text><path d="M282 146L356 146" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M358 163H284" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ar)"/><text x="320" y="186" text-anchor="middle" font-size="11.5" fill="var(--cds-chart-categorical-2)">「5 個ほしい」</text></svg><figcaption>プッシュ型は予測で後ろへ送り、プル型は後ろから求める</figcaption></figure>
+<ul>
+<li><strong>JIT (just in time, ジャストインタイム)</strong>：必要な物を、必要なときに、必要な量だけ作り、在庫を減らす。</li>
+<li><strong>かんばん方式 (kanban system)</strong>：JIT を実現する道具。<strong>後工程</strong>が札で「幾つ欲しい」と前工程に伝え、前工程はその分だけ作る。</li>
+<li><strong>リーン生産方式 (lean production)</strong>：JIT の考え方を体系化し、あらゆる無駄をなくす。</li>
+<li><strong>セル生産方式 (cell production)</strong>：一人又は少人数で製品を最後まで作る。<strong>多品種少量</strong>に向く。</li>
+<li><strong>ライン生産方式 (line production)</strong>：流れ作業。<strong>少品種大量</strong>に向く。</li>
+<li><strong>MRP (material requirements planning, 資材所要量計画)</strong>：生産計画から「どの部品が、いつ、幾つ要るか」を逆算する。総所要量 − 在庫 = 正味所要量。</li>
+<li><strong>CAD / CAM (computer-aided design / manufacturing)</strong>：コンピュータによる設計／製造の支援。<strong>FA (factory automation)</strong> は工場の自動化。</li>
+<li><strong>コンカレントエンジニアリング (concurrent engineering)</strong>：設計と生産準備を同時に進め、開発期間を短くする。</li>
+</ul>
+<p>MRP の例：自転車を 10 台作る。1 台に車輪が 2 個要り、在庫は 5 個。20 − 5 = <strong>15 個</strong>を用意する。</p>
+<blockquote>
+<p>消去法：「前工程が計画に従って作り、後工程に送る」はプッシュ型で、かんばんではない。</p>
+</blockquote>
+<h2 id="s11">日英用語集</h2>
+<table>
+<thead>
+<tr>
+<th>日本語</th>
+<th>読み</th>
+<th>英語</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>市場占有率</td>
+<td>しじょうせんゆうりつ</td>
+<td>market share</td>
+<td>市場全体に占める割合</td>
+</tr>
+<tr>
+<td>市場浸透</td>
+<td>しじょうしんとう</td>
+<td>market penetration</td>
+<td>今の客に今の製品をもっと売る</td>
+</tr>
+<tr>
+<td>市場開拓</td>
+<td>しじょうかいたく</td>
+<td>market development</td>
+<td>今の製品を新しい市場へ</td>
+</tr>
+<tr>
+<td>多角化</td>
+<td>たかくか</td>
+<td>diversification</td>
+<td>新製品で新市場へ</td>
+</tr>
+<tr>
+<td>規模の経済</td>
+<td>きぼのけいざい</td>
+<td>economies of scale</td>
+<td>多く作るほど安い</td>
+</tr>
+<tr>
+<td>範囲の経済</td>
+<td>はんいのけいざい</td>
+<td>economies of scope</td>
+<td>共用して多種を安く</td>
+</tr>
+<tr>
+<td>差別化戦略</td>
+<td>さべつかせんりゃく</td>
+<td>differentiation strategy</td>
+<td>独自の価値で勝つ</td>
+</tr>
+<tr>
+<td>新規参入</td>
+<td>しんきさんにゅう</td>
+<td>new entrants</td>
+<td>新しく市場に入る者</td>
+</tr>
+<tr>
+<td>代替品</td>
+<td>だいたいひん</td>
+<td>substitutes</td>
+<td>代わりになる品</td>
+</tr>
+<tr>
+<td>暗黙知 / 形式知</td>
+<td>あんもくち / けいしきち</td>
+<td>tacit / explicit knowledge</td>
+<td>言葉にしにくい／文書にできる知識</td>
+</tr>
+<tr>
+<td>制約理論</td>
+<td>せいやくりろん</td>
+<td>theory of constraints</td>
+<td>最も遅い工程から改善</td>
+</tr>
+<tr>
+<td>技術経営</td>
+<td>ぎじゅつけいえい</td>
+<td>management of technology</td>
+<td>技術を利益につなげる経営</td>
+</tr>
+<tr>
+<td>死の谷</td>
+<td>しのたに</td>
+<td>valley of death</td>
+<td>事業化前の資金などの壁</td>
+</tr>
+<tr>
+<td>概念実証</td>
+<td>がいねんじっしょう</td>
+<td>proof of concept</td>
+<td>小さく実現性を確かめる</td>
+</tr>
+<tr>
+<td>資材所要量計画</td>
+<td>しざいしょようりょうけいかく</td>
+<td>MRP</td>
+<td>部品の必要量を逆算</td>
+</tr>
+</tbody></table>
+<h2 id="s12">混同しやすい用語の早見表</h2>
+<table>
+<thead>
+<tr>
+<th>紛らわしい組</th>
+<th>違いを一言で</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ハウジングとホスティング</td>
+<td>機器は自社のもの／機器も借りる</td>
+</tr>
+<tr>
+<td>IaaS・PaaS・SaaS</td>
+<td>OS から自分で／プログラムだけ書く／そのまま使う</td>
+</tr>
+<tr>
+<td>BPR・BPM・BPO</td>
+<td>抜本的に再設計／継続的に改善／外部に委託</td>
+</tr>
+<tr>
+<td>花形と金のなる木</td>
+<td>両方高く、投資も多い／低成長で安定して稼ぐ</td>
+</tr>
+<tr>
+<td>市場開拓と新製品開発</td>
+<td>既存製品を新市場へ／新製品を既存市場へ</td>
+</tr>
+<tr>
+<td>規模の経済と範囲の経済</td>
+<td>一種類を大量に／多種類で共用</td>
+</tr>
+<tr>
+<td>強みと機会</td>
+<td>自社の良さ／外の追い風</td>
+</tr>
+<tr>
+<td>スキミングとペネトレーション</td>
+<td>高くして早く回収／安くして市場を取る</td>
+</tr>
+<tr>
+<td>SEO とリスティング広告</td>
+<td>自然検索の順位／有料の広告</td>
+</tr>
+<tr>
+<td>KGI と KPI</td>
+<td>最終結果／途中の指標</td>
+</tr>
+<tr>
+<td>死の谷とキャズム</td>
+<td>事業化前の資金不足／発売後に広まらない</td>
+</tr>
+<tr>
+<td>デジタルツインと VR</td>
+<td>実物と同期するモデル／人が体験する仮想空間</td>
+</tr>
+<tr>
+<td>かんばんと MRP</td>
+<td>後工程が求める（プル）／計画から計算する（プッシュ）</td>
+</tr>
+</tbody></table>
+<p class="top"><a href="../../app/index.html#ch-11">読み終わったら、第 11 章の問題へ</a> · 次へ：<a href="11-2-company-law.html">ストラテジ ②：組織・会計・データ分析・法務・標準化</a></p>
+</body></html>

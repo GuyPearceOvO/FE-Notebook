@@ -1,0 +1,868 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>情報セキュリティ ②：暗号・デジタル署名・PKI・認証</title>
+<link rel="stylesheet" href="../../assets/katex/katex.min.css">
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--muted:#666;--bd:#ccc;--code:#f4f4f4;--acc:#2b6cb0;
+--cds-text-primary:#1a1a1a;--cds-text-secondary:#666;--cds-chart-axis:#777;--cds-chart-grid:#e2e2e2;--cds-chart-categorical-1:#2b6cb0;--cds-chart-categorical-2:#c05621;--cds-chart-categorical-3:#2f855a;--cds-chart-status-critical:#c53030;--cds-chart-status-good:#2f855a;--cds-chart-status-warning:#b7791f;--cds-chart-reference-tint:#f2f4f7}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1b1b;--fg:#eee;--muted:#aaa;--bd:#555;--code:#262626;--acc:#63b3ed;
+--cds-text-primary:#eee;--cds-text-secondary:#aaa;--cds-chart-axis:#999;--cds-chart-grid:#3a3a3a;--cds-chart-categorical-1:#63b3ed;--cds-chart-categorical-2:#f6ad55;--cds-chart-categorical-3:#68d391;--cds-chart-status-critical:#fc8181;--cds-chart-status-good:#68d391;--cds-chart-status-warning:#f6e05e;--cds-chart-reference-tint:#252a31}}
+html{background:var(--bg)}body{font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI",Meiryo,"Noto Sans JP",sans-serif;max-width:780px;margin:0 auto;padding:16px;line-height:1.7;color:var(--fg);background:var(--bg)}
+a{color:var(--acc)}h1{font-size:1.5em;line-height:1.35}h2{margin-top:1.8em;border-bottom:1px solid var(--bd);padding-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:10px 0;display:block;overflow-x:auto}td,th{border:1px solid var(--bd);padding:6px 8px;text-align:left;font-size:14px;vertical-align:top}th{background:var(--code)}
+pre{background:var(--code);padding:10px;border-radius:8px;overflow:auto;font-size:13px}code{font-family:ui-monospace,Menlo,Consolas,monospace}
+figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{font-size:12px;color:var(--muted);text-align:center}
+.top{font-size:13px;color:var(--muted)}.math{overflow-x:auto;padding:6px 0}
+blockquote{margin:14px 0;padding:2px 14px;border-left:4px solid var(--acc);background:var(--code)}
+code{overflow-wrap:anywhere}
+</style></head><body>
+<p class="top"><a href="../../app/index.html#learn">← 学習の目次</a> · <a href="../06-2-crypto-auth.html" lang="zh">中文</a> · <a href="../../quiz/2026-12-08.html">カード / 小テスト</a></p>
+<h1>情報セキュリティ ②：暗号・デジタル署名・PKI・認証</h1>
+<p>情報セキュリティのうち暗号と認証を扱います。科目B ではスタックとキューを練習します。まずここを読んでから、暗記カードと小テストに進んでください。カタカナの用語には英語の原語を添えてあります。</p>
+<h2>核になる暗記事項（まずここから）</h2>
+<p>ここで学ぶのは、「ネットワークで送るデータを盗み見られず、改ざんされず、誰が送ったかを確かめられるようにする方法」です。まず次のことを覚えましょう。それぞれ後の節で詳しく説明します。</p>
+<ul>
+<li><strong>共通鍵暗号 (common key cryptography)</strong>：暗号化にも復号にも<strong>同じ</strong>鍵を使う。速いが、鍵を相手に安全に渡すのが難しい。n 人が互いに通信するには n(n−1)/2 個の鍵が必要。代表例は AES。</li>
+<li><strong>公開鍵暗号 (public key cryptography)</strong>：2つで1組の鍵を使う。<strong>公開鍵 (public key)</strong> は誰にでも公開し、<strong>秘密鍵 (private key)</strong> は自分だけが持つ。一方で暗号化したものは、もう一方でしか復号できない。遅いが、n 人でも 2n 個で済む。代表例は RSA。</li>
+<li><strong>暗号化には「受信者の公開鍵」、署名には「送信者の秘密鍵」を使う</strong>。この分野で最もよく問われるポイント。</li>
+<li><strong>ハッシュ関数 (hash function)</strong>：どんな長さのデータも、決まった長さの「指紋」に縮める。元には戻せず、1文字変えるだけで指紋は大きく変わる → <strong>改ざんされていないか</strong>を確かめるのに使う。</li>
+<li><strong>デジタル署名 (digital signature)</strong> = 「確かに本人が送った」+「途中で改ざんされていない」+「後から否定できない」ことの証明。</li>
+<li><strong>認証局 (CA)</strong> は「この公開鍵が確かに誰のものか」を保証する。保証の印が付いたものが<strong>デジタル証明書 (digital certificate)</strong>。失効した証明書は <strong>CRL</strong> に載る。</li>
+<li>科目B：<strong>スタック (stack)</strong> は後入れ先出し（LIFO）、<strong>キュー (queue)</strong> は先入れ先出し（FIFO）。</li>
+<li>消去法のコツ：「内容を秘密にするため、自分の秘密鍵で暗号化して送る」という選択肢は、まず誤りです。秘密鍵で暗号化したものは誰でも公開鍵で復号できるので、秘密を守れません。</li>
+</ul>
+<h2>1 暗号の基本：平文・暗号文・鍵</h2>
+<p><strong>どんなものか</strong>：暗号化 (encryption) とは、誰でも読める<strong>平文 (plaintext)</strong> を、読めない<strong>暗号文 (ciphertext)</strong> に変えることです。逆に平文へ戻すことを<strong>復号 (decryption)</strong> といいます。変換には、<strong>鍵 (key)</strong> と呼ばれる秘密の値を使います。</p>
+<p><strong>身近な例</strong>：鍵付きの箱です。箱のメーカーや錠前の仕組みは皆が知っていて（アルゴリズムは公開）、鍵は自分だけが持っています（鍵は秘密）。泥棒が箱を手に入れても、開けられません。</p>
+<p><strong>どんな問題を解決するか</strong>：ネットワークで送るデータは他人の機器をいくつも通るので、途中でのぞき見られる（盗聴，eavesdropping）おそれがあります。暗号化しておけば、途中で取られても鍵がなければ読めません。守っているのは<strong>機密性 (confidentiality)</strong> です。</p>
+<p>押さえておきたい点：</p>
+<ul>
+<li><strong>アルゴリズムは公開し、秘密は鍵だけに置く</strong>。現代の暗号は、「アルゴリズムを隠す」ことで安全を保っているのではない。</li>
+<li><strong>鍵が長いほど破りにくい</strong>。総当たり（すべての鍵を試す）の回数は、鍵のビット数に対して指数関数的に増える。</li>
+<li><strong>暗号化が守るのは「読まれないこと」だけで、「改ざんされていないか」は分からない</strong>。暗号文を途中で書き換えられ、復号した結果がおかしくなっても、受信者が気付くとは限らない。改ざんの検出には、第3節のハッシュと第4節の署名を使う。</li>
+<li><strong>危殆化 (compromise)</strong>：解読方法が見つかったり、コンピュータが速くなったりして、アルゴリズムが安全でなくなること。DES、MD5、SHA-1 はすでに危殆化している。試験では「より安全なアルゴリズムに切り替える」といった選択肢で出てくる。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>用語</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>平文（ひらぶん）</td>
+<td>暗号化する前の元の文</td>
+</tr>
+<tr>
+<td>暗号文</td>
+<td>暗号化した後のデータ</td>
+</tr>
+<tr>
+<td>暗号化 / 復号</td>
+<td>読めない形に変えること / 元に戻すこと（「復号化」ではなく「復号」という）</td>
+</tr>
+<tr>
+<td>鍵</td>
+<td>暗号化に使う秘密の値</td>
+</tr>
+<tr>
+<td>盗聴</td>
+<td>通信の内容をこっそり読むこと</td>
+</tr>
+</tbody></table>
+<h2>2 共通鍵暗号と公開鍵暗号</h2>
+<p><strong>どんなものか</strong>：暗号の方式は、「鍵の使い方」で大きく2つに分かれます。<strong>共通鍵暗号 (common key cryptography)</strong> は、暗号化と復号に同じ鍵を使います。秘密鍵暗号、対称鍵暗号 (symmetric key) ともいいます。<strong>公開鍵暗号 (public key cryptography)</strong> は2つで1組の鍵を使います。公開鍵 (public key) は堂々と公開し、秘密鍵 (private key) は自分でしっかり保管します。一方で暗号化したものは、もう一方でしか復号できません。非対称鍵暗号 (asymmetric key) ともいいます。</p>
+<p><strong>身近な例</strong>：共通鍵は家の鍵のようなものです。家族には合鍵を渡す必要がありますが、渡す途中でなくすと大変です。公開鍵は郵便受けの投函口のようなものです。誰でも手紙を入れられます（公開鍵で暗号化）が、取り出せるのは郵便受けの鍵を持つ人だけです（秘密鍵で復号）。</p>
+<figure><svg viewBox="0 0 760 310" role="img" aria-label="共通鍵暗号と公開鍵暗号の違い" font-size="13"><defs><marker id="w1-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker></defs><text x="24" y="32" font-size="15" font-weight="600" fill="var(--cds-text-primary)">共通鍵：同じ鍵で施錠・解錠。公開鍵：施錠と解錠で別の鍵</text><text x="210" y="64" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">送信者の側</text><text x="445" y="64" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">ネットワーク（盗まれても読めない）</text><text x="680" y="64" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">受信者の側</text><g><text x="24" y="114" font-weight="600" fill="var(--cds-text-primary)">共通鍵暗号</text><text x="24" y="132" font-size="11.5" fill="var(--cds-text-secondary)">AES 等</text><g fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"><path d="M266 112H389" marker-end="url(#w1-arrow)"></path><path d="M501 112H624" marker-end="url(#w1-arrow)"></path></g><rect x="154" y="90" width="112" height="44" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="389" y="90" width="112" height="44" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><rect x="624" y="90" width="112" height="44" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="210" y="116" text-anchor="middle" fill="var(--cds-text-primary)">平文</text><text x="445" y="116" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">暗号文</text><text x="680" y="116" text-anchor="middle" fill="var(--cds-text-primary)">平文</text><text x="327" y="88" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)"><tspan>共通鍵 K で</tspan><tspan x="327" dy="15">暗号化</tspan></text><text x="563" y="88" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)"><tspan>同じ K で</tspan><tspan x="563" dy="15">復号</tspan></text><text x="154" y="158" font-size="11.5" fill="var(--cds-text-secondary)">難点：K を前もって安全に渡す必要がある。n 人が互いに通信するには n(n−1)/2 個</text></g><line x1="24" x2="736" y1="182" y2="182" stroke="var(--cds-chart-grid)"></line><g><text x="24" y="242" font-weight="600" fill="var(--cds-text-primary)">公開鍵暗号</text><text x="24" y="260" font-size="11.5" fill="var(--cds-text-secondary)">RSA 等</text><g fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"><path d="M266 240H389" marker-end="url(#w1-arrow)"></path><path d="M501 240H624" marker-end="url(#w1-arrow)"></path></g><rect x="154" y="218" width="112" height="44" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="389" y="218" width="112" height="44" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><rect x="624" y="218" width="112" height="44" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="210" y="244" text-anchor="middle" fill="var(--cds-text-primary)">平文</text><text x="445" y="244" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">暗号文</text><text x="680" y="244" text-anchor="middle" fill="var(--cds-text-primary)">平文</text><text x="327" y="216" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)"><tspan>受信者の</tspan><tspan x="327" dy="15">公開鍵で暗号化</tspan></text><text x="563" y="216" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)"><tspan>受信者の</tspan><tspan x="563" dy="15">秘密鍵で復号</tspan></text><text x="154" y="286" font-size="11.5" fill="var(--cds-text-secondary)">公開鍵は誰でも手に入り、秘密鍵は受信者だけが持つ。n 人でも 2n 個で済む</text></g></svg><figcaption>共通鍵 vs 公開鍵 · 暗号化と復号にどの鍵を使うか</figcaption></figure>
+<h3>2.1 2つの比較</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>共通鍵暗号</th>
+<th>公開鍵暗号</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>鍵</td>
+<td>暗号化と復号で同じ1つ</td>
+<td>1組：公開鍵 + 秘密鍵</td>
+</tr>
+<tr>
+<td>速度</td>
+<td><strong>速い</strong>。大量のデータに向く</td>
+<td><strong>遅い</strong>（計算が複雑）</td>
+</tr>
+<tr>
+<td>難点</td>
+<td>鍵をどう安全に相手へ渡すか（鍵配送問題）</td>
+<td>公開鍵が本当にその人のものか（→ 第5節 PKI）</td>
+</tr>
+<tr>
+<td>n 人が互いに通信するのに必要な鍵の数</td>
+<td>n(n−1)/2</td>
+<td>2n（1人につき1組）</td>
+</tr>
+<tr>
+<td>代表例</td>
+<td>AES、（旧）DES、トリプルDES (triple DES)</td>
+<td>RSA、楕円曲線暗号 (elliptic curve cryptography, ECC)</td>
+</tr>
+</tbody></table>
+<p>鍵の数は計算問題の定番です。</p>
+<div class="math"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>共通鍵</mtext><mo>:</mo><mfrac><mrow><mi>n</mi><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></mfrac><mspace width="2em"/><mtext>公開鍵</mtext><mo>:</mo><mn>2</mn><mi>n</mi></mrow><annotation encoding="application/x-tex">\text{共通鍵}: \frac{n(n-1)}{2} \qquad \text{公開鍵}: 2n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">共通鍵</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.113em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:2em;"></span><span class="mord text"><span class="mord cjk_fallback">公開鍵</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mord mathnormal">n</span></span></span></span></span></div>
+<p>例：100 人の場合。共通鍵は 100 × 99 ÷ 2 = 4,950 個、公開鍵は 200 個で済みます（1人につき公開鍵と秘密鍵が1つずつ）。</p>
+<ul>
+<li><strong>RSA</strong>：「大きな素数を2つ掛けるのは簡単だが、その積を元の素数に戻す（素因数分解）のは極めて難しい」という性質を利用する。</li>
+<li><strong>楕円曲線暗号</strong>：同じ安全性なら鍵が RSA よりずっと短くて済み、スマートフォンや IC カードに向く。</li>
+</ul>
+<h3>2.2 ハイブリッド暗号：2つを組み合わせる</h3>
+<p><strong>問題</strong>：公開鍵暗号は「鍵の渡し方」を解決するが、遅い。共通鍵暗号は速いが、鍵を渡しにくい。</p>
+<p><strong>解決法</strong>：両方のよいところを取るのがハイブリッド暗号 (hybrid cryptography) です。</p>
+<ol>
+<li>送信者が、その場限りの共通鍵を作る。これを<strong>セッション鍵 (session key)</strong> という。</li>
+<li><strong>受信者の公開鍵</strong>でセッション鍵を暗号化して送る（データが小さいので、遅くても問題ない）。</li>
+<li>受信者は、自分の秘密鍵で復号してセッション鍵を取り出す。</li>
+<li>以後、本文はセッション鍵（共通鍵）で暗号化するので速い。</li>
+</ol>
+<p>HTTPS で使う TLS も、この考え方に基づいています。「共通鍵暗号の鍵を安全に配送するには」と問われたら、答えは「公開鍵暗号で暗号化して送る」です。</p>
+<blockquote>
+<p>消去法：「公開鍵暗号の特徴」を問う問題では、「処理が速い」「n 人で n(n−1)/2 個必要」という選択肢はすぐに消せます。どちらも共通鍵暗号の特徴です。</p>
+</blockquote>
+<h2>3 ハッシュ関数・メッセージ認証符号</h2>
+<p><strong>どんなものか</strong>：<strong>ハッシュ関数 (hash function)</strong> は、どんな長さのデータからも<strong>決まった長さ</strong>の短い値を計算します。この値を<strong>ハッシュ値 (hash value)</strong>、または<strong>メッセージダイジェスト (message digest)</strong> といいます。</p>
+<p><strong>身近な例</strong>：指紋です。指紋を見れば同じ人かどうかが分かりますが、指紋から人を作り出すことはできません。文書を1文字変えただけで、その「指紋」はまったく違うものになります。</p>
+<p><strong>どんな問題を解決するか</strong>：データが<strong>改ざん (tampering) されていないか</strong>を確かめ、<strong>完全性 (integrity)</strong> を守ります。送信者がハッシュ値も一緒に送り、受信者が自分でも計算して、2つの値が同じなら改ざんされていないと分かります。</p>
+<h3>3.1 ハッシュ関数の4つの性質</h3>
+<table>
+<thead>
+<tr>
+<th>性質</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>固定長</td>
+<td>入力が 1 バイトでも 1 GB でも、出力の長さは同じ（SHA-256 なら常に 256 ビット）</td>
+</tr>
+<tr>
+<td>同じ入力なら同じ出力</td>
+<td>同じデータなら、何度計算しても結果は同じ</td>
+</tr>
+<tr>
+<td><strong>一方向性 (one-wayness)</strong></td>
+<td>ハッシュ値から元のデータを<strong>求められない</strong></td>
+</tr>
+<tr>
+<td><strong>衝突発見困難性 (collision resistance)</strong></td>
+<td>同じハッシュ値になる2つの異なるデータを見つけるのが、非常に難しい</td>
+</tr>
+</tbody></table>
+<p><strong>注意：ハッシュは暗号化ではありません</strong>。暗号化には鍵があり、元に戻せます。ハッシュには鍵がなく、元に戻せません。</p>
+<h3>3.2 主な用途</h3>
+<ol>
+<li><strong>改ざん検知 (tamper detection)</strong>：ソフトウェアの公式サイトに載っている SHA-256 の値は、ダウンロードしたファイルが書き換えられていないかを比べるためのもの。</li>
+<li><strong>パスワードの保存</strong>：サーバはパスワードそのものではなく、ハッシュ値だけを保存する。ログインのときは、入力されたパスワードのハッシュ値を計算して比べる。レインボーテーブル攻撃を防ぐため、保存の前に利用者ごとに異なるランダムな文字列を加える。これを<strong>ソルト (salt)</strong> という。計算を何度も繰り返すことを<strong>ストレッチング (stretching)</strong> という。</li>
+<li><strong>デジタル署名の最初の手順</strong>（第4節）：本文から短いハッシュ値を求め、それに署名する。本文全体に署名するより、ずっと速い。</li>
+</ol>
+<p>代表的なアルゴリズム：現在の主流は <strong>SHA-256</strong>（SHA-2 の仲間）と SHA-3 です。<strong>MD5 と SHA-1 はすでに危殆化している</strong>ので、もう使ってはいけません。</p>
+<h3>3.3 メッセージ認証符号 (MAC)</h3>
+<p><strong>どんなものか</strong>：<strong>メッセージ認証符号 (message authentication code, MAC)</strong> = 「共通鍵 + メッセージ」をまとめて計算した値です。よく使われる作り方を <strong>HMAC (hash-based MAC)</strong> といいます。</p>
+<p><strong>単なるハッシュより優れている点</strong>：単なるハッシュは誰でも計算できます。攻撃者が本文を書き換え、ハッシュ値も計算し直して差し替えると、受信者は気付けません。MAC は共通鍵がないと計算できないので、鍵を持たない攻撃者には偽造できません。つまり MAC は、「改ざんされていない」+「同じ鍵を持つ人が送った」ことを証明できます。</p>
+<p><strong>できないこと</strong>：両者が同じ鍵を持っているので、受信者も同じ MAC を作れます。送信者は「あなたが自分で作ったのでは」と言い逃れできるので、MAC では<strong>否認防止 (non-repudiation) ができません</strong>。それには次の節のデジタル署名が必要です。</p>
+<blockquote>
+<p>消去法：「ハッシュ値から元の文を復元できる」「ハッシュは内容を秘密にするために使う」という選択肢は、すぐに消せます。</p>
+</blockquote>
+<h2>4 デジタル署名</h2>
+<p><strong>どんなものか</strong>：<strong>デジタル署名 (digital signature)</strong> は、「直筆の署名と押印」の電子版です。電子文書に付けて、次の3つを証明します。</p>
+<ol>
+<li><strong>確かに本人が送った</strong>（真正性 (authenticity)。他人のなりすましではない）</li>
+<li><strong>途中で改ざんされていない</strong>（完全性 (integrity)）</li>
+<li><strong>後から「送っていない」と言えない</strong>（否認防止 (non-repudiation)）</li>
+</ol>
+<p><strong>身近な例</strong>：自分の実印（秘密鍵）は自分だけが持ち、印鑑証明（公開鍵）で誰でも確かめられます。押印された契約書を受け取った人は、印鑑証明と見比べれば本人が押したものだと分かり、本人も「押していない」とは言えません。</p>
+<p><strong>どんな問題を解決するか</strong>：第3節の MAC は両者が同じ鍵を持つので、受信者も偽造でき、言い逃れの余地があります。デジタル署名は<strong>送信者だけが持つ秘密鍵</strong>を使うので、ほかの誰にも作れず、言い逃れができません。</p>
+<figure><svg viewBox="0 0 760 430" role="img" aria-label="デジタル署名の作成と検証の流れ" font-size="13"><defs><marker id="w2-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker></defs><text x="24" y="30" font-size="15" font-weight="600" fill="var(--cds-text-primary)">署名は送信者の秘密鍵、検証は送信者の公開鍵</text><rect x="24" y="50" width="712" height="104" rx="8" fill="var(--cds-chart-reference-tint)"></rect><rect x="24" y="208" width="712" height="172" rx="8" fill="var(--cds-chart-reference-tint)"></rect><text x="36" y="70" font-size="11.5" font-weight="600" fill="var(--cds-text-secondary)">送信者</text><text x="36" y="228" font-size="11.5" font-weight="600" fill="var(--cds-text-secondary)">受信者</text><g fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"><path d="M200 110H295" marker-end="url(#w2-arrow)"></path><path d="M435 110H530" marker-end="url(#w2-arrow)"></path><path d="M130 132V240" marker-end="url(#w2-arrow)"></path><path d="M600 132V240" marker-end="url(#w2-arrow)"></path><path d="M200 262H295" marker-end="url(#w2-arrow)"></path><path d="M600 284V320" marker-end="url(#w2-arrow)"></path><path d="M365 284V316" marker-end="url(#w2-arrow)"></path><path d="M530 342H427" marker-end="url(#w2-arrow)"></path><path d="M303 342H200" marker-end="url(#w2-arrow)"></path></g><g><rect x="60" y="88" width="140" height="44" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="295" y="88" width="140" height="44" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="530" y="88" width="140" height="44" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><text x="130" y="114" text-anchor="middle" fill="var(--cds-text-primary)">平文</text><text x="365" y="114" text-anchor="middle" fill="var(--cds-text-primary)">ハッシュ値</text><text x="600" y="114" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">デジタル署名</text><text x="247" y="102" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">ハッシュ関数</text><text x="482" y="86" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)"><tspan>送信者の</tspan><tspan x="482" dy="15">秘密鍵で暗号化</tspan></text></g><text x="365" y="186" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">平文 + 署名 を一緒に送る</text><g><rect x="60" y="240" width="140" height="44" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="295" y="240" width="140" height="44" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="530" y="240" width="140" height="44" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><rect x="530" y="320" width="140" height="44" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="60" y="320" width="140" height="44" rx="8" fill="var(--cds-chart-status-good)" fill-opacity="0.12" stroke="var(--cds-chart-status-good)" stroke-width="2"></rect><text x="130" y="266" text-anchor="middle" fill="var(--cds-text-primary)">受け取った平文</text><text x="365" y="266" text-anchor="middle" fill="var(--cds-text-primary)">ハッシュ値 B</text><text x="600" y="266" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">受け取った署名</text><text x="600" y="346" text-anchor="middle" fill="var(--cds-text-primary)">ハッシュ値 A</text><text x="247" y="254" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">ハッシュ関数</text><text x="608" y="298" font-size="11.5" fill="var(--cds-text-primary)"><tspan>送信者の</tspan><tspan x="608" dy="15">公開鍵で復号</tspan></text><polygon points="303,342 365,316 427,342 365,368" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></polygon><text x="365" y="346" text-anchor="middle" fill="var(--cds-text-primary)">A = B ?</text><text x="130" y="346" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">一致：検証成功</text><text x="247" y="334" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">一致</text></g><text x="24" y="408" font-size="11.5" fill="var(--cds-text-secondary)">検証成功 = ① 確かに送信者が送った（秘密鍵は本人だけ） ② 改ざんなし（変えれば B と A が合わない）</text></svg><figcaption>デジタル署名 · 作成と検証の流れ</figcaption></figure>
+<h3>4.1 流れ（図と照らし合わせて）</h3>
+<p><strong>送信者（署名する）</strong></p>
+<ol>
+<li>平文をハッシュ関数に入れて、ハッシュ値を求める。</li>
+<li><strong>送信者自身の秘密鍵</strong>でハッシュ値を暗号化する。これがデジタル署名になる。</li>
+<li>「平文 + 署名」を一緒に送る。</li>
+</ol>
+<p><strong>受信者（検証する）</strong></p>
+<ol>
+<li><strong>送信者の公開鍵</strong>で署名を復号し、ハッシュ値 A（送信者が計算したもの）を得る。</li>
+<li>受け取った平文を同じハッシュ関数に入れて自分でも計算し、ハッシュ値 B を得る。</li>
+<li><strong>A = B</strong> → 検証成功。一致しない → 本人の署名でないか、本文が改ざんされている。</li>
+</ol>
+<p><strong>注意</strong>：署名が証明するのは「誰が送ったか、改ざんされていないか」だけで、<strong>内容は秘密になりません</strong>。平文はそのまま送られるので、秘密にしたければ別に暗号化が必要です。</p>
+<h3>4.2 「誰のどの鍵か」の一覧（最頻出）</h3>
+<table>
+<thead>
+<tr>
+<th>目的</th>
+<th>送信者が使う鍵</th>
+<th>受信者が使う鍵</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>暗号化（秘密にする）</strong></td>
+<td><strong>受信者</strong>の公開鍵</td>
+<td><strong>受信者</strong>の秘密鍵</td>
+</tr>
+<tr>
+<td><strong>デジタル署名</strong></td>
+<td><strong>送信者</strong>の秘密鍵</td>
+<td><strong>送信者</strong>の公開鍵</td>
+</tr>
+</tbody></table>
+<p>覚え方：<strong>秘密鍵を使うのは、いつでも持ち主本人だけ</strong>です。秘密を守るときは、開けられるのが受信者だけでなければならないので、受信者の鍵の組を使います。署名のときは、作れるのが送信者だけでなければならないので、送信者の鍵の組を使います。</p>
+<h3>4.3 タイムスタンプ</h3>
+<p><strong>タイムスタンプ (time stamp)</strong> は、信頼できる第三者の <strong>TSA (time stamping authority, 時刻認証局)</strong> が発行し、「<strong>この文書がその時刻に存在し、それ以後改ざんされていない</strong>」ことを証明します。デジタル署名で分かるのは誰が署名したかだけで、いつ署名したかは証明できません。タイムスタンプを付ければ、時刻も証明できます。</p>
+<blockquote>
+<p>消去法：デジタル署名で「できること」を問われたら、「盗聴を防ぐ」「機密性を守る」という選択肢は消せます。署名では内容を秘密にできません。</p>
+</blockquote>
+<h2>5 PKI・認証局・デジタル証明書</h2>
+<p><strong>何が問題なのか</strong>：公開鍵暗号もデジタル署名も、「この公開鍵は確かに相手のものだ」という前提に頼っています。もし途中の攻撃者が、自分の公開鍵を銀行の公開鍵だと偽って送ってきたら、それで暗号化した内容はすべて攻撃者に読まれてしまいます（中間者攻撃）。</p>
+<p><strong>どんなものか</strong>：この問題を解決する仕組みの全体が <strong>PKI (public key infrastructure, 公開鍵基盤)</strong> です。中心になるのは、皆が信頼する第三者である<strong>認証局 (certification authority, CA)</strong> です。CA は「この公開鍵は確かに example.com のものだ」と審査し、<strong>CA 自身の秘密鍵</strong>で署名して、<strong>デジタル証明書 (digital certificate)</strong> を発行します。公開鍵証明書ともいいます。</p>
+<p><strong>身近な例</strong>：身分証明書です。初対面の人でも、役所が発行した証明書を持っていれば、書かれているとおりの人だと信じられます。CA が「役所」、証明書が「身分証明書」、証明書の中の公開鍵が「顔写真」に当たります。</p>
+<h3>5.1 デジタル証明書に含まれるもの</h3>
+<p>国際標準の形式を <strong>X.509</strong> といいます。主な内容は次のとおりです。</p>
+<ul>
+<li>持ち主の名前（Web サイトのドメイン名など）</li>
+<li><strong>持ち主の公開鍵</strong>（最も重要）</li>
+<li>有効期間、シリアル番号</li>
+<li>発行した CA の名前</li>
+<li><strong>CA のデジタル署名</strong>（証明書が改ざんされておらず、確かに CA が発行したことの証明）</li>
+</ul>
+<p><strong>注意</strong>：証明書に入っているのは<strong>公開鍵</strong>です。秘密鍵が証明書に載ることは決してありません。</p>
+<figure><svg viewBox="0 0 760 340" role="img" aria-label="証明書チェーンと CRL" font-size="13"><defs><marker id="w3-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker></defs><text x="24" y="30" font-size="15" font-weight="600" fill="var(--cds-text-primary)">上位の CA が自分の秘密鍵で下位に署名し、サイトの証明書まで順に保証する</text><g fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"><path d="M224 102H280" marker-end="url(#w3-arrow)"></path><path d="M480 102H536" marker-end="url(#w3-arrow)"></path><path d="M636 140V216" marker-end="url(#w3-arrow)"></path><path d="M536 254H480" marker-end="url(#w3-arrow)"></path></g><text x="252" y="94" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">署名</text><text x="508" y="94" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">署名</text><g><rect x="24" y="64" width="200" height="76" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="36" y="88" font-weight="600" fill="var(--cds-text-primary)">ルート認証局 (root CA)</text><text x="36" y="110" font-size="11.5" fill="var(--cds-text-primary)">自分で自分に署名（自己署名）</text><text x="36" y="126" font-size="11.5" fill="var(--cds-text-primary)">ブラウザや OS に内蔵</text></g><g><rect x="280" y="64" width="200" height="76" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="292" y="88" font-weight="600" fill="var(--cds-text-primary)">中間認証局</text><text x="292" y="110" font-size="11.5" fill="var(--cds-text-primary)">ルート CA が署名</text><text x="292" y="126" font-size="11.5" fill="var(--cds-text-primary)">サイトに証明書を発行する</text></g><g><rect x="536" y="64" width="200" height="76" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><text x="548" y="88" font-weight="600" fill="var(--cds-text-primary)">サーバ証明書</text><text x="548" y="110" font-size="11.5" fill="var(--cds-text-primary)">内容：example.com の公開鍵</text><text x="548" y="126" font-size="11.5" fill="var(--cds-text-primary)">+ 中間 CA のデジタル署名</text></g><text x="628" y="184" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">HTTPS のサイトを開くと届く</text><g><rect x="536" y="216" width="200" height="76" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="548" y="240" font-weight="600" fill="var(--cds-text-primary)">ブラウザ（利用者）</text><text x="548" y="262" font-size="11.5" fill="var(--cds-text-primary)">チェーンを上へたどって署名を検証</text><text x="548" y="278" font-size="11.5" fill="var(--cds-text-primary)">内蔵のルート証明書に着くまで</text></g><text x="508" y="246" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">確認</text><g><rect x="280" y="216" width="200" height="76" rx="8" fill="var(--cds-chart-status-warning)" fill-opacity="0.12" stroke="var(--cds-chart-status-warning)" stroke-width="2"></rect><text x="292" y="240" font-weight="600" fill="var(--cds-text-primary)">CRL / OCSP</text><text x="292" y="262" font-size="11.5" fill="var(--cds-text-primary)">CRL：失効した証明書の番号の一覧</text><text x="292" y="278" font-size="11.5" fill="var(--cds-text-primary)">OCSP：1枚ずつその場で照会する</text></g><text x="24" y="324" font-size="11.5" fill="var(--cds-text-secondary)">CRL に載るのは「有効期間内なのに失効した」証明書だけ（秘密鍵の漏えいなど）。期限切れのものは載せない。</text></svg><figcaption>証明書チェーン · ルート CA からサイトまで順に保証し、CRL / OCSP も確認</figcaption></figure>
+<h3>5.2 証明書チェーン：信頼は上から順に受け継がれる</h3>
+<p><strong>証明書チェーン (certificate chain)</strong>：Web サイトの証明書には<strong>中間認証局 (intermediate CA)</strong> が署名し、中間 CA の証明書には<strong>ルート認証局 (root CA)</strong> が署名します。ルート CA の証明書は自分で自分に署名したもの（<strong>自己署名証明書，self-signed certificate</strong>）で、ブラウザや OS には信頼できるルート証明書が最初から入っています。ブラウザはチェーンを1段ずつ上へたどって検証し、内蔵のルート証明書に行き着けば信頼します。</p>
+<h3>5.3 証明書の失効：CRL と OCSP</h3>
+<p>証明書には有効期間がありますが、期限の前に失効させなければならないこともあります。サーバの秘密鍵が漏れた場合や、会社名が変わった場合などです。</p>
+<ul>
+<li><strong>CRL (certificate revocation list, 証明書失効リスト)</strong>：CA が定期的に公開する、「<strong>有効期間内に失効した</strong>証明書の<strong>シリアル番号</strong>の一覧」。期限切れの証明書はもともと無効なので、載せる必要がない。</li>
+<li><strong>OCSP (online certificate status protocol)</strong>：一覧全体をダウンロードせず、1枚の証明書が今も有効かをオンラインで問い合わせる。より新しい情報が得られる。</li>
+</ul>
+<h3>5.4 実際の使われ方：HTTPS (TLS) のおおまかな流れ</h3>
+<ol>
+<li>ブラウザがサーバに接続すると、サーバは自分の<strong>サーバ証明書</strong>を送る。</li>
+<li>ブラウザは CA の公開鍵で証明書の署名を検証し、有効期間と CRL/OCSP も調べる → 「確かに example.com の公開鍵だ」と確認できる。</li>
+<li>ブラウザが<strong>セッション鍵</strong>（共通鍵）を作り、サーバの公開鍵で暗号化して送る（第2節のハイブリッド暗号）。</li>
+<li>以後の通信は、すべてセッション鍵で暗号化する。</li>
+</ol>
+<p>ほかに <strong>S/MIME</strong> もあります。電子メールに暗号化とデジタル署名を付けるもので、やはり証明書を使います。</p>
+<blockquote>
+<p>消去法：CRL に登録されるものを問われたとき、「有効期限の切れた証明書」や「CA の秘密鍵」は誤りです。正しいのは「有効期間内に失効した証明書のシリアル番号」です。</p>
+</blockquote>
+<h2>6 認証：「確かに本人である」と確かめる</h2>
+<p><strong>どんなものか</strong>：<strong>認証 (authentication)</strong> とは、相手が名乗っているとおりの本人であること（またはデータが本物であること）を確かめることです。試験では、よく3種類に分けられます。</p>
+<table>
+<thead>
+<tr>
+<th>種類</th>
+<th>何を確かめるか</th>
+<th>何を使うか</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>利用者認証 (user authentication)</strong></td>
+<td>ログインする人が本人か</td>
+<td>パスワード、IC カード、指紋など（この節）</td>
+</tr>
+<tr>
+<td><strong>メッセージ認証 (message authentication)</strong></td>
+<td>メッセージが改ざんされていないか、相手が送ったものか</td>
+<td>MAC、デジタル署名（第3・4節）</td>
+</tr>
+<tr>
+<td><strong>時刻認証 (time authentication)</strong></td>
+<td>文書がその時刻に存在し、以後変更されていないか</td>
+<td>タイムスタンプ（4.3）</td>
+</tr>
+</tbody></table>
+<p><strong>身近な例</strong>：会社のビルに入るときです。警備員に合言葉を聞かれる（知っているもの）、社員証をかざす（持っているもの）、顔で認証する（体の特徴）、という方法があります。</p>
+<h3>6.1 利用者認証の3要素</h3>
+<table>
+<thead>
+<tr>
+<th>要素</th>
+<th>用語</th>
+<th>例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>知っているもの</td>
+<td>知識情報</td>
+<td>パスワード (password)、PIN、秘密の質問</td>
+</tr>
+<tr>
+<td>持っているもの</td>
+<td>所持情報</td>
+<td>IC カード、スマートフォン、ハードウェアトークン (hardware token)</td>
+</tr>
+<tr>
+<td>体の特徴</td>
+<td>生体情報</td>
+<td>指紋、静脈、顔、虹彩 (iris)、声紋</td>
+</tr>
+</tbody></table>
+<p><strong>多要素認証 (multi-factor authentication, MFA)</strong> = <strong>種類の異なる要素を2つ以上</strong>使うこと。注意：「パスワード + 秘密の質問」はどちらも知識の要素なので、<strong>二段階認証 (two-step)</strong> ではあっても、多要素認証では<strong>ありません</strong>。</p>
+<h3>6.2 よく出る認証方式</h3>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>仕組み</th>
+<th>何を防ぐか</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>ワンタイムパスワード (one-time password, OTP)</strong></td>
+<td>ログインのたびに、1回だけ使えるパスワードを使う（スマートフォンのアプリ、SMS、トークンなどで作る）</td>
+<td>盗み見たパスワードの再利用、リプレイ攻撃</td>
+</tr>
+<tr>
+<td><strong>チャレンジレスポンス認証 (challenge-response)</strong></td>
+<td>サーバが毎回異なる乱数（チャレンジ）を送り、クライアントは「乱数 + パスワード」のハッシュ値（レスポンス）を返す。サーバも同じ計算をして比べる</td>
+<td><strong>パスワードそのものはネットワークを流れない</strong>ので、盗聴されても知られない。乱数が毎回違うので、送り直しも無効</td>
+</tr>
+<tr>
+<td><strong>シングルサインオン (single sign-on, SSO)</strong></td>
+<td>1回のログインで複数のシステムを使える。実現方式には Cookie 型、リバースプロキシ (reverse proxy) 型、<strong>SAML</strong> などがある</td>
+<td>覚えるパスワードが減る。ただし、1つのアカウントを盗まれるとすべてのシステムが危険になる</td>
+</tr>
+<tr>
+<td><strong>リスクベース認証 (risk-based authentication)</strong></td>
+<td>ふだんは通常どおりログインし、見慣れない端末・IP アドレス・時間帯のときだけ認証を<strong>追加</strong>する（質問をもう1つするなど）</td>
+<td>盗まれたパスワードによる、別の場所からのログイン</td>
+</tr>
+<tr>
+<td><strong>CAPTCHA</strong></td>
+<td>ゆがんだ文字を読ませたり画像を選ばせたりして、人とプログラムを見分ける</td>
+<td>プログラムによる大量の自動登録・ログイン</td>
+</tr>
+<tr>
+<td><strong>パスキー (passkey) / FIDO</strong></td>
+<td>公開鍵暗号を使う。端末が秘密鍵を持ち、サーバは公開鍵だけを保存する。端末では指紋や PIN でロックを解除する</td>
+<td>サーバに侵入されてもパスワードは漏れない。フィッシングにも強い</td>
+</tr>
+</tbody></table>
+<h3>6.3 生体認証の2つの誤り率</h3>
+<p>生体認証は 100% 正確ではなく、2種類の誤りが起こります。</p>
+<ul>
+<li><strong>本人拒否率 (false rejection rate, FRR)</strong>：本人なのに拒否される割合。</li>
+<li><strong>他人受入率 (false acceptance rate, FAR)</strong>：他人なのに受け入れてしまう割合。</li>
+</ul>
+<p>この2つは<strong>一方を下げるともう一方が上がる</strong>関係です。判定を厳しくすると、FAR は下がります（他人が入りにくい）が、FRR は上がります（本人も拒否されやすい）。高い安全性が必要な場所では、FAR を低く抑えることを優先します。</p>
+<p><strong>生体認証の特徴</strong>：忘れることも、なくすこともありません。ただし、<strong>一度漏れると取り替えられず</strong>（指紋は変えられない）、年齢やけがによって変化することもあります。</p>
+<blockquote>
+<p>消去法：「多要素認証の例」を問われたら、同じ種類が2つのもの（パスワード + 秘密の質問、指紋 + 静脈）は誤りです。「種類が異なる」組合せを探しましょう。チャレンジレスポンス認証の利点を問われたら、答えは「パスワードそのものがネットワークを流れない」です。</p>
+</blockquote>
+<h2>7 科目B：スタック・キュー</h2>
+<p><strong>どんなものか</strong>：「順番に入れ、決まりに従って取り出す」2種類のデータ構造です。</p>
+<ul>
+<li><strong>スタック (stack)</strong>：一番上だけで出し入れする。<strong>後入れ先出し (LIFO, last in first out)</strong>。入れることを <strong>push</strong>、取り出すことを <strong>pop</strong> という。</li>
+<li><strong>キュー (queue)</strong>：末尾に入れ、先頭から取り出す。<strong>先入れ先出し (FIFO, first in first out)</strong>。入れることを <strong>enqueue</strong>、取り出すことを <strong>dequeue</strong> という。</li>
+</ul>
+<p><strong>身近な例</strong>：スタックは積み重ねた皿で、最後に洗って置いた皿から使われます。キューはコンビニのレジの列で、先に来た人から会計します。</p>
+<p><strong>どんな問題を解決するか</strong>：プログラムには、順番が決まっている処理がたくさんあります。関数の呼出しでは「最後に呼んだものから先に戻る」（スタック）、印刷では「先に頼んだものから先に印刷する」（キュー）必要があります。</p>
+<figure><svg viewBox="0 0 760 284" role="img" aria-label="スタックは後入れ先出し、キューは先入れ先出し" font-size="13"><defs><marker id="w4-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker></defs><text x="24" y="30" font-size="15" font-weight="600" fill="var(--cds-text-primary)">A、B、C の順に入れる：スタックは C が、キューは A が先に出る</text><line x1="380" x2="380" y1="50" y2="266" stroke="var(--cds-chart-grid)"></line><g><text x="24" y="68" font-weight="600" fill="var(--cds-text-primary)">スタック (stack)</text><path d="M130 84V208H250V84" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></path><rect x="134" y="100" width="112" height="34" rx="4" fill="var(--cds-chart-categorical-1)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><rect x="134" y="136" width="112" height="34" rx="4" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="134" y="172" width="112" height="34" rx="4" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="190" y="121" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">C（最後）</text><text x="190" y="157" text-anchor="middle" fill="var(--cds-text-primary)">B</text><text x="190" y="193" text-anchor="middle" fill="var(--cds-text-primary)">A（最初）</text><path d="M165 52V94" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25" marker-end="url(#w4-arrow)"></path><path d="M215 94V52" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25" marker-end="url(#w4-arrow)"></path><text x="157" y="54" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">push</text><text x="223" y="70" font-size="11.5" fill="var(--cds-text-primary)">pop（取り出す）→ C が出る</text><text x="122" y="121" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">top →</text><text x="24" y="240" font-weight="600" fill="var(--cds-text-primary)">後入れ先出し LIFO (last in, first out)</text><text x="24" y="260" font-size="11.5" fill="var(--cds-text-secondary)">pop を続けると：C → B → A（積み重ねた皿）</text></g><g><text x="404" y="68" font-weight="600" fill="var(--cds-text-primary)">キュー (queue)</text><path d="M476 118H656M476 158H656" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></path><rect x="488" y="121" width="52" height="34" rx="4" fill="var(--cds-chart-categorical-2)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-2)" stroke-width="2"></rect><rect x="540" y="121" width="52" height="34" rx="4" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="592" y="121" width="52" height="34" rx="4" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="514" y="143" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">A</text><text x="566" y="143" text-anchor="middle" fill="var(--cds-text-primary)">B</text><text x="618" y="143" text-anchor="middle" fill="var(--cds-text-primary)">C</text><path d="M474 138H420" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25" marker-end="url(#w4-arrow)"></path><path d="M716 138H662" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25" marker-end="url(#w4-arrow)"></path><text x="447" y="108" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">dequeue</text><text x="447" y="182" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">→ A</text><text x="690" y="108" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">enqueue</text><text x="514" y="178" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">head（先頭）</text><text x="618" y="178" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">tail（末尾）</text><text x="404" y="240" font-weight="600" fill="var(--cds-text-primary)">先入れ先出し FIFO (first in, first out)</text><text x="404" y="260" font-size="11.5" fill="var(--cds-text-secondary)">dequeue を続けると：A → B → C（順番待ちの列）</text></g></svg><figcaption>スタック vs キュー · A、B、C を入れた後、どれが先に出るか</figcaption></figure>
+<h3>7.1 よくある用途</h3>
+<table>
+<thead>
+<tr>
+<th>スタック</th>
+<th>キュー</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>関数の呼出しや再帰での戻り先</td>
+<td>プリンタの印刷待ち</td>
+</tr>
+<tr>
+<td>ブラウザの「戻る」ボタン、エディタの「元に戻す」</td>
+<td>キーボード入力のバッファ (buffer)、メッセージキュー</td>
+</tr>
+<tr>
+<td>括弧の対応の検査</td>
+<td>幅優先探索 (breadth-first search)</td>
+</tr>
+<tr>
+<td>逆ポーランド記法 (reverse Polish notation) の計算、深さ優先探索 (depth-first search)</td>
+<td>CPU の実行待ちプロセスの列</td>
+</tr>
+</tbody></table>
+<h3>7.2 配列でスタックを実装する（擬似言語）</h3>
+<p>科目B でよくある書き方では、配列1つと、「今いくつ入っているか」を記録する変数 <code>top</code> を使います。配列の要素番号は 1 から始まります。</p>
+<pre><code class="language-text">大域: 整数型の配列: stack ← {0, 0, 0, 0, 0}   // 最大5個まで
+大域: 整数型: top ← 0                          // 今入っている個数。0 = 空
+
+○push(整数型: x)
+  top ← top + 1          // ① 先に top を1つ上げる
+  stack[top] ← x         // ② それから入れる
+
+○整数型: pop()
+  整数型: v ← stack[top] // ① 先に一番上の値を取り出す
+  top ← top − 1          // ② それから top を1つ下げる
+  return v
+</code></pre>
+<p><strong>手で追ってみる</strong>：push(1)、push(2)、push(3)、pop()、push(4)、pop()、pop()</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>stack[1..top]</th>
+<th>top</th>
+<th>戻り値</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>push(1)</td>
+<td>1</td>
+<td>1</td>
+<td></td>
+</tr>
+<tr>
+<td>push(2)</td>
+<td>1, 2</td>
+<td>2</td>
+<td></td>
+</tr>
+<tr>
+<td>push(3)</td>
+<td>1, 2, 3</td>
+<td>3</td>
+<td></td>
+</tr>
+<tr>
+<td>pop()</td>
+<td>1, 2</td>
+<td>2</td>
+<td><strong>3</strong></td>
+</tr>
+<tr>
+<td>push(4)</td>
+<td>1, 2, 4</td>
+<td>3</td>
+<td></td>
+</tr>
+<tr>
+<td>pop()</td>
+<td>1, 2</td>
+<td>2</td>
+<td><strong>4</strong></td>
+</tr>
+<tr>
+<td>pop()</td>
+<td>1</td>
+<td>1</td>
+<td><strong>2</strong></td>
+</tr>
+</tbody></table>
+<p>取り出される順番：3 → 4 → 2。</p>
+<h3>7.3 配列でキューを実装する：環状バッファ</h3>
+<p><strong>問題</strong>：キューは先頭から取り出し、末尾に入れ続けます。普通の配列では、先頭側に使えない空きがどんどん増えてしまいます。</p>
+<p><strong>解決法</strong>：配列の最後と最初をつないで、輪として使います。これを<strong>環状バッファ (ring buffer)</strong> といいます。要素番号が最後まで来たら、<strong>mod（余り）</strong>を使って 1 に戻します。</p>
+<pre><code class="language-text">大域: 整数型: N ← 5
+大域: 整数型の配列: q ← {0, 0, 0, 0, 0}
+大域: 整数型: head ← 1    // 次に取り出す位置
+大域: 整数型: tail ← 1    // 次に入れる位置
+大域: 整数型: count ← 0   // 今入っている個数
+
+○enqueue(整数型: x)
+  q[tail] ← x
+  tail ← (tail mod N) + 1   // 5 の次は 1
+  count ← count + 1
+
+○整数型: dequeue()
+  整数型: v ← q[head]
+  head ← (head mod N) + 1
+  count ← count − 1
+  return v
+</code></pre>
+<p><strong>ポイント</strong>：<code>(i mod N) + 1</code> は、「1〜N をぐるぐる回る」ときの決まった書き方です。i = 1, 2, 3, 4 なら結果は 2, 3, 4, 5 です。i = 5 なら 5 mod 5 = 0 なので結果は 1 となり、先頭に戻ります。</p>
+<h3>7.4 逆ポーランド記法：スタックの定番問題</h3>
+<p><strong>どんなものか</strong>：<strong>逆ポーランド記法 (reverse Polish notation)</strong> では、演算子を2つの数の<strong>後ろ</strong>に書きます。たとえば <code>3 + 4</code> は <code>3 4 +</code> と書きます。括弧が要らず、スタックを使えば左から右へ1回読むだけで計算できるのが利点です。</p>
+<p><strong>手順</strong>：左から順に読み、<strong>数なら push し、演算子なら2つ pop して計算し、結果を push します</strong>。先に pop したほうが<strong>右側</strong>の数である点に注意しましょう。</p>
+<p>例：<code>3 4 + 2 ×</code>（つまり (3 + 4) × 2）</p>
+<ol>
+<li>3 → push。スタック：3</li>
+<li>4 → push。スタック：3, 4</li>
+<li><ul>
+<li>→ 4 を pop、3 を pop。3 + 4 = 7 を計算して push。スタック：7</li>
+</ul>
+</li>
+<li>2 → push。スタック：7, 2</li>
+<li>× → 2 を pop、7 を pop。7 × 2 = 14 を計算して push。スタック：14</li>
+</ol>
+<p>答えは 14。</p>
+<p><strong>引っ掛かりやすい点</strong>：引き算と割り算では順番に注意します。<code>8 2 −</code> は 8 − 2 = 6 で、2 − 8 ではありません。先に pop した 2 が右側の数です。</p>
+<blockquote>
+<p>消去法：「A、B、C を順に入れた後、最初に取り出されるもの」を問われたら、スタックは最後に入れた C、キューは最初に入れた A です。B の選択肢はまず消せます。</p>
+</blockquote>
+<h2>用語集（日本語・英語）</h2>
+<table>
+<thead>
+<tr>
+<th>用語</th>
+<th>読み方</th>
+<th>英語</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>暗号化</td>
+<td>あんごうか</td>
+<td>encryption</td>
+<td>暗号化</td>
+</tr>
+<tr>
+<td>復号</td>
+<td>ふくごう</td>
+<td>decryption</td>
+<td>復号</td>
+</tr>
+<tr>
+<td>平文</td>
+<td>ひらぶん</td>
+<td>plaintext</td>
+<td>暗号化する前の文</td>
+</tr>
+<tr>
+<td>暗号文</td>
+<td>あんごうぶん</td>
+<td>ciphertext</td>
+<td>暗号化した後の文</td>
+</tr>
+<tr>
+<td>鍵</td>
+<td>かぎ</td>
+<td>key</td>
+<td>暗号化・復号に使う値</td>
+</tr>
+<tr>
+<td>共通鍵暗号</td>
+<td>きょうつうかぎあんごう</td>
+<td>common key cryptography</td>
+<td>同じ鍵で暗号化・復号する方式</td>
+</tr>
+<tr>
+<td>公開鍵暗号</td>
+<td>こうかいかぎあんごう</td>
+<td>public key cryptography</td>
+<td>2つで1組の鍵を使う方式</td>
+</tr>
+<tr>
+<td>公開鍵 / 秘密鍵</td>
+<td>こうかいかぎ / ひみつかぎ</td>
+<td>public key / private key</td>
+<td>公開する鍵 / 本人だけが持つ鍵</td>
+</tr>
+<tr>
+<td>鍵配送問題</td>
+<td>かぎはいそうもんだい</td>
+<td>key distribution problem</td>
+<td>鍵を安全に渡すのが難しいという問題</td>
+</tr>
+<tr>
+<td>ハイブリッド暗号</td>
+<td></td>
+<td>hybrid cryptography</td>
+<td>公開鍵で鍵を渡し、共通鍵で本文を暗号化</td>
+</tr>
+<tr>
+<td>セッション鍵</td>
+<td>セッションかぎ</td>
+<td>session key</td>
+<td>その通信だけで使う共通鍵</td>
+</tr>
+<tr>
+<td>楕円曲線暗号</td>
+<td>だえんきょくせんあんごう</td>
+<td>elliptic curve cryptography (ECC)</td>
+<td>短い鍵で安全性の高い公開鍵暗号</td>
+</tr>
+<tr>
+<td>素因数分解</td>
+<td>そいんすうぶんかい</td>
+<td>prime factorization</td>
+<td>数を素数の積に分解すること</td>
+</tr>
+<tr>
+<td>危殆化</td>
+<td>きたいか</td>
+<td>compromise</td>
+<td>暗号アルゴリズムが安全でなくなること</td>
+</tr>
+<tr>
+<td>ハッシュ関数</td>
+<td>ハッシュかんすう</td>
+<td>hash function</td>
+<td>決まった長さの値を計算する関数</td>
+</tr>
+<tr>
+<td>ハッシュ値</td>
+<td>ハッシュち</td>
+<td>hash value</td>
+<td>ハッシュ関数の計算結果</td>
+</tr>
+<tr>
+<td>メッセージダイジェスト</td>
+<td></td>
+<td>message digest</td>
+<td>ハッシュ値の別名</td>
+</tr>
+<tr>
+<td>一方向性</td>
+<td>いちほうこうせい</td>
+<td>one-wayness</td>
+<td>元のデータに戻せない性質</td>
+</tr>
+<tr>
+<td>衝突発見困難性</td>
+<td>しょうとつはっけんこんなんせい</td>
+<td>collision resistance</td>
+<td>同じハッシュ値になるデータを見つけにくい性質</td>
+</tr>
+<tr>
+<td>改ざん</td>
+<td>かいざん</td>
+<td>tampering</td>
+<td>データを勝手に書き換えること</td>
+</tr>
+<tr>
+<td>ソルト</td>
+<td></td>
+<td>salt</td>
+<td>ハッシュ化の前に加えるランダムな値</td>
+</tr>
+<tr>
+<td>ストレッチング</td>
+<td></td>
+<td>stretching</td>
+<td>ハッシュの計算を何度も繰り返すこと</td>
+</tr>
+<tr>
+<td>メッセージ認証符号</td>
+<td>メッセージにんしょうふごう</td>
+<td>message authentication code (MAC)</td>
+<td>共通鍵を使った改ざん検出用の値</td>
+</tr>
+<tr>
+<td>デジタル署名</td>
+<td>デジタルしょめい</td>
+<td>digital signature</td>
+<td>秘密鍵で作る電子的な署名</td>
+</tr>
+<tr>
+<td>否認防止</td>
+<td>ひにんぼうし</td>
+<td>non-repudiation</td>
+<td>後から否定できないようにすること</td>
+</tr>
+<tr>
+<td>タイムスタンプ</td>
+<td></td>
+<td>time stamp</td>
+<td>その時刻に存在したことの証明</td>
+</tr>
+<tr>
+<td>公開鍵基盤</td>
+<td>こうかいかぎきばん</td>
+<td>public key infrastructure (PKI)</td>
+<td>公開鍵の持ち主を保証する仕組み</td>
+</tr>
+<tr>
+<td>認証局</td>
+<td>にんしょうきょく</td>
+<td>certification authority (CA)</td>
+<td>証明書を発行する信頼できる第三者</td>
+</tr>
+<tr>
+<td>デジタル証明書</td>
+<td>デジタルしょうめいしょ</td>
+<td>digital certificate</td>
+<td>公開鍵の持ち主を示す電子的な証明書</td>
+</tr>
+<tr>
+<td>ルート認証局 / 中間認証局</td>
+<td></td>
+<td>root CA / intermediate CA</td>
+<td>最上位の CA / その下で証明書を発行する CA</td>
+</tr>
+<tr>
+<td>自己署名証明書</td>
+<td>じこしょめいしょうめいしょ</td>
+<td>self-signed certificate</td>
+<td>自分で自分に署名した証明書</td>
+</tr>
+<tr>
+<td>証明書失効リスト</td>
+<td>しょうめいしょしっこうリスト</td>
+<td>certificate revocation list (CRL)</td>
+<td>有効期間内に失効した証明書の一覧</td>
+</tr>
+<tr>
+<td>利用者認証</td>
+<td>りようしゃにんしょう</td>
+<td>user authentication</td>
+<td>利用者が本人かを確かめること</td>
+</tr>
+<tr>
+<td>多要素認証</td>
+<td>たようそにんしょう</td>
+<td>multi-factor authentication (MFA)</td>
+<td>種類の異なる要素を2つ以上使う認証</td>
+</tr>
+<tr>
+<td>生体認証</td>
+<td>せいたいにんしょう</td>
+<td>biometric authentication</td>
+<td>指紋や顔など体の特徴による認証</td>
+</tr>
+<tr>
+<td>本人拒否率</td>
+<td>ほんにんきょひりつ</td>
+<td>false rejection rate (FRR)</td>
+<td>本人が拒否される割合</td>
+</tr>
+<tr>
+<td>他人受入率</td>
+<td>たにんうけいれりつ</td>
+<td>false acceptance rate (FAR)</td>
+<td>他人が受け入れられる割合</td>
+</tr>
+<tr>
+<td>ワンタイムパスワード</td>
+<td></td>
+<td>one-time password (OTP)</td>
+<td>1回だけ使えるパスワード</td>
+</tr>
+<tr>
+<td>チャレンジレスポンス認証</td>
+<td></td>
+<td>challenge-response authentication</td>
+<td>乱数とパスワードから計算した値で確かめる認証</td>
+</tr>
+<tr>
+<td>シングルサインオン</td>
+<td></td>
+<td>single sign-on (SSO)</td>
+<td>1回のログインで複数のシステムを使う</td>
+</tr>
+<tr>
+<td>リスクベース認証</td>
+<td></td>
+<td>risk-based authentication</td>
+<td>いつもと違うときだけ認証を追加する</td>
+</tr>
+<tr>
+<td>スタック</td>
+<td></td>
+<td>stack</td>
+<td>後入れ先出しの構造</td>
+</tr>
+<tr>
+<td>キュー</td>
+<td></td>
+<td>queue</td>
+<td>先入れ先出しの構造</td>
+</tr>
+<tr>
+<td>環状バッファ</td>
+<td>かんじょうバッファ</td>
+<td>ring buffer</td>
+<td>最後と最初をつないで輪にした配列</td>
+</tr>
+<tr>
+<td>逆ポーランド記法</td>
+<td>ぎゃくポーランドきほう</td>
+<td>reverse Polish notation</td>
+<td>演算子を後ろに書く記法（後置記法）</td>
+</tr>
+</tbody></table>
+<h2>間違えやすい点</h2>
+<ol>
+<li><strong>暗号化は受信者の公開鍵、署名は送信者の秘密鍵</strong>。最も多い間違いは、「署名」にも受信者の鍵を使うと考えること。</li>
+<li><strong>秘密鍵で暗号化したものは、誰でも公開鍵で復号できる</strong>。したがって、秘密鍵で暗号化するのは秘密を守るためではなく、「自分であることを証明する」（署名）ため。</li>
+<li><strong>共通鍵暗号は速く、公開鍵暗号は遅い</strong>。逆に覚えないこと。</li>
+<li><strong>鍵の数</strong>：共通鍵は n(n−1)/2、公開鍵は 2n。50 人なら、共通鍵 1,225 個、公開鍵 100 個。</li>
+<li><strong>ハッシュは暗号化ではない</strong>：鍵がなく、元にも戻せない。</li>
+<li><strong>MAC では否認防止ができない</strong>（両者が同じ鍵を持つため）。デジタル署名ならできる。</li>
+<li><strong>デジタル署名では内容は秘密にならない</strong>。平文はそのまま読める。</li>
+<li><strong>証明書に入っているのは公開鍵</strong>で、秘密鍵ではない。証明書への署名に使うのは <strong>CA の秘密鍵</strong>。</li>
+<li><strong>CRL に載るのは有効期間内に失効した証明書</strong>で、期限切れの証明書ではない。</li>
+<li><strong>同じ種類の要素が2つ = 二段階認証。多要素認証ではない</strong>。</li>
+<li><strong>判定を厳しくする → FAR は下がり、FRR は上がる</strong>。一方を下げるともう一方が上がる。</li>
+<li><strong>スタックの push は top+1 してから入れ、pop は取り出してから top−1</strong>。逆にすると、上書きや取り違えが起こる。</li>
+<li><strong>環状バッファは (i mod N) + 1 で先頭に戻る</strong>。i mod N ではない（要素番号 0 になることがある）。</li>
+<li><strong>逆ポーランド記法では、先に pop したほうが右側の数</strong>：<code>8 2 −</code> = 6。</li>
+</ol>
+<h2>混同しやすい用語の早見表</h2>
+<table>
+<thead>
+<tr>
+<th>混同しやすい用語</th>
+<th>違いを一言で</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>共通鍵暗号 vs 公開鍵暗号</td>
+<td>鍵は1つ、速い、渡しにくい vs 鍵は1組、遅い、公開鍵は自由に渡せる</td>
+</tr>
+<tr>
+<td>暗号化 vs デジタル署名</td>
+<td>受信者の鍵を使う、秘密を守るため vs 送信者の鍵を使う、本人と改ざんなしを証明するため</td>
+</tr>
+<tr>
+<td>ハッシュ vs 暗号化</td>
+<td>元に戻せない、鍵なし、改ざんの検出 vs 元に戻せる、鍵あり、秘密を守る</td>
+</tr>
+<tr>
+<td>ハッシュ vs MAC</td>
+<td>誰でも計算できる vs 共通鍵がないと計算できない（偽造を防げる）</td>
+</tr>
+<tr>
+<td>MAC vs デジタル署名</td>
+<td>共通鍵、否認防止はできない vs 秘密鍵、否認防止ができる</td>
+</tr>
+<tr>
+<td>デジタル署名 vs タイムスタンプ</td>
+<td>誰が署名し、改ざんされていないかを証明 vs その時刻に存在したことを証明</td>
+</tr>
+<tr>
+<td>デジタル証明書 vs デジタル署名</td>
+<td>CA が「この公開鍵は誰のものか」を保証する文書 vs 送信者が文書に付ける署名</td>
+</tr>
+<tr>
+<td>CRL vs OCSP</td>
+<td>失効リストをダウンロードする vs 1枚ずつその場で照会する</td>
+</tr>
+<tr>
+<td>ルート CA vs 中間 CA</td>
+<td>自分で自分に署名、ブラウザに内蔵 vs ルート CA が署名、サイトに証明書を発行</td>
+</tr>
+<tr>
+<td>多要素認証 vs 二段階認証</td>
+<td>種類の異なる要素 vs 2段階に分けただけ（同じ種類のこともある）</td>
+</tr>
+<tr>
+<td>ワンタイムパスワード vs チャレンジレスポンス</td>
+<td>毎回パスワードを変える vs パスワードは流さず、乱数から計算した値だけを送る</td>
+</tr>
+<tr>
+<td>SSO vs リスクベース認証</td>
+<td>1回のログインでどこでも使える vs いつもと違うときだけ認証を追加</td>
+</tr>
+<tr>
+<td>FAR vs FRR</td>
+<td>他人が受け入れられる vs 本人が拒否される</td>
+</tr>
+<tr>
+<td>スタック vs キュー</td>
+<td>後入れ先出し LIFO（push/pop）vs 先入れ先出し FIFO（enqueue/dequeue）</td>
+</tr>
+</tbody></table>
+<p class="top"><a href="../../app/index.html#ch-6">読み終わったら、第 6 章の問題へ</a> · 次へ：<a href="06-3-isms-measures.html">情報セキュリティ ③：ISMS・リスク対応・対策・法規</a></p>
+</body></html>

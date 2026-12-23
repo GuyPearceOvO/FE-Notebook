@@ -15,6 +15,9 @@ nav{display:flex;gap:4px;height:60px}
 nav a{display:flex;align-items:center;padding:4px 12px 0;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:4px solid transparent;white-space:nowrap}
 nav a[aria-current]{border-color:var(--blue);color:var(--blue)}
 nav b{margin-left:5px;font-size:13px;color:var(--red)}
+#lang{display:flex;margin-left:auto;border:2px solid var(--line);border-radius:6px}
+#lang button{min-height:36px;border:0;border-radius:4px;padding:4px 10px;font-size:14px;white-space:nowrap}
+#lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 main{padding:28px max(4vw,16px) 64px;max-width:1240px;margin:0 auto;outline:0}
 #warn{margin:0;padding:10px max(4vw,16px);background:var(--amber);color:#111}
 h1{font-size:clamp(28px,4vw,40px);line-height:1.15;font-weight:800;margin:0 0 6px}
@@ -56,6 +59,18 @@ input,textarea,select{font:inherit;color:inherit;background:var(--bg);border:2px
 .acts strong{display:block;font-size:19px}.acts span{font-size:14px;font-weight:400;color:var(--mute);display:block}
 .resume{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--blue);color:light-dark(#fff,#0e1116);padding:12px 18px;margin:0 0 22px;border-radius:6px}
 .resume .row{gap:8px}.resume button{border-color:currentColor;background:none;color:inherit}.resume button.main{background:light-dark(#fff,#0e1116);color:var(--blue);border-color:transparent}
+
+.acts.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+
+/* 学习页 */
+.unit{border-left:10px solid var(--c);padding:2px 0 4px 18px;margin:0 0 26px;max-width:900px}
+.uh{display:flex;justify-content:space-between;align-items:center;gap:12px}.uh h2{margin:0}
+.uh .btn{white-space:nowrap}.uh small{font-weight:400;opacity:.75}
+.notes{list-style:none;margin:8px 0 0;padding:0;max-width:900px}
+.notes li{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);min-height:52px}
+.notes a{font-size:17px;padding:10px 0;flex:1}
+.tick{border:0;background:none;color:var(--mute);font-size:14px;padding:8px 4px;white-space:nowrap}.tick[aria-pressed=true]{color:var(--green)}
+.reader{max-width:780px;margin:0 auto}
 
 /* 做题 */
 .quiz{max-width:800px;margin:0 auto}
@@ -106,15 +121,17 @@ details{margin:14px 0}summary{cursor:pointer;min-height:44px;display:flex;align-
 .bars i{display:block;height:14px;background:var(--soft)}.bars i u{display:block;height:100%;background:var(--c)}
 .cal{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,18px);grid-auto-columns:18px;gap:4px;margin:10px 0}
 .cal i{background:var(--soft);border-radius:3px}.cal i[data-l="1"]{background:color-mix(in srgb,var(--blue) 35%,var(--bg))}.cal i[data-l="2"]{background:color-mix(in srgb,var(--blue) 65%,var(--bg))}.cal i[data-l="3"]{background:var(--blue)}
-.nums{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:8px 48px;margin:14px 0}
+.nums{display:grid;grid-template-columns:repeat(5,auto);justify-content:start;gap:8px 40px;margin:14px 0}
 .nums b{display:block;font-size:34px;line-height:1.1;font-weight:800}.nums span{font-size:14px;color:var(--mute)}
 @media(max-width:760px){
  header{flex-wrap:wrap;gap:0;padding-top:8px;border:0}
  header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--ink)}
- nav{width:100%;height:48px;justify-content:space-between;gap:0}nav a{padding:4px 5px 0;font-size:15px;z-index:1}
+ nav{order:3;width:100%;height:48px;justify-content:space-between;gap:0}nav a{padding:4px 3px 0;font-size:14px;z-index:1}nav b{margin-left:3px;font-size:12px}
  html{scroll-padding-top:100px}
  main{padding-top:20px}
- .acts{grid-template-columns:repeat(2,minmax(0,1fr))}.acts>*{padding:14px 12px;border-bottom:1px solid var(--line)!important}.acts>:nth-child(odd){padding-left:0}.acts>:nth-child(even){border-right:0}
+ .acts,.acts.five{grid-template-columns:repeat(2,minmax(0,1fr))}.acts>*{padding:14px 12px;border-bottom:1px solid var(--line)!important}.acts>:nth-child(odd){padding-left:0}.acts>:nth-child(even){border-right:0}
+ .acts.five>:first-child{grid-column:1/-1;border-right:0}.acts.five>:nth-child(even){padding-left:0;border-right:1px solid var(--line)}.acts.five>:nth-child(odd){padding-left:12px;border-right:0}.acts.five>:first-child{padding-left:0}
+ .unit{padding-left:12px}.uh h2{font-size:19px}.uh .btn{padding:6px 10px;font-size:15px}
  .stem{font-size:17px}
  .word{grid-template-columns:1fr}
  .nums{grid-template-columns:1fr 1fr}

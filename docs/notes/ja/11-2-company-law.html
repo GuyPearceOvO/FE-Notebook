@@ -1,0 +1,606 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ストラテジ ②：組織・会計・データ分析・法務・標準化</title>
+<link rel="stylesheet" href="../../assets/katex/katex.min.css">
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--muted:#666;--bd:#ccc;--code:#f4f4f4;--acc:#2b6cb0;
+--cds-text-primary:#1a1a1a;--cds-text-secondary:#666;--cds-chart-axis:#777;--cds-chart-grid:#e2e2e2;--cds-chart-categorical-1:#2b6cb0;--cds-chart-categorical-2:#c05621;--cds-chart-categorical-3:#2f855a;--cds-chart-status-critical:#c53030;--cds-chart-status-good:#2f855a;--cds-chart-status-warning:#b7791f;--cds-chart-reference-tint:#f2f4f7}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1b1b;--fg:#eee;--muted:#aaa;--bd:#555;--code:#262626;--acc:#63b3ed;
+--cds-text-primary:#eee;--cds-text-secondary:#aaa;--cds-chart-axis:#999;--cds-chart-grid:#3a3a3a;--cds-chart-categorical-1:#63b3ed;--cds-chart-categorical-2:#f6ad55;--cds-chart-categorical-3:#68d391;--cds-chart-status-critical:#fc8181;--cds-chart-status-good:#68d391;--cds-chart-status-warning:#f6e05e;--cds-chart-reference-tint:#252a31}}
+html{background:var(--bg)}body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans CJK SC",sans-serif;max-width:780px;margin:0 auto;padding:16px;line-height:1.7;color:var(--fg);background:var(--bg)}
+a{color:var(--acc)}h1{font-size:1.5em;line-height:1.35}h2{margin-top:1.8em;border-bottom:1px solid var(--bd);padding-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:10px 0;display:block;overflow-x:auto}td,th{border:1px solid var(--bd);padding:6px 8px;text-align:left;font-size:14px;vertical-align:top}th{background:var(--code)}
+pre{background:var(--code);padding:10px;border-radius:8px;overflow:auto;font-size:13px}code{font-family:ui-monospace,Menlo,Consolas,monospace}
+figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{font-size:12px;color:var(--muted);text-align:center}
+.top{font-size:13px;color:var(--muted)}.math{overflow-x:auto;padding:6px 0}
+figure svg{max-width:620px;margin:0 auto}blockquote{margin:14px 0;padding:2px 14px;border-left:4px solid var(--acc);background:var(--code)}
+code{overflow-wrap:anywhere}
+</style></head><body>
+<p class="top"><a href="../../app/index.html#learn">← 学習の目次</a> · <a href="../11-2-company-law.html" lang="zh">中文</a></p>
+<h1>ストラテジ ②：組織・会計・データ分析・法務・標準化</h1>
+<p>会社の内側にある三つのこと、つまり人をどう組織するか、数字をどう読むか、どの法律を守るかの解説です。計算問題は第 3・4 節、法律は第 5〜7 節に集まっており、どちらも少しの規則を覚えれば得点しやすい分野です。</p>
+<h2 id="s0">最初に覚えること</h2>
+<ul>
+<li>組織：<strong>職能別は仕事の種類で、事業部制は製品で分けて独立採算、マトリックスは上司が二人</strong>。</li>
+<li><strong>損益分岐点 = 固定費 ÷ (1 − 変動費率)</strong>。</li>
+<li>利益は上から、売上総利益 → 営業利益 → 経常利益 → 税引前当期純利益 → 当期純利益。</li>
+<li>パレート図は重点、特性要因図は原因、管理図は異常、散布図は相関を見る。</li>
+<li>著作権：<strong>出願は不要。プログラムやマニュアルは守られ、プログラム言語・規約・解法は守られない</strong>。</li>
+<li>産業財産権の四つは出願が要る：特許 20 年、実用新案 10 年、意匠 25 年、商標 10 年（更新可）。</li>
+<li><strong>派遣は派遣先が指揮し、請負は請負元が自分で指揮する</strong>。</li>
+<li>2026 年 1 月から、下請法は<strong>中小受託取引適正化法（取適法）</strong>に変わった。</li>
+</ul>
+<h2 id="s1">1 組織と人</h2>
+<h3>1.1 会社は何のためにあるか</h3>
+<p><strong>MVV</strong>：ミッション (mission) は使命、ビジョン (vision) は将来の姿、バリュー (value) は行動の基準。会社は社員、顧客、社会などの<strong>ステークホルダ (stakeholder)</strong> にも責任をもち、これを <strong>CSR (corporate social responsibility)</strong> という。経営情報の公開は<strong>ディスクロージャー (disclosure)</strong>、国連の持続可能な開発目標が <strong>SDGs</strong>。</p>
+<p>意思決定の回し方は二つ。<strong>PDCA</strong> は計画的な継続改善に、<strong>OODA</strong>（観察 observe → 情勢判断 orient → 意思決定 decide → 行動 act）は変化の速い状況に向く。</p>
+<h3>1.2 組織の形</h3>
+<figure><svg viewBox="0 0 480 285" role="img" aria-label="四つの組織：職能で、製品で、二本立てで、臨時で"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><text x="115" y="16" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">職能別</text><rect x="80" y="26" width="70" height="24" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1.4"/><text x="115" y="42.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">社長</text><path d="M115 51V60H45V68" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><rect x="14" y="68" width="62" height="26" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="45" y="85.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">営業</text><path d="M115 51V60H115V68" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><rect x="84" y="68" width="62" height="26" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="115" y="85.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">製造</text><path d="M115 51V60H185V68" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><rect x="154" y="68" width="62" height="26" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="185" y="85.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">経理</text>0<text x="360" y="16" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">事業部制</text><rect x="325" y="26" width="70" height="24" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1.4"/><text x="360" y="42.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">社長</text><path d="M360 51V60H290V68" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><rect x="259" y="68" width="62" height="26" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="290" y="85.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">家電</text><path d="M360 51V60H360V68" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><rect x="329" y="68" width="62" height="26" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="360" y="85.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">食品</text><path d="M360 51V60H430V68" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><rect x="399" y="68" width="62" height="26" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="430" y="85.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">海外</text><rect x="259" y="98" width="62" height="22" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="0.8"/><text x="290" y="113.5" text-anchor="middle" font-size="10.5" fill="var(--cds-text-primary)">営・製・経</text><rect x="329" y="98" width="62" height="22" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="0.8"/><text x="360" y="113.5" text-anchor="middle" font-size="10.5" fill="var(--cds-text-primary)">営・製・経</text><rect x="399" y="98" width="62" height="22" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="0.8"/><text x="430" y="113.5" text-anchor="middle" font-size="10.5" fill="var(--cds-text-primary)">営・製・経</text><path d="M10 136H470" fill="none" stroke="var(--cds-chart-axis)" stroke-width="0.8"/><text x="115" y="156" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">マトリックス</text><rect x="90" y="166" width="60" height="24" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="120" y="182.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">営業</text><rect x="160" y="166" width="60" height="24" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="190" y="182.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">製造</text><rect x="14" y="198" width="62" height="26" rx="7" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.4"/><text x="45" y="215.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">案件A</text><rect x="14" y="232" width="62" height="26" rx="7" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.4"/><text x="45" y="249.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">案件B</text><circle cx="120" cy="211" r="9" fill="none" fill-opacity=".13" stroke="var(--cds-chart-axis)" stroke-width="1.5"/><path d="M120 190V202" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="1.6"/><path d="M76 211H111" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.6"/><circle cx="120" cy="245" r="9" fill="none" fill-opacity=".13" stroke="var(--cds-chart-axis)" stroke-width="1.5"/><path d="M120 220V236" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="1.6"/><path d="M76 245H111" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.6"/><circle cx="190" cy="211" r="9" fill="none" fill-opacity=".13" stroke="var(--cds-chart-axis)" stroke-width="1.5"/><path d="M190 190V202" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="1.6"/><path d="M129 211H181" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.6"/><circle cx="190" cy="245" r="9" fill="none" fill-opacity=".13" stroke="var(--cds-chart-axis)" stroke-width="1.5"/><path d="M190 220V236" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="1.6"/><path d="M129 245H181" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.6"/><text x="130" y="276" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">○ の人には上司が二人</text><text x="360" y="156" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">プロジェクト</text><rect x="300" y="176" width="120" height="74" rx="7" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.4" stroke-dasharray="5 4"/><circle cx="328" cy="205" r="10" fill="var(--cds-chart-categorical-1)" fill-opacity=".13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"/><circle cx="360" cy="205" r="10" fill="var(--cds-chart-categorical-2)" fill-opacity=".13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"/><circle cx="392" cy="205" r="10" fill="var(--cds-chart-categorical-3)" fill-opacity=".13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.5"/><text x="360" y="238" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">各部門から集める</text><text x="360" y="276" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">終わったら解散</text></svg><figcaption>四つの組織：職能で、製品で、二本立てで、臨時で</figcaption></figure>
+<ul>
+<li><strong>職能別組織 (functional organization)</strong>：営業、開発、人事など仕事の種類で分ける。専門性は高いが、部門をまたぐ調整が遅い。</li>
+<li><strong>事業部制組織 (divisional organization)</strong>：製品や地域で分け、各事業部が営業や製造をもち、<strong>独立採算</strong>で運営する。決定は速いが、同じ機能が重複する。</li>
+<li><strong>マトリックス組織 (matrix organization)</strong>：職能部門とプロジェクトの両方に属し、<strong>上司が二人</strong>いる。指示が食い違うことがある。</li>
+<li><strong>プロジェクト組織 (project organization)</strong>：一つの目的のために臨時に集まり、終われば解散する。</li>
+<li><strong>カンパニー制</strong>：社内の部門を独立した会社のように運営する。事業部より権限が大きい。<strong>持株会社 (holding company)</strong> は実際に別の会社に分け、上に株式をもつ会社を置く。</li>
+</ul>
+<p>役職：CEO は最高経営責任者、COO は最高執行責任者、CFO は財務、<strong>CIO</strong> は情報システム戦略、CTO は技術、<strong>CISO</strong> は情報セキュリティ。</p>
+<h3>1.3 人を育てる</h3>
+<ul>
+<li><strong>OJT (on-the-job training)</strong> は仕事をしながら、<strong>Off-JT</strong> は職場を離れて学ぶ。</li>
+<li><strong>MBO (management by objectives, 目標管理)</strong>：自分で目標を決め、達成度で評価する。（買収の MBO とは同じ略語でも別のもの。）</li>
+<li><strong>リスキリング (reskilling)</strong>：新しい仕事のために学び直す。</li>
+<li><strong>コーチング (coaching)</strong> は質問で本人の答えを引き出し、<strong>メンタリング (mentoring)</strong> は先輩が寄り添って支える。</li>
+<li><strong>DX (digital transformation)</strong>：データと技術で製品、業務、企業文化を変えること。紙を PC に置き換えただけでは DX といえない。</li>
+</ul>
+<blockquote>
+<p>消去法：「二つの指揮命令系統」はマトリックスだけ、「独立採算」は事業部制（又はカンパニー制）だけ。</p>
+</blockquote>
+<h2 id="s2">2 データを図で見て判断する</h2>
+<p><strong>何を解決するか</strong>：苦情が何十種類もあるとき、どれから手を付けるか。勘で決めるともめるが、図にすれば分かる。</p>
+<figure><svg viewBox="0 0 480 230" role="img" aria-label="パレート図：上位二つで 7 割を超える"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><path d="M50 190H440" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6"/><path d="M50 190V20M440 190V20" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6"/><rect x="62" y="118" width="56" height="72" fill="var(--cds-chart-categorical-1)" fill-opacity="0.8"/><text x="90" y="207" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">遅配</text><text x="90" y="132" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">45</text><rect x="138" y="145.2" width="56" height="44.800000000000004" fill="var(--cds-chart-categorical-1)" fill-opacity="0.8"/><text x="166" y="207" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">破損</text><text x="166" y="139.2" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">28</text><rect x="214" y="170.8" width="56" height="19.200000000000003" fill="var(--cds-chart-categorical-1)" fill-opacity="0.3"/><text x="242" y="207" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">誤配</text><text x="242" y="164.8" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">12</text><rect x="290" y="175.6" width="56" height="14.4" fill="var(--cds-chart-categorical-1)" fill-opacity="0.3"/><text x="318" y="207" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">接客</text><text x="318" y="169.6" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">9</text><rect x="366" y="180.4" width="56" height="9.600000000000001" fill="var(--cds-chart-categorical-1)" fill-opacity="0.3"/><text x="394" y="207" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">その他</text><text x="394" y="174.4" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">6</text><path d="M90 118L166 73.19999999999999L242 54L318 39.599999999999994L394 30" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="2.4"/><circle cx="90" cy="118" r="4" fill="var(--cds-chart-categorical-2)"/><circle cx="166" cy="73.19999999999999" r="4" fill="var(--cds-chart-categorical-2)"/><text x="166" y="63.19999999999999" text-anchor="middle" font-size="11.5" fill="var(--cds-chart-categorical-2)">73%</text><circle cx="242" cy="54" r="4" fill="var(--cds-chart-categorical-2)"/><text x="242" y="44" text-anchor="middle" font-size="11.5" fill="var(--cds-chart-categorical-2)">85%</text><circle cx="318" cy="39.599999999999994" r="4" fill="var(--cds-chart-categorical-2)"/><text x="318" y="29.599999999999994" text-anchor="middle" font-size="11.5" fill="var(--cds-chart-categorical-2)">94%</text><circle cx="394" cy="30" r="4" fill="var(--cds-chart-categorical-2)"/><text x="394" y="20" text-anchor="middle" font-size="11.5" fill="var(--cds-chart-categorical-2)">100%</text><text x="245" y="226" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">棒 = 件数、線 = 累積比率</text></svg><figcaption>パレート図：上位二つで 7 割を超える</figcaption></figure>
+<p><strong>パレート図 (Pareto chart)</strong>：棒を大きい順に並べ、折れ線で累積比率を示し、<strong>重点を見つける</strong>。これを使った分類が <strong>ABC 分析</strong>で、累積約 70% までを A（重点管理）、約 90% までを B、残りを C（簡単な管理）とする。</p>
+<figure><svg viewBox="0 0 480 210" role="img" aria-label="特性要因図：結果は魚の頭、原因は骨"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><path d="M20 105H372" fill="none" stroke="var(--cds-chart-axis)" stroke-width="2.6" marker-end="url(#ar)"/><rect x="376" y="80" width="98" height="50" rx="7" fill="var(--cds-chart-status-critical)" fill-opacity="0.13" stroke="var(--cds-chart-status-critical)" stroke-width="1.4"/><text x="425" y="101" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">遅配</text><text x="425" y="118" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">（特性）</text><rect x="60" y="8" width="70" height="28" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="95" y="26.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">人</text><path d="M95 37L150 102" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><text x="118" y="74" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">新人が多い</text><rect x="190" y="8" width="70" height="28" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="225" y="26.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">方法</text><path d="M225 37L280 102" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><text x="248" y="74" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">経路が未計画</text><rect x="60" y="172" width="70" height="28" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="95" y="190.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">設備</text><path d="M95 171L150 108" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><text x="118" y="144" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">車が古い</text><rect x="190" y="172" width="70" height="28" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="225" y="190.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">環境</text><path d="M225 171L280 108" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><text x="248" y="144" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">雨の渋滞</text></svg><figcaption>特性要因図：結果は魚の頭、原因は骨</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>図</th>
+<th>使い道</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>特性要因図 (fishbone diagram)</td>
+<td>一つの結果に対する原因を整理する</td>
+</tr>
+<tr>
+<td>散布図 (scatter diagram)</td>
+<td>二つの量に関係があるかを見る</td>
+</tr>
+<tr>
+<td>管理図 (control chart)</td>
+<td>工程の異常を見る。限界を外れる、片側に偏って続くなど</td>
+</tr>
+<tr>
+<td>ヒストグラム (histogram)</td>
+<td>データの分布の形を見る</td>
+</tr>
+<tr>
+<td>レーダーチャート (radar chart)</td>
+<td>複数の項目のバランスを見る</td>
+</tr>
+<tr>
+<td>箱ひげ図 (box plot)</td>
+<td>中央値とばらつきを見る</td>
+</tr>
+<tr>
+<td>親和図 (affinity diagram)</td>
+<td>ばらばらの意見を近いものどうしでまとめる</td>
+</tr>
+<tr>
+<td>連関図 (relation diagram)</td>
+<td>複雑な因果関係を解きほぐす</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>相関 (correlation) は因果 (causation) ではない</strong>：アイスが売れる日は水の事故も多いが、本当の原因は暑さ。こうした見せ掛けの関係を<strong>擬似相関 (spurious correlation)</strong> という。</li>
+<li><strong>回帰分析 (regression analysis)</strong>：関係を線で表して予測する。線は<strong>最小二乗法 (least squares method)</strong> で求めることが多い。</li>
+<li>仮説検定で、問題がないのに「ある」とするのが<strong>第 1 種の誤り</strong>（誤報）、問題があるのに見逃すのが<strong>第 2 種の誤り</strong>（見逃し）。</li>
+</ul>
+<p>アイデアを出すには<strong>ブレーンストーミング (brainstorming)</strong>。四つの決まりは、批判禁止、自由奔放、質より量、便乗歓迎。紙に書いて回すのが<strong>ブレーンライティング (brainwriting)</strong>。</p>
+<blockquote>
+<p>消去法：「重点的に管理すべき項目」はパレート図、「原因を体系的に」は特性要因図。ブレーンストーミングで「批判」「実現可能性を評価しながら」とある選択肢は消す。</p>
+</blockquote>
+<h2 id="s3">3 数学で決める</h2>
+<h3>3.1 線形計画法 (linear programming)</h3>
+<p><strong>例え</strong>：ケーキとクッキーを売る。ケーキはもうかるが小麦粉を多く使い、クッキーは時間が掛かる。どちらも限りがあるとき、幾つずつ作るのが最も得か。</p>
+<p>例：製品 X は 1 個に材料 2 kg と工数 1 時間で利益 3 万円、製品 Y は材料 1 kg と工数 1 時間で利益 2 万円。材料は 100 kg、工数は 80 時間まで。</p>
+<figure><svg viewBox="0 0 480 250" role="img" aria-label="実行可能領域は多角形。最大の点は必ず角にある"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><path d="M60 210H420" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M60 210V15" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M60 210L60 50L120 90L210 210z" fill="var(--cds-chart-categorical-1)" fill-opacity="0.2" stroke="none" stroke-width="1.6"/><path d="M60 10L210 210" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="2"/><path d="M60 50L300 210" fill="none" stroke="var(--cds-chart-categorical-3)" stroke-width="2"/><text x="218" y="200" text-anchor="middle" font-size="12.5" fill="var(--cds-text-primary)"></text><text x="82" y="24" text-anchor="start" font-size="11.5" fill="var(--cds-chart-categorical-2)">材料 2X+Y≤100</text><text x="228" y="150" text-anchor="start" font-size="11.5" fill="var(--cds-chart-categorical-3)">工数 X+Y≤80</text><circle cx="120" cy="90" r="6" fill="var(--cds-chart-status-critical)"/><text x="132" y="88" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-chart-status-critical)">(20, 60) → 180 万</text><text x="52" y="54" text-anchor="end" font-size="11.5" fill="var(--cds-text-primary)">80</text><text x="210" y="226" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">50</text><text x="300" y="226" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">80</text><text x="425" y="226" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">X</text><text x="46" y="22" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">Y</text><text x="112" y="165" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">実行可能領域</text></svg><figcaption>実行可能領域は多角形。最大の点は必ず角にある</figcaption></figure>
+<ol>
+<li>制約：2X + Y ≤ 100、X + Y ≤ 80。</li>
+<li>交点：引き算して X = 20、Y = 60。</li>
+<li>角ごとに利益 3X + 2Y を比べる：(50, 0) → 150、(0, 80) → 160、<strong>(20, 60) → 180 万円</strong>が最大。</li>
+</ol>
+<p>最適解は領域の角にあるので、角を全て計算すればよい。</p>
+<h3>3.2 在庫：いつ、幾つ発注するか</h3>
+<ul>
+<li><strong>定量発注方式 (fixed order quantity)</strong>：在庫が<strong>発注点</strong>まで減ったら<strong>決まった量</strong>を発注する。日は決まらない。安くて使用量が安定した物に向く。</li>
+<li><strong>定期発注方式 (fixed order period)</strong>：<strong>決まった日</strong>に、その都度必要量を計算して発注する。高価で細かく管理したい A 品目に向く。</li>
+<li><strong>発注点</strong> = 1 日の使用量 × 調達日数 + 安全在庫。例：1 日 20 個、調達 5 日、安全在庫 30 個 → 20 × 5 + 30 = <strong>130 個</strong>で発注する。</li>
+<li>一度に多く発注すると回数は減るが保管費用が増え、少なければ逆になる。二つの合計が最小になる量が<strong>経済的発注量 (EOQ, economic order quantity)</strong>。</li>
+</ul>
+<h3>3.3 先が読めないときの選び方</h3>
+<ul>
+<li><strong>マクシミン原理 (maximin)</strong>：各案の最悪の結果を比べ、その中で最も良い案を選ぶ。慎重。</li>
+<li><strong>マクシマックス原理 (maximax)</strong>：各案の最良の結果を比べ、最大の案を選ぶ。強気。</li>
+<li><strong>期待値 (expected value)</strong>：確率で重み付けした平均。</li>
+</ul>
+<blockquote>
+<p>消去法：「定量」は量が一定で時期が不定。逆に書いた選択肢は消す。</p>
+</blockquote>
+<h2 id="s4">4 会計：会社の数字を読む</h2>
+<h3>4.1 三つの表</h3>
+<ul>
+<li><strong>貸借対照表 (B/S, balance sheet)</strong>：ある日に会社が<strong>何を持ち、幾ら借りているか</strong>。資産 = 負債 + 純資産。家計なら預金、家、住宅ローンの一覧。</li>
+<li><strong>損益計算書 (P/L, profit and loss statement)</strong>：一定期間に<strong>幾らもうけたか</strong>。1 年の給料と支出に当たる。</li>
+<li><strong>キャッシュフロー計算書 (C/F, cash flow statement)</strong>：一定期間の<strong>現金</strong>の出入り。もうかっていても現金が入らなければ倒産する（黒字倒産）ので、別に見る。</li>
+</ul>
+<figure><svg viewBox="0 0 480 230" role="img" aria-label="利益は段階ごとに引かれていく"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><path d="M20 185H465" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6"/><rect x="24" y="35" width="50" height="150" fill="var(--cds-chart-categorical-1)" fill-opacity="0.75"/><text x="49" y="28" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">100</text><text x="49" y="202" text-anchor="middle" font-size="10.5" fill="var(--cds-text-primary)">売上高</text><rect x="87" y="35" width="50" height="90" fill="var(--cds-chart-categorical-2)" fill-opacity="0.35"/><text x="112" y="28" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">−60</text><text x="112" y="202" text-anchor="middle" font-size="10.5" fill="var(--cds-text-primary)">売上原価</text><rect x="150" y="125" width="50" height="60" fill="var(--cds-chart-categorical-3)" fill-opacity="0.75"/><text x="175" y="118" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">40</text><text x="175" y="202" text-anchor="middle" font-size="10.5" fill="var(--cds-text-primary)">売上総利益</text><rect x="213" y="125" width="50" height="37.5" fill="var(--cds-chart-categorical-2)" fill-opacity="0.35"/><text x="238" y="118" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">−25</text><text x="238" y="202" text-anchor="middle" font-size="10.5" fill="var(--cds-text-primary)">販管費</text><rect x="276" y="162.5" width="50" height="22.5" fill="var(--cds-chart-categorical-3)" fill-opacity="0.75"/><text x="301" y="155.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">15</text><text x="301" y="202" text-anchor="middle" font-size="10.5" fill="var(--cds-text-primary)">営業利益</text><rect x="339" y="162.5" width="50" height="4.5" fill="var(--cds-chart-categorical-2)" fill-opacity="0.35"/><text x="364" y="155.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">−3</text><text x="364" y="202" text-anchor="middle" font-size="10.5" fill="var(--cds-text-primary)">営業外</text><rect x="402" y="167" width="50" height="18" fill="var(--cds-chart-categorical-3)" fill-opacity="0.75"/><text x="427" y="160" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">12</text><text x="427" y="202" text-anchor="middle" font-size="10.5" fill="var(--cds-text-primary)">経常利益</text><text x="240" y="224" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">例：単位 百万円。緑が段階ごとに残る利益</text></svg><figcaption>利益は段階ごとに引かれていく</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>利益</th>
+<th>計算</th>
+<th>分かること</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>売上総利益（粗利）</td>
+<td>売上高 − 売上原価</td>
+<td>商品そのものの稼ぎ</td>
+</tr>
+<tr>
+<td>営業利益</td>
+<td>− 販売費及び一般管理費</td>
+<td><strong>本業</strong>の稼ぎ</td>
+</tr>
+<tr>
+<td>経常利益</td>
+<td>± 営業外損益（利息など）</td>
+<td>普段の活動全体の稼ぎ</td>
+</tr>
+<tr>
+<td>税引前当期純利益</td>
+<td>± 特別損益（土地の売却、災害）</td>
+<td>臨時の出来事も含めた結果</td>
+</tr>
+<tr>
+<td>当期純利益</td>
+<td>− 法人税等</td>
+<td>最後に残る分</td>
+</tr>
+</tbody></table>
+<h3>4.2 損益分岐点</h3>
+<p><strong>例え</strong>：屋台の場所代が 3 万円（売れなくても払う<strong>固定費</strong>）。1 杯 500 円の飲み物に材料費 200 円（売れた分だけ掛かる<strong>変動費</strong>）。1 杯で 300 円残るので、100 杯売ってやっと場所代を回収できる。本当の利益は 101 杯目から。</p>
+<figure><svg viewBox="0 0 480 240" role="img" aria-label="二本の線が交わる点では、利益も損失もない"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><path d="M55 200H440" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M55 200V15" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M55 200L400 27.5" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="2.6"/><path d="M55 155L400 86" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="2.6"/><path d="M55 155H400" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M205 125V200" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" stroke-dasharray="5 4"/><circle cx="205" cy="125" r="6" fill="var(--cds-chart-status-critical)"/><text x="205" y="217" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">100 杯</text><text x="196" y="108" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--cds-chart-status-critical)">損益分岐点</text><text x="408" y="32" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-1)">売上</text><text x="408" y="90" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-2)">総費用</text><text x="408" y="159" text-anchor="start" font-size="12.5" fill="var(--cds-text-primary)">固定費</text><text x="340" y="88" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-1)">利益</text><text x="80" y="178" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-chart-status-critical)">損失</text><text x="440" y="217" text-anchor="end" font-size="11.5" fill="var(--cds-text-primary)">販売数</text><text x="62" y="20" text-anchor="start" font-size="11.5" fill="var(--cds-text-primary)">金額</text></svg><figcaption>二本の線が交わる点では、利益も損失もない</figcaption></figure>
+<div class="math"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>損益分岐点売上高</mtext><mo>=</mo><mfrac><mtext>固定費</mtext><mrow><mn>1</mn><mo>−</mo><mtext>変動費率</mtext></mrow></mfrac><mspace width="2em"/><mtext>変動費率</mtext><mo>=</mo><mfrac><mtext>変動費</mtext><mtext>売上高</mtext></mfrac></mrow><annotation encoding="application/x-tex">\text{損益分岐点売上高} = \frac{\text{固定費}}{1 − \text{変動費率}} \qquad \text{変動費率} = \frac{\text{変動費}}{\text{売上高}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">損益分岐点売上高</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.1297em;vertical-align:-0.7693em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord text"><span class="mord cjk_fallback">変動費率</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">固定費</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7693em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:2em;"></span><span class="mord text"><span class="mord cjk_fallback">変動費率</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0463em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">売上高</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">変動費</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></div>
+<p>式で確かめると、変動費率 = 200 ÷ 500 = 0.4、30,000 ÷ 0.6 = 50,000 円 = 100 杯。</p>
+<p>目標利益を得たいときは <strong>(固定費 + 目標利益) ÷ (1 − 変動費率)</strong>。15,000 円なら 45,000 ÷ 0.6 = 75,000 円。</p>
+<h3>4.3 減価償却と在庫の評価</h3>
+<ul>
+<li><strong>減価償却 (depreciation)</strong>：40 万円の設備を 5 年使うなら、費用を 5 年に分ける。<strong>定額法 (straight-line)</strong> は毎年同じ額、<strong>定率法 (declining-balance)</strong> は残りの価値に一定の率を掛けるので、最初が多く後ほど少ない。</li>
+<li>在庫の評価：先に仕入れた物から出たと考えるのが<strong>先入先出法 (FIFO)</strong>、仕入れのたびに平均単価を計算し直すのが<strong>移動平均法 (moving average)</strong>。
+例：1 日に 100 円で 10 個、5 日に 130 円で 20 個仕入れ、10 日に 15 個売った。先入先出法では、売れたのは 100 円の 10 個と 130 円の 5 個で原価 1,650 円、残りは 15 個 × 130 = <strong>1,950 円</strong>。移動平均法では、単価 (1,000 + 2,600) ÷ 30 = 120 円、残りは 15 × 120 = <strong>1,800 円</strong>。</li>
+</ul>
+<h3>4.4 会社の良しあしを見る比率</h3>
+<table>
+<thead>
+<tr>
+<th>指標</th>
+<th>式</th>
+<th>見るもの</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ROE (return on equity, 自己資本利益率)</td>
+<td>当期純利益 ÷ 自己資本</td>
+<td>株主の資金をうまく使えているか</td>
+</tr>
+<tr>
+<td>ROA (return on assets, 総資産利益率)</td>
+<td>利益 ÷ 総資産</td>
+<td>資産全体をうまく使えているか</td>
+</tr>
+<tr>
+<td>ROI (return on investment, 投資利益率)</td>
+<td>利益 ÷ 投資額</td>
+<td>その投資に見合う効果があるか</td>
+</tr>
+<tr>
+<td>流動比率 (current ratio)</td>
+<td>流動資産 ÷ 流動負債</td>
+<td>短期（1 年以内）の支払能力</td>
+</tr>
+<tr>
+<td>自己資本比率 (equity ratio)</td>
+<td>自己資本 ÷ 総資本</td>
+<td>安定しているか。借入れが多過ぎないか</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>消去法：「利息」は営業外なので、営業利益の計算には出てこない。「土地の売却」は特別利益。</p>
+</blockquote>
+<h2 id="s5">5 知的財産権：アイデアは誰のものか</h2>
+<figure><svg viewBox="0 0 480 190" role="img" aria-label="出願が要らないものと、要るもの"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><rect x="6" y="24" width="220" height="150" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1.4"/><text x="116" y="16" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">出願も登録も不要</text><rect x="20" y="38" width="192" height="54" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="116" y="61" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">著作権</text><text x="116" y="78" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">プログラム、文章、画像</text><rect x="20" y="106" width="192" height="54" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="116" y="129" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">営業秘密</text><text x="116" y="146" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">不正競争防止法で保護</text><rect x="254" y="24" width="220" height="150" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1.4"/><text x="364" y="16" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">特許庁への出願が必要</text><rect x="264" y="38" width="96" height="54" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="312" y="61" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">特許</text><text x="312" y="78" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">発明</text><rect x="366" y="38" width="96" height="54" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="414" y="61" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">実用新案</text><text x="414" y="78" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">小改良</text><rect x="264" y="106" width="96" height="54" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="312" y="129" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">意匠</text><text x="312" y="146" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">外観</text><rect x="366" y="106" width="96" height="54" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="414" y="129" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">商標</text><text x="414" y="146" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">名称・ロゴ</text></svg><figcaption>出願が要らないものと、要るもの</figcaption></figure>
+<h3>5.1 著作権 (copyright)</h3>
+<ul>
+<li>作った時点で<strong>自動的に発生</strong>し、出願は要らない。</li>
+<li><strong>保護される</strong>：プログラム、マニュアル、Web ページ、選び方や構成に創作性のあるデータベース。</li>
+<li><strong>保護されない</strong>：プログラム言語、規約（プロトコルなどの約束）、解法（アルゴリズム）。独占されると、誰もプログラムを書けなくなるからだ。</li>
+<li>保護期間：著作者の死後 70 年。団体名義なら公表後 70 年。</li>
+<li>二つに分かれる：<strong>著作者人格権</strong>（氏名の表示、無断で変えられないことなど。<strong>譲渡できない</strong>）と<strong>著作財産権</strong>（複製、公衆送信など。譲渡できる）。</li>
+<li>帰属：社員が職務で作れば会社、外注なら契約で譲渡を定めない限り<strong>受託者</strong>。<strong>派遣</strong>労働者が作ったものは、指揮命令する<strong>派遣先</strong>に帰属する。</li>
+</ul>
+<h3>5.2 産業財産権：特許庁への出願が必要</h3>
+<table>
+<thead>
+<tr>
+<th>権利</th>
+<th>保護するもの</th>
+<th>期間</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>特許権 (patent)</td>
+<td>高度な発明</td>
+<td>出願から 20 年</td>
+</tr>
+<tr>
+<td>実用新案権 (utility model)</td>
+<td>物品の形状や構造の小さな改良</td>
+<td>出願から 10 年</td>
+</tr>
+<tr>
+<td>意匠権 (design)</td>
+<td>外観のデザイン</td>
+<td>出願から 25 年</td>
+</tr>
+<tr>
+<td>商標権 (trademark)</td>
+<td>名称、ロゴ</td>
+<td>登録から 10 年。<strong>何度でも更新できる</strong></td>
+</tr>
+</tbody></table>
+<p>IT を使って新しい事業の仕組みを実現した発明は<strong>ビジネスモデル特許 (business model patent)</strong> と呼ばれる。</p>
+<h3>5.3 不正競争防止法</h3>
+<p>顧客名簿や製法などの<strong>営業秘密 (trade secret)</strong> を守る。三つの条件を全て満たす必要がある：<strong>秘密管理性</strong>（秘密として管理している）、<strong>有用性</strong>（事業に役立つ）、<strong>非公知性</strong>（外に知られていない）。誰でも見られる共有フォルダに置いたものは当たらない。</p>
+<h3>5.4 ソフトウェアのライセンス</h3>
+<ul>
+<li><strong>OSS (open source software)</strong>：ソースコードが公開され、自由に利用、改変、再配布できる。<strong>商用利用も有償での販売もできる</strong>。著作権の放棄ではない。</li>
+<li><strong>コピーレフト (copyleft)</strong>：GPL のように、改変して再配布するときも同じ条件で公開させる考え方。MIT や BSD ライセンスはずっと緩い。</li>
+<li><strong>パブリックドメインソフトウェア (public domain software)</strong>：著作権が放棄されたもの。</li>
+<li><strong>ボリュームライセンス (volume license)</strong> は一括購入、<strong>サイトライセンス (site license)</strong> は決めた場所の中で使い放題、<strong>CAL (client access license)</strong> はサーバに接続する権利。</li>
+<li><strong>クリエイティブ・コモンズ (creative commons)</strong>：作者が「どう使ってよいか」をマークで示す。</li>
+</ul>
+<blockquote>
+<p>消去法：著作権の保護対象を問われたら、まず「言語・規約・解法（アルゴリズム）」を消す。</p>
+</blockquote>
+<h2 id="s6">6 労働と取引の法律</h2>
+<h3>6.1 誰が指揮するか：派遣、請負、準委任</h3>
+<figure><svg viewBox="0 0 480 205" role="img" aria-label="矢印は誰が指示するか"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><text x="76" y="16" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">労働者派遣</text><rect x="4" y="28" width="62" height="40" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="35" y="52.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">派遣先</text><rect x="88" y="28" width="62" height="40" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="119" y="52.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">派遣元</text><path d="M67 48H87" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6"/><circle cx="77" cy="128" r="20" fill="none" fill-opacity=".13" stroke="var(--cds-chart-axis)" stroke-width="1.5"/><text x="77" y="132.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">社員</text><path d="M116 69L90 110" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M38 69L62 111" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="3" marker-end="url(#ar)"/><text x="76" y="170" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">使う側が指示</text><text x="240" y="16" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">請負</text><rect x="168" y="28" width="62" height="40" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="199" y="52.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">注文主</text><rect x="252" y="28" width="62" height="40" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="283" y="52.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">請負元</text><path d="M231 48H251" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6"/><circle cx="241" cy="128" r="20" fill="none" fill-opacity=".13" stroke="var(--cds-chart-axis)" stroke-width="1.5"/><text x="241" y="132.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">社員</text><path d="M280 69L254 110" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M292 69C298 100 280 118 263 124" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="3" marker-end="url(#ar)"/><text x="240" y="170" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">請け負う側が指示</text><text x="402" y="16" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">準委任</text><rect x="330" y="28" width="62" height="40" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="361" y="52.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">委任者</text><rect x="414" y="28" width="62" height="40" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="445" y="52.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">受任者</text><path d="M393 48H413" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6"/><circle cx="403" cy="128" r="20" fill="none" fill-opacity=".13" stroke="var(--cds-chart-axis)" stroke-width="1.5"/><text x="403" y="132.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">社員</text><path d="M442 69L416 110" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M454 69C460 100 442 118 425 124" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="3" marker-end="url(#ar)"/><text x="402" y="170" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">受ける側が指示</text><text x="240" y="198" text-anchor="middle" font-size="11.5" fill="var(--cds-chart-categorical-2)">太い矢印 = 指揮命令、破線 = 雇用契約</text></svg><figcaption>矢印は誰が指示するか</figcaption></figure>
+<ul>
+<li><strong>労働者派遣 (worker dispatch)</strong>：労働者は<strong>派遣元</strong>と雇用契約を結び、指示は<strong>派遣先</strong>から受ける。</li>
+<li><strong>請負契約 (contract for work)</strong>：<strong>仕事の完成</strong>に責任を負い、請負元が自分の社員を指揮する。注文主が直接指示すると<strong>偽装請負</strong>で、違法。</li>
+<li><strong>準委任契約 (quasi-mandate)</strong>：注意を尽くして仕事をする約束で、完成は保証しない。コンサルティングや運用支援など。指揮するのは受任者自身。</li>
+<li><strong>出向 (secondment)</strong>：元の会社に籍を置いたまま別の会社で働き、両方と雇用関係をもつ。</li>
+</ul>
+<p>派遣にはほかにも決まりがある。派遣された人をさらに派遣する<strong>二重派遣</strong>は禁止。派遣先は原則として、指名や事前面接で人を選べない。離職後 1 年以内は、原則として元の会社に派遣として戻れない。</p>
+<h3>6.2 労働時間</h3>
+<ul>
+<li><strong>労働基準法 (Labor Standards Act)</strong>：1 日 8 時間、週 40 時間が上限。</li>
+<li><strong>36 協定（さぶろくきょうてい）</strong>：残業させるには、労働者の代表と協定を結び、労働基準監督署に届け出る。</li>
+<li><strong>フレックスタイム制 (flextime)</strong>：始業と終業の時刻を自分で決める。<strong>裁量労働制 (discretionary work)</strong>：実際の時間によらず、決めた時間だけ働いたとみなす。</li>
+</ul>
+<h3>6.3 取引</h3>
+<ul>
+<li><strong>中小受託取引適正化法（取適法）</strong>：2026 年 1 月 1 日から<strong>下請法</strong>がこの名前に変わり、仕事を受ける中小企業の保護が強まった。呼び方も「親事業者」→「<strong>委託事業者</strong>」、「下請事業者」→「<strong>中小受託事業者</strong>」に変わった。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>対象</td>
+<td>資本金の基準に加え、<strong>従業員数</strong>の基準（300 人／100 人）を追加</td>
+</tr>
+<tr>
+<td>委託側の義務</td>
+<td>書面又は電子的な方法で発注内容を明示、<strong>受領から 60 日以内</strong>の支払、記録を 2 年保存、遅れたら利息を支払う</td>
+</tr>
+<tr>
+<td>禁止</td>
+<td>受領拒否、支払遅延、減額、返品、買いたたき、<strong>協議なしの一方的な価格決定</strong>（新設）、<strong>手形による支払</strong>（新設）</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>特定商取引法</strong>：訪問販売や通信販売などを規制する。<strong>クーリングオフ (cooling-off)</strong> は一定期間なら無条件で解約できる制度だが、<strong>通信販売には適用されない</strong>。</li>
+<li><strong>PL 法 (product liability, 製造物責任法)</strong>：製品の欠陥で被害が出たら製造業者が賠償する。<strong>過失の証明は要らない</strong>。ソフトウェア単体は「製造物」に当たらないが、組み込んだ機器は当たる。</li>
+<li><strong>景品表示法</strong>：大げさな広告や過大な景品を禁じる。</li>
+<li><strong>独占禁止法</strong>：独占や価格の談合を禁じる。</li>
+<li><strong>資金決済法</strong>：前払式の支払手段や暗号資産などを規制する。</li>
+</ul>
+<blockquote>
+<p>消去法：請負で「発注者が作業者に直接指示」は違法。「適切なもの」を問われたら消す。</p>
+</blockquote>
+<h2 id="s7">7 そのほかの法律、倫理、標準</h2>
+<p>情報セキュリティに関する法律（不正アクセス禁止法、個人情報保護法など）は「情報セキュリティ ③」で扱ったので、ここでは残りを補う。</p>
+<ul>
+<li><strong>公益通報者保護法</strong>：会社の違法行為を通報した人を守る。通報を理由に解雇できない。</li>
+<li><strong>情報公開法</strong>：行政機関に文書の開示を求められる。</li>
+<li><strong>内部統制報告制度</strong>：上場会社が毎年、内部統制を評価して報告する。金融商品取引法に基づき、J-SOX とも呼ばれる。</li>
+<li><strong>デジタルタトゥー (digital tattoo)</strong>：ネットに出したものは完全には消しにくい。</li>
+<li><strong>エコーチェンバー (echo chamber)</strong>：同じ意見に囲まれ、ますます信じ込む。<strong>フィルターバブル (filter bubble)</strong>：アルゴリズムが好みのものばかり見せる。</li>
+<li><strong>ファクトチェック (fact check)</strong>：情報の真偽を確かめる。<strong>ELSI</strong> は倫理的、法的、社会的な課題。</li>
+</ul>
+<h3>7.1 標準化：なぜプラグの形は同じなのか</h3>
+<ul>
+<li><strong>デジュレスタンダード (de jure standard)</strong>：ISO のような公的な機関が定める。</li>
+<li><strong>デファクトスタンダード (de facto standard)</strong>：誰かが定めたのではなく、広く使われて事実上の標準になる。</li>
+<li><strong>フォーラム標準 (forum standard)</strong>：関心のある企業が集まって決める。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>番号・組織</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ISO 9000 シリーズ</td>
+<td>品質マネジメント</td>
+</tr>
+<tr>
+<td>ISO 14000 シリーズ</td>
+<td>環境マネジメント</td>
+</tr>
+<tr>
+<td>ISO/IEC 20000</td>
+<td>IT サービスマネジメント</td>
+</tr>
+<tr>
+<td>ISO/IEC 27000 シリーズ</td>
+<td>情報セキュリティマネジメント</td>
+</tr>
+<tr>
+<td>ISO 26000</td>
+<td>社会的責任（手引であり、認証には使わない）</td>
+</tr>
+<tr>
+<td>JIS</td>
+<td>日本の国家規格</td>
+</tr>
+<tr>
+<td>IEEE</td>
+<td>米国の電気電子の学会。LAN などの標準を定める</td>
+</tr>
+<tr>
+<td>W3C</td>
+<td>Web の標準</td>
+</tr>
+<tr>
+<td>IETF</td>
+<td>インターネットのプロトコル（RFC）</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>JAN コード</strong>：日本の商品のバーコード。標準は 13 桁で、最後の桁は検査用。</li>
+<li><strong>QR コード</strong>：二次元コード。三つの角の目印でどの向きからも読め、一部が汚れても復元できる。</li>
+</ul>
+<blockquote>
+<p>消去法：9 は品質、14 は環境、27 はセキュリティ。この三つで大半の選択肢を消せる。</p>
+</blockquote>
+<h2 id="s8">日英用語集</h2>
+<table>
+<thead>
+<tr>
+<th>日本語</th>
+<th>読み</th>
+<th>英語</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>職能別組織</td>
+<td>しょくのうべつそしき</td>
+<td>functional organization</td>
+<td>仕事の種類で分けた組織</td>
+</tr>
+<tr>
+<td>事業部制組織</td>
+<td>じぎょうぶせいそしき</td>
+<td>divisional organization</td>
+<td>製品や地域で分け、独立採算</td>
+</tr>
+<tr>
+<td>持株会社</td>
+<td>もちかぶがいしゃ</td>
+<td>holding company</td>
+<td>株式をもって他社を支配する会社</td>
+</tr>
+<tr>
+<td>特性要因図</td>
+<td>とくせいよういんず</td>
+<td>fishbone diagram</td>
+<td>結果と原因の図</td>
+</tr>
+<tr>
+<td>管理図</td>
+<td>かんりず</td>
+<td>control chart</td>
+<td>工程の異常を見る図</td>
+</tr>
+<tr>
+<td>擬似相関</td>
+<td>ぎじそうかん</td>
+<td>spurious correlation</td>
+<td>見せ掛けの相関</td>
+</tr>
+<tr>
+<td>発注点</td>
+<td>はっちゅうてん</td>
+<td>reorder point</td>
+<td>発注する在庫量</td>
+</tr>
+<tr>
+<td>貸借対照表</td>
+<td>たいしゃくたいしょうひょう</td>
+<td>balance sheet</td>
+<td>ある日の資産と負債</td>
+</tr>
+<tr>
+<td>損益計算書</td>
+<td>そんえきけいさんしょ</td>
+<td>income statement</td>
+<td>一定期間の損益</td>
+</tr>
+<tr>
+<td>売上総利益</td>
+<td>うりあげそうりえき</td>
+<td>gross profit</td>
+<td>粗利</td>
+</tr>
+<tr>
+<td>経常利益</td>
+<td>けいじょうりえき</td>
+<td>ordinary income</td>
+<td>普段の活動全体の利益</td>
+</tr>
+<tr>
+<td>固定費 / 変動費</td>
+<td>こていひ / へんどうひ</td>
+<td>fixed / variable cost</td>
+<td>一定の費用／売上に比例する費用</td>
+</tr>
+<tr>
+<td>自己資本利益率</td>
+<td>じこしほんりえきりつ</td>
+<td>ROE</td>
+<td>自己資本に対する利益の割合</td>
+</tr>
+<tr>
+<td>著作者人格権</td>
+<td>ちょさくしゃじんかくけん</td>
+<td>moral rights</td>
+<td>譲渡できない著作者の権利</td>
+</tr>
+<tr>
+<td>実用新案権</td>
+<td>じつようしんあんけん</td>
+<td>utility model right</td>
+<td>小さな改良の権利</td>
+</tr>
+<tr>
+<td>意匠権</td>
+<td>いしょうけん</td>
+<td>design right</td>
+<td>外観の権利</td>
+</tr>
+<tr>
+<td>商標権</td>
+<td>しょうひょうけん</td>
+<td>trademark right</td>
+<td>名称やロゴの権利</td>
+</tr>
+<tr>
+<td>営業秘密</td>
+<td>えいぎょうひみつ</td>
+<td>trade secret</td>
+<td>管理された有用な非公開情報</td>
+</tr>
+<tr>
+<td>準委任契約</td>
+<td>じゅんいにんけいやく</td>
+<td>quasi-mandate contract</td>
+<td>完成を約束しない業務の委託</td>
+</tr>
+<tr>
+<td>中小受託取引適正化法</td>
+<td>ちゅうしょうじゅたくとりひきてきせいかほう</td>
+<td>（旧）Subcontract Act</td>
+<td>旧下請法</td>
+</tr>
+</tbody></table>
+<h2 id="s9">混同しやすい用語の早見表</h2>
+<table>
+<thead>
+<tr>
+<th>紛らわしい組</th>
+<th>違いを一言で</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>事業部制と職能別</td>
+<td>製品別で独立採算／仕事の種類別</td>
+</tr>
+<tr>
+<td>パレート図とヒストグラム</td>
+<td>大きい順に並べ重点を見る／区間ごとに並べ分布を見る</td>
+</tr>
+<tr>
+<td>第 1 種の誤りと第 2 種の誤り</td>
+<td>誤報／見逃し</td>
+</tr>
+<tr>
+<td>定量発注と定期発注</td>
+<td>量が一定／日が一定</td>
+</tr>
+<tr>
+<td>マクシミンとマクシマックス</td>
+<td>最悪の中の最良／最良の中の最大</td>
+</tr>
+<tr>
+<td>B/S と P/L</td>
+<td>ある日の財産／期間のもうけ</td>
+</tr>
+<tr>
+<td>営業利益と経常利益</td>
+<td>本業だけ／利息なども含む</td>
+</tr>
+<tr>
+<td>定額法と定率法</td>
+<td>毎年同じ／最初が多く後が少ない</td>
+</tr>
+<tr>
+<td>ROE と ROA</td>
+<td>自己資本で割る／総資産で割る</td>
+</tr>
+<tr>
+<td>著作権と特許権</td>
+<td>自動発生、表現を保護／出願が必要、発明を保護</td>
+</tr>
+<tr>
+<td>特許と実用新案</td>
+<td>高度な発明／小さな改良</td>
+</tr>
+<tr>
+<td>請負と準委任</td>
+<td>完成を約束／注意を尽くすことを約束</td>
+</tr>
+<tr>
+<td>派遣と請負</td>
+<td>派遣先が指揮／請負元が指揮</td>
+</tr>
+<tr>
+<td>OSS とパブリックドメイン</td>
+<td>著作権は残る／放棄済み</td>
+</tr>
+<tr>
+<td>デファクトとデジュレ</td>
+<td>広く使われて標準に／公的機関が制定</td>
+</tr>
+<tr>
+<td>ISO 9000・14000・27000</td>
+<td>品質／環境／セキュリティ</td>
+</tr>
+</tbody></table>
+<p class="top"><a href="../../app/index.html#ch-11">読み終わったら、第 11 章の問題へ</a></p>
+</body></html>

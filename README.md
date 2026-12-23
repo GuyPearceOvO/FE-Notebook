@@ -28,20 +28,25 @@
 | [第十一章](11_FE-Strategic/Strategic.md) | **经营战略与商业模式** (経営戦略とビジネスモデル) | ✅ 已完成 |
 
 
-## 🚇 刷题网站（docs/app/）
+## 🚇 学习和刷题网站（docs/app/）
 
-**[FE 刷题本](https://guypearceovo.github.io/FE-Notebook/app/)**：按章节练习、模拟考（不计时）、中日英术语卡、错题本、收藏、笔记、搜索。不用登录，也可以下载 `docs/` 后双击 `docs/app/index.html`。
+**[FE 刷题本](https://guypearceovo.github.io/FE-Notebook/app/)**，右上角可切换中文 / 日本語（界面、详解、题目解析、术语释义一起换）。不用登录，也可以下载 `docs/` 后双击 `docs/app/index.html`。
 
-- 题库：`docs/app/data/bank.js`（来自每日小测和闪卡）、`docs/app/data/extra.js`（第 9〜11 章和科目B 的补充题）。加题时在 `extra.js` 照格式加一行，编号不要重复
-- 做题记录保存在浏览器里，换设备用「记录」页的备份和恢复
+- [学习](https://guypearceovo.github.io/FE-Notebook/app/#learn)：按章节读带图的详解，读完接着做对应的题，会记住读到哪一篇
+- 刷题：章节练习、模拟考（不计时）、中日英术语卡、错题本、收藏、笔记、搜索
+- 做题和阅读记录保存在浏览器里，换设备用「记录」页的备份和恢复
 
-## 🗓️ 每日复习页（docs/）
+详解在 `docs/notes/`（日语版在 `docs/notes/ja/`），文件名是「章号-主题」。上面各章的手写笔记是原稿，网站里只放详解。
 
-[`docs/`](docs/) 里是每天的**知识点详解**和**闪卡 / 小测**，都是独立 HTML，不需要登录任何服务：
+题库在 `docs/app/data/`：`bank.js`（来自每日小测和闪卡）、`extra.js`（第 9〜11 章和科目B）、`more.js`（对照 IPA 官方考点补的题，自带日语版）、`ja/bank.js`（前两个文件的日语版）。加题时照 `more.js` 的格式加一行，编号不要重复，也不要改已有的编号。
 
-- 在线：开启 GitHub Pages（Settings → Pages → Branch 选 `main`，文件夹选 `/docs`）后访问 `https://guypearceovo.github.io/FE-Notebook/`
+## 🗓️ 小测页（docs/）
+
+[`docs/`](docs/) 的目录页列出全部详解和当时的**闪卡 / 小测**，都是独立 HTML，不需要登录任何服务：
+
+- 在线：`https://guypearceovo.github.io/FE-Notebook/`（Settings → Pages → Branch 选 `main`，文件夹选 `/docs`）
 - 本地：下载整个 `docs/` 文件夹，双击 `docs/index.html`
-- 答错的题和闪卡「不记得」的术语自动记在浏览器 localStorage 里，可在 [全部错题记录](docs/mistakes.html) 页查看、导出 Markdown / JSON
+- 这些页面里答错的题和「不记得」的术语，可在[错题记录](docs/mistakes.html)页查看、导出
 
 ---
 

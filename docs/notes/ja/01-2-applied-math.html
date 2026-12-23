@@ -1,0 +1,64 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>基礎理論 ②：応用数学（確率・統計・待ち行列）</title>
+<link rel="stylesheet" href="../../assets/katex/katex.min.css">
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--muted:#666;--bd:#ccc;--code:#f4f4f4;--acc:#2b6cb0;
+--cds-text-primary:#1a1a1a;--cds-text-secondary:#666;--cds-chart-axis:#777;--cds-chart-grid:#e2e2e2;--cds-chart-categorical-1:#2b6cb0;--cds-chart-categorical-2:#c05621;--cds-chart-categorical-3:#2f855a;--cds-chart-status-critical:#c53030;--cds-chart-reference-tint:#f2f4f7}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1b1b;--fg:#eee;--muted:#aaa;--bd:#555;--code:#262626;--acc:#63b3ed;
+--cds-text-primary:#eee;--cds-text-secondary:#aaa;--cds-chart-axis:#999;--cds-chart-grid:#3a3a3a;--cds-chart-categorical-1:#63b3ed;--cds-chart-categorical-2:#f6ad55;--cds-chart-categorical-3:#68d391;--cds-chart-status-critical:#fc8181;--cds-chart-reference-tint:#252a31}}
+html{background:var(--bg)}body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans CJK JP",sans-serif;max-width:780px;margin:0 auto;padding:16px;line-height:1.7;color:var(--fg);background:var(--bg)}
+a{color:var(--acc)}h1{font-size:1.5em;line-height:1.35}h2{margin-top:1.8em;border-bottom:1px solid var(--bd);padding-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:10px 0;display:block;overflow-x:auto}td,th{border:1px solid var(--bd);padding:6px 8px;text-align:left;font-size:14px;vertical-align:top}th{background:var(--code)}
+pre{background:var(--code);padding:10px;border-radius:8px;overflow:auto;font-size:13px}code{font-family:ui-monospace,Menlo,Consolas,monospace}
+figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{font-size:12px;color:var(--muted);text-align:center}
+.top{font-size:13px;color:var(--muted)}.math{overflow-x:auto;padding:6px 0}
+blockquote{margin:14px 0;padding:2px 14px;border-left:4px solid var(--acc);background:var(--code)}
+code{overflow-wrap:anywhere}
+</style></head><body>
+<p class="top"><a href="../../app/index.html#learn">← 学習の目次</a> · <a href="../01-2-applied-math.html" lang="zh">中文</a> · <a href="../../quiz/2026-11-25.html">カード / 小テスト</a></p>
+<h1>基礎理論 ②：応用数学（確率・統計・待ち行列）</h1>
+<h2 id="出题占比">出題の割合</h2>
+<p>割合は大きくありませんが、確実に点が取れる分野です。科目A 60 問のうち、応用数学（確率・統計・待ち行列）はふつう 1〜3 問で、約 2〜5% です。IPA は分野ごとの問題数を公表していないため、これは過去の公開問題からの推定です。</p>
+<table><thead><tr><th>範囲</th><th>科目A の推定問題数（全 60 問）</th><th>説明</th></tr></thead><tbody><tr><td>テクノロジ系 全体</td><td>約 41</td><td>基礎理論、アルゴリズム、コンピュータ構成、DB、ネットワーク、セキュリティ等</td></tr><tr><td>うち 基礎理論</td><td>約 3〜5</td><td>基数・論理演算＋応用数学＋情報理論など</td></tr><tr><td>うち 応用数学</td><td>約 1〜3</td><td>期待値、組合せ、待ち行列が最も多い。正規分布・標準偏差もときどき出る</td></tr><tr><td>科目B</td><td>直接の出題は 0 問</td><td>ただし、期待値・確率はアルゴリズム問題の題材になることがある（シミュレーション、無作為抽出など）</td></tr></tbody></table>
+<p>この結果の使い方：ここは「計算できればそのまま点になる」分野で、計算量も多くありません。下の公式を覚えれば十分で、たくさん解く必要はありません。時間は科目B（擬似言語）とセキュリティに回しましょう。待ち行列は、システムの性能評価（稼働率、レスポンスタイム (response time)）と一緒に出ることもあります。</p>
+<p>参考：<a href="https://www.ipa.go.jp/shiken/kubun/fe.html">IPA 基本情報技術者試験</a></p>
+<h2 id="核心公式">重要公式</h2>
+<table><thead><tr><th>用語（日 / 英）</th><th>公式</th><th>使う場面 / 落とし穴</th></tr></thead><tbody><tr><td>順列 / permutation</td><td>nPr = n!/(n−r)!</td><td>「並べる」「順番を区別する」→ 順序あり</td></tr><tr><td>組合せ / combination</td><td>nCr = n!/(r!(n−r)!)</td><td>「選ぶ」「取り出す」→ 順序なし。nCr = nPr ÷ r!</td></tr><tr><td>条件付き確率 / conditional probability</td><td>P(A|B) = P(A∩B)/P(B)</td><td>「不良品だったとき、A 工場製である確率」のように結果から原因をさかのぼる問いは、ベイズの定理 (Bayes' theorem) を使う</td></tr><tr><td>期待値 / expected value</td><td>E = Σ x·p</td><td>「0 円」の場合を忘れやすい。分母はすべての場合の数</td></tr><tr><td>分散 / variance</td><td>V = Σ(x−μ)² / n</td><td>FE では母分散（n で割る）を使う。n−1 ではない</td></tr><tr><td>標準偏差 / standard deviation</td><td>σ = √V</td><td>単位は元のデータと同じ</td></tr><tr><td>正規分布 / normal distribution</td><td>±1σ≈68%、±2σ≈95%、±3σ≈99.7%</td><td>3 つの数字を覚える。片側だけなら半分（+1σ 以上は約 16%）</td></tr><tr><td>偏差値 / T-score</td><td>50 + 10×(x−μ)/σ</td><td>偏差値 60 = 平均 +1σ</td></tr><tr><td>中央値 / median</td><td>並べ替えて真ん中を取る</td><td>必ず先に並べ替える。偶数個なら真ん中 2 つの平均。極端な値の影響を受けにくい</td></tr><tr><td>最頻値 / mode</td><td>最も多く現れる値</td><td></td></tr><tr><td>利用率 / utilization</td><td>ρ = λ/μ = 到着率 × 平均サービス時間</td><td>μ は「単位時間当たりの処理件数」。平均サービス時間はその逆数</td></tr><tr><td>平均待ち時間（M/M/1）/ mean waiting time</td><td>Wq = ρ/(1−ρ) × Ts</td><td>「応答時間 / レスポンスタイム」を問われたら、さらに Ts を足す：W = Wq + Ts = Ts/(1−ρ)</td></tr></tbody></table>
+<p>待ち行列で最も間違えやすいのは次の 2 点です。1 つは「待ち時間」と「応答時間」が Ts の分だけ違うこと。もう 1 つは λ と μ の単位をそろえること（件/秒 と 件/分）。また、ρ が 0.5 から 0.8 に上がると ρ/(1−ρ) は 1 から 4 になります。待ち時間は直線的ではなく急激に増える、という点も文章問題でよく問われます。</p>
+<h2 id="科目a-10-题详解">科目A 10 問の解説</h2>
+<p>各問とも、問題 → 答え → 解き方 → 落とし穴（誤った選択肢を選んでしまう理由）の順です。</p>
+<p><strong>問 1</strong> 5人から3人を選ぶ組合せの数は？ 答え：ア 10</p>
+<ul><li><p>解き方：「選ぶ」は順序を区別しないので、5C3 = (5×4×3)/(3×2×1) = 10。5C3 = 5C2 = 10 と考えてもよい（3 人を選ぶ = 選ばない 2 人を決める）。</p></li><li><p>落とし穴：ウ 60 は順序まで数えた場合、エ 125 = 5³ は「同じ人を何度も選べる」と考えた場合の値。</p></li></ul>
+<p><strong>問 2</strong> 5人から3人を選んで1列に並べる順列の数は？ 答え：ウ 60</p>
+<ul><li><p>解き方：「並べる」は順序があるので、5P3 = 5×4×3 = 60。5C3 × 3! = 10×6 とも一致する。</p></li><li><p>落とし穴：エ 120 = 5! は、5 人全員を並べた場合の値。</p></li></ul>
+<p><strong>問 3</strong> 正規分布で、平均±2σの範囲に入る割合は？ 答え：イ 95%</p>
+<ul><li><p>解き方：そのまま暗記する。1σ で 68%、2σ で 95%、3σ で 99.7%。</p></li><li><p>応用：「平均 +2σ 以上」を問われたら (100−95)/2 ≈ 2.5%。</p></li></ul>
+<p><strong>問 4</strong> データ 2,4,4,4,5,5,7,9 の標準偏差は？ 答え：イ 2</p>
+<ul><li><p>解き方：平均 = 40/8 = 5。偏差は −3,−1,−1,−1,0,0,2,4 で、2 乗の和 = 9+1+1+1+0+0+4+16 = 32。分散 = 32/8 = 4、標準偏差 = √4 = 2。</p></li><li><p>落とし穴：ウ 4 は分散で、平方根を取り忘れた値。選択肢には分散と標準偏差が両方並ぶことが多い。</p></li></ul>
+<p><strong>問 5</strong> 平均60点、標準偏差10点で70点の偏差値は？ 答え：ウ 60</p>
+<ul><li><p>解き方：50 + 10×(70−60)/10 = 60。平均より 1σ 高ければ偏差値 60、と考えると早い。</p></li><li><p>落とし穴：エ 70 は、得点をそのまま偏差値だと思ってしまった場合の値。</p></li></ul>
+<p><strong>問 6</strong> データ 3,1,7,5,9,100 の中央値は？ 答え：イ 6</p>
+<ul><li><p>解き方：まず並べ替えて 1,3,5,7,9,100。6 個なので 3 番目と 4 番目の平均を取り、(5+7)/2 = 6。</p></li><li><p>落とし穴：エ 20.8 は平均値で、100 に引っ張られて大きくなっている。中央値が「外れ値の影響を受けにくい」ことがよく分かる例。並べ替えずに真ん中を取ると 7（ウ）になってしまう。</p></li></ul>
+<p><strong>問 7</strong> M/M/1で利用率0.5、平均サービス時間4分のとき、平均待ち時間は？ 答え：イ 4分</p>
+<ul><li><p>解き方：Wq = ρ/(1−ρ) × Ts = 0.5/0.5 × 4 = 4 分。</p></li><li><p>落とし穴：ウ 8 分は「応答時間」（待ち 4 + サービス 4）。まず「待ち時間」と「応答時間」のどちらを問われているかを確認する。</p></li></ul>
+<p><strong>問 8</strong> 到着率6件/時、処理率10件/時のM/M/1の利用率は？ 答え：イ 0.6</p>
+<ul><li><p>解き方：ρ = λ/μ = 6/10 = 0.6。ついでに計算すると、平均サービス時間 = 1/10 時間 = 6 分、Wq = 0.6/0.4 × 6 = 9 分。</p></li><li><p>落とし穴：ウ 1.67 は μ/λ と逆にした値。利用率は必ず 1 より小さいので、1 を超える選択肢はすぐに除外できる。</p></li></ul>
+<p><strong>問 9</strong> A工場 60%（不良率2%）、B工場 40%（不良率5%）。不良品がA工場製である確率は？ 答え：ア 37.5%</p>
+<ul><li><p>解き方（ベイズの定理）：A 製かつ不良 = 0.6×0.02 = 0.012、B 製かつ不良 = 0.4×0.05 = 0.020、不良全体 = 0.032。P(A|不良) = 0.012/0.032 = 0.375。</p></li><li><p>速い解き方：1000 個作ったと仮定すると、A の 600 個のうち不良は 12 個、B の 400 個のうち不良は 20 個。12/32 = 37.5%。個数で考えるほうがミスが少ない。</p></li><li><p>落とし穴：イ 60% は生産割合しか見ていない。エ 2% は P(不良|A) で、条件と結果が逆。</p></li></ul>
+<p><strong>問 10</strong> サイコロで偶数なら出た目×100円（奇数は0円）。期待値は？ 答え：イ 200円</p>
+<ul><li><p>解き方：(200+400+600)×1/6 + 0×3/6 = 1200/6 = 200 円。</p></li><li><p>落とし穴：ウ 300 円は偶数の目だけで平均した値（1200/3）。0 円になる奇数の目も分母に入れる必要がある。</p></li></ul>
+<h2 id="科目b-トレース题">科目B トレース問題</h2>
+<p>答え：イ 11。i を 1 から 5 まで動かし、偶数なら i² を足し、奇数なら i を引くプログラムです。最後は s = −1+4−3+16−5 = 11 になります。</p>
+<pre><code>整数型: i, s
+s ← 0
+for (i を 1 から 5 まで 1 ずつ増やす)
+  if (i mod 2 = 0)
+    s ← s + i * i
+  else
+    s ← s - i
+  endif
+endfor</code></pre>
+<table><thead><tr><th>i</th><th>i mod 2</th><th>実行する処理</th><th>s</th></tr></thead><tbody><tr><td>1</td><td>1</td><td>s − 1</td><td>−1</td></tr><tr><td>2</td><td>0</td><td>s + 4</td><td>3</td></tr><tr><td>3</td><td>1</td><td>s − 3</td><td>0</td></tr><tr><td>4</td><td>0</td><td>s + 16</td><td>16</td></tr><tr><td>5</td><td>1</td><td>s − 5</td><td>11</td></tr></tbody></table>
+<p>間違えやすい点：</p>
+<ul><li><p>「1 から 5 まで」は両端を含みます。i=5 を忘れると 16 になります。ループの回数を多く数えたり、引き算を足し算と見間違えたりすると、ウ 15 や エ 20 のような値を選んでしまいます。</p></li><li><p>条件は「i mod 2 = 0」なので、偶数なら if 側、奇数なら else 側です。逆にしないようにしましょう。</p></li><li><p>科目B のこの種の問題は、上のような変数表を書くのが最も確実です。ループ 1 回を 1 行にして、i、分岐、s を書きます。暗算だと負の数のところで間違えやすくなります。</p></li></ul>
+<p class="top"><a href="../../app/index.html#ch-1">読み終わったら、第 1 章の問題へ</a> · 次へ：<a href="01-3-information-theory.html">基礎理論 ③：情報理論・誤り検出・言語理論</a></p>
+</body></html>
