@@ -157,3 +157,4 @@ logRec({kind:"quiz",no:"B1",stem:"科目B 連結リスト：delete(pos) で pos 
 bd.insertAdjacentHTML("beforeend","<div class='exp'>答案 イ（prev.next ← prev.next.next）。<br>拿 A→B→C→D、pos = 3（删 C）试：<pre>prev ← listHead          → prev = A（第 1 个）\nfor i = 2 から 2 まで     → prev ← prev.next = B（第 2 个）\n空欄 a: prev.next ← prev.next.next\n        B.next ← C.next = D\n结果：A → B → D（C 被跳过）</pre>for 结束时 prev 总是第 pos − 1 个，也就是「要删的那个的前一个」。pos = 2 时 for 一次都不走，prev = 第 1 个，同样成立。<br>ア 只是把变量 prev 往后挪，链表本身一个指针都没改；ウ 让 prev 指向自己，后面的全部丢了；エ 改的是被删要素的 next，前一个仍然指着它，删不掉。</div>")};bd.appendChild(b)});
 </script>
 <script>(function(){var n=document.getElementById("nav"),b=n.children[n.children.length-1];b.addEventListener("click",function(){FELog.render(document.getElementById("fl"),LOG_DAY)})})();</script></body></html>
+

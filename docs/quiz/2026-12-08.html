@@ -168,3 +168,4 @@ logRec({kind:"quiz",no:"B1",stem:"科目B スタック：逆ポーランド記�
 bd.insertAdjacentHTML("beforeend","<div class='exp'>"+"答案 ウ（a1 − a2，戻り値 12）。<br>先 pop 出来的 a2 是栈顶（后放进的数，也就是右边的数），a1 是左边的数。「6 2 −」要算 6 − 2，所以是 a1 − a2。<pre>\"6\" → push 6        stack: 6\n\"2\" → push 2        stack: 6, 2\n\"−\" → a2 = 2, a1 = 6, push(6 − 2 = 4)   stack: 4\n\"3\" → push 3        stack: 4, 3\n\"×\" → a2 = 3, a1 = 4, push(4 × 3 = 12)  stack: 12\nreturn pop() → 12</pre>ア 是把顺序弄反算出的 (2 − 6) × 3 = −12，组合自洽但公式错。イ、エ 公式和结果对不上，可以先排除（排除法：先检查组合是否自洽）。"+"</div>")};bd.appendChild(b)});
 </script>
 <script>(function(){var n=document.getElementById("nav"),b=n.children[n.children.length-1];b.addEventListener("click",function(){FELog.render(document.getElementById("fl"),LOG_DAY)})})();</script></body></html>
+

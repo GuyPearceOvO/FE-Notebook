@@ -498,3 +498,4 @@ addEventListener("keydown", e => {
 addEventListener("storage", e => { if (e.key === KEY && e.newValue) { try { S = clean(JSON.parse(e.newValue)) || S; } catch { /* 忽略 */ } } });
 drawLang(); route();
 }
+

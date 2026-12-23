@@ -10,7 +10,7 @@
 
 **👉 [サイトを開く](https://guypearceovo.github.io/FE-Notebook/app/)**　無料、登録不要。スマホでもパソコンでも使えます。最初は中国語で表示されるので、右上の「日本語」を押してください。
 
-![サイトの画面：章を選ぶ、解説を読む、問題を解く](docs/assets/readme-app-ja.png)
+![サイトの画面：章を選ぶ、解説を読む、問題を解く](docs/assets/readme-ja.png)
 
 ## できること
 
