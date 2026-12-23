@@ -8,7 +8,7 @@
 
 **👉 [打开就能用](https://guypearceovo.github.io/FE-Notebook/app/)**，免费，不用注册，手机和电脑都行。
 
-![网站截图：选章节、看详解、做题看解析](docs/assets/readme-app.png)
+![网站截图：选章节、看详解、做题看解析](docs/assets/readme-zh.png)
 
 ## 里面有什么
 

@@ -158,3 +158,4 @@ logRec({kind:"quiz",no:"B1",stem:"科目B 文字列探索：text=ABAABAB、pat=A
 bd.insertAdjacentHTML("beforeend","<div class='exp'>答案 イ（j = 4、返却値 4）。<pre> i | 比较（text[i+j−1] vs pat[j]）              | 抜けた時の j\n 1 | A=A ✓, B=B ✓, A=A ✓, text[4]=A vs B ✗ | 4（j ≤ 4 なので未発見）\n 2 | text[2]=B vs A ✗                      | 1\n 3 | text[3]=A=A ✓, text[4]=A vs B ✗        | 2\n 4 | A ✓, B ✓, A ✓, B ✓                     | 5 > 4 → return 4</pre>ア 是把「对上了 3 个」当成 j=3（j 从 1 开始，对上 3 个后 j=4）；ウ 是把 i=1 那次部分一致后以为下一次从 i=3 开始就对上；エ 是以为 i=1 就找到了。</div>")};bd.appendChild(b)});
 </script>
 <script>(function(){var n=document.getElementById("nav"),b=n.children[n.children.length-1];b.addEventListener("click",function(){FELog.render(document.getElementById("fl"),LOG_DAY)})})();</script></body></html>
+
