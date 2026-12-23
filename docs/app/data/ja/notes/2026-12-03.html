@@ -1,0 +1,781 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SQL・トランザクション・排他制御・障害回復（＋科目B：高速な整列）</title>
+<link rel="stylesheet" href="../../../../assets/katex/katex.min.css">
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--muted:#666;--bd:#ccc;--code:#f4f4f4;--acc:#2b6cb0;
+--cds-text-primary:#1a1a1a;--cds-text-secondary:#666;--cds-chart-axis:#777;--cds-chart-grid:#e2e2e2;--cds-chart-categorical-1:#2b6cb0;--cds-chart-categorical-2:#c05621;--cds-chart-categorical-3:#2f855a;--cds-chart-status-critical:#c53030;--cds-chart-status-good:#2f855a;--cds-chart-reference-tint:#f2f4f7}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1b1b;--fg:#eee;--muted:#aaa;--bd:#555;--code:#262626;--acc:#63b3ed;
+--cds-text-primary:#eee;--cds-text-secondary:#aaa;--cds-chart-axis:#999;--cds-chart-grid:#3a3a3a;--cds-chart-categorical-1:#63b3ed;--cds-chart-categorical-2:#f6ad55;--cds-chart-categorical-3:#68d391;--cds-chart-status-critical:#fc8181;--cds-chart-status-good:#68d391;--cds-chart-reference-tint:#252a31}}
+html{background:var(--bg)}body{font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI",Meiryo,"Noto Sans JP",sans-serif;max-width:780px;margin:0 auto;padding:16px;line-height:1.7;color:var(--fg);background:var(--bg)}
+a{color:var(--acc)}h1{font-size:1.5em;line-height:1.35}h2{margin-top:1.8em;border-bottom:1px solid var(--bd);padding-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:10px 0;display:block;overflow-x:auto}td,th{border:1px solid var(--bd);padding:6px 8px;text-align:left;font-size:14px;vertical-align:top}th{background:var(--code)}
+pre{background:var(--code);padding:10px;border-radius:8px;overflow:auto;font-size:13px}code{font-family:ui-monospace,Menlo,Consolas,monospace}
+figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{font-size:12px;color:var(--muted);text-align:center}
+.top{font-size:13px;color:var(--muted)}.math{overflow-x:auto;padding:6px 0}
+</style></head><body>
+<p class="top"><a href="../../../../index.html">← 目次</a> · <a href="../../../../quiz/2026-12-03.html">問題を解く（暗記カード・小テスト）</a></p>
+<h1>SQL・トランザクション・排他制御・障害回復（＋科目B：高速な整列）</h1>
+<p>データベースの後半です。NoSQL・ビッグデータと、科目B のクイックソート・マージソートもあわせて扱います。まずここを読んでから、暗記カードと小テストに進んでください。カタカナの用語には英語の原語を添えてあります。</p>
+<h2>核になる暗記事項（まずここから）</h2>
+<p>覚えるのは、次の3つのルールと6つのキーワードだけです。残りの内容は、これらを理解するための説明です。</p>
+<ol>
+<li><strong>SQL の実行順序</strong>：FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY。WHERE は「行」を、HAVING は「グループ」を絞り込む。</li>
+<li><strong>ロックの両立</strong>：共有ロック（読むためのロック）どうしは同時にかけられる。どちらか一方でも専有ロック（書くためのロック）なら、待たなければならない。</li>
+<li><strong>障害回復</strong>：コミット（commit）済みなら<strong>更新後ログ</strong>でやり直す = ロールフォワード (roll forward)。未コミットなら<strong>更新前ログ</strong>で取り消す = ロールバック (rollback)。</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>キーワード</th>
+<th>すぐに思い浮かべること</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>トランザクション (transaction)</td>
+<td>「すべて実行するか、まったく実行しないか」のどちらかになる一連の操作</td>
+</tr>
+<tr>
+<td>原子性 (atomicity)</td>
+<td>All or Nothing</td>
+</tr>
+<tr>
+<td>デッドロック (deadlock)</td>
+<td>お互いに相手が手放すのを待ち続け、どちらも動けなくなる</td>
+</tr>
+<tr>
+<td>チェックポイント (checkpoint)</td>
+<td>メモリ上のデータをディスクに書き出す「セーブポイント」。回復はここから始める</td>
+</tr>
+<tr>
+<td>2相ロック (two-phase locking)</td>
+<td>先にロックをかけるだけ、後は外すだけ。結果の正しさを保証する</td>
+</tr>
+<tr>
+<td>クイックソート (quicksort)</td>
+<td>基準値を選んで左右に分け、再帰する。平均 O(n log n)、最悪 O(n²)</td>
+</tr>
+</tbody></table>
+<h2>1. SQL：データベースに「頼みごと」をする言語</h2>
+<p><strong>どんなものか</strong>：関係データベース（relational database）では、データを Excel のような二次元の表に入れておきます。1行（行 / レコード (record)）が1件のデータ、1列（列 / 属性）が1つの項目です。SQL（エスキューエル）は、「表のデータを調べる・変える・消す」ための標準的な言語です。</p>
+<p><strong>どんな問題を解決するか</strong>：データが何百万行もあると、目で探すことはできません。SQL で「欲しいもの」を1文書けば、データベースが自分で探してくれます。</p>
+<p><strong>身近な例</strong>：図書館の司書さんです。「2020年以降に出版されたコンピュータ関係の本を、出版年の順に並べてください」と頼めば、書庫から探してきてくれます。伝えるのは欲しいものだけで、探し方は言いません。これが SQL の考え方です。</p>
+<h3>1.1 例題で使う表</h3>
+<p>以下の例では、すべてこの「社員」表を使います。</p>
+<table>
+<thead>
+<tr>
+<th>社員番号</th>
+<th>氏名</th>
+<th>部署</th>
+<th>給与（万円）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>佐藤</td>
+<td>営業</td>
+<td>30</td>
+</tr>
+<tr>
+<td>2</td>
+<td>鈴木</td>
+<td>営業</td>
+<td>40</td>
+</tr>
+<tr>
+<td>3</td>
+<td>高橋</td>
+<td>開発</td>
+<td>50</td>
+</tr>
+<tr>
+<td>4</td>
+<td>田中</td>
+<td>開発</td>
+<td>35</td>
+</tr>
+<tr>
+<td>5</td>
+<td>伊藤</td>
+<td>総務</td>
+<td>28</td>
+</tr>
+</tbody></table>
+<h3>1.2 最も基本的な問合せ：SELECT … FROM … WHERE</h3>
+<pre><code class="language-sql">SELECT 氏名, 給与
+FROM 社員
+WHERE 給与 &gt;= 35
+</code></pre>
+<p>読み方：社員表から（FROM）、給与が 35 以上の行を選び（WHERE）、氏名と給与の2列だけを表示する（SELECT）。結果は、鈴木 40、高橋 50、田中 35 です。</p>
+<ul>
+<li><strong>SELECT</strong> は「列」を選ぶ（射影，projection）</li>
+<li><strong>WHERE</strong> は「行」を選ぶ（選択，selection）</li>
+<li><strong>ORDER BY 給与 DESC</strong> は並べ替え。DESC = 降順、ASC = 昇順（省略時はこちら）</li>
+<li><strong>DISTINCT</strong> は重複する行を取り除く</li>
+</ul>
+<h3>1.3 グループごとの集計：GROUP BY と HAVING</h3>
+<p><strong>どんな問題を解決するか</strong>：上司に「部署ごとの平均給与は？」と聞かれたとします。まず行を部署ごとの山に分け、次に山ごとに数値を1つ計算する必要があります。</p>
+<pre><code class="language-sql">SELECT 部署, AVG(給与)
+FROM 社員
+GROUP BY 部署
+HAVING AVG(給与) &gt;= 35
+</code></pre>
+<ul>
+<li>GROUP BY 部署：営業（30, 40）、開発（50, 35）、総務（28）の3つの山に分ける</li>
+<li>AVG は集約関数（aggregate function）：山ごとに値を1つ求める。営業 35、開発 42.5、総務 28</li>
+<li>HAVING：「山」を絞り込む。平均が 35 以上のものを残すと、結果は 営業 35、開発 42.5</li>
+</ul>
+<p>よく使う集約関数は、COUNT（個数）、SUM（合計）、AVG（平均）、MAX、MIN です。COUNT(*) は行数を数えますが、COUNT(列) は NULL を数えない点に注意しましょう。</p>
+<p><strong>WHERE と HAVING の違い</strong>は FE の頻出ポイントです。WHERE はグループ化の前に「行」を絞り込むので、集約関数は書けません。HAVING はグループ化の後に「グループ」を絞り込むので、AVG や COUNT などを書けます。</p>
+<h3>1.4 実行順序</h3>
+<p>書く順番は SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY ですが、データベースが<strong>実際に実行する</strong>順番は次のとおりです。</p>
+<div class="math"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>FROM</mtext><mo>→</mo><mtext>WHERE</mtext><mo>→</mo><mtext>GROUP BY</mtext><mo>→</mo><mtext>HAVING</mtext><mo>→</mo><mtext>SELECT</mtext><mo>→</mo><mtext>ORDER BY</mtext></mrow><annotation encoding="application/x-tex">\text{FROM} \rightarrow \text{WHERE} \rightarrow \text{GROUP BY} \rightarrow \text{HAVING} \rightarrow \text{SELECT} \rightarrow \text{ORDER BY}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord">FROM</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord">WHERE</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord">GROUP BY</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord">HAVING</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord">SELECT</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord">ORDER BY</span></span></span></span></span></span></div>
+<p>覚え方：まず表を用意し、行を絞り、グループに分け、グループを絞り、表示する列を決めて、最後に並べ替える。</p>
+<h3>1.5 2つの表をつなぐ：JOIN（結合）</h3>
+<p><strong>どんな問題を解決するか</strong>：社員表には「部署コード」だけがあり、部署の名前は別の「部署」表に入っています。社員の名前と部署の名前を一緒に見たいときは、共通の列を手掛かりに2つの表をつなぎます。</p>
+<pre><code class="language-sql">SELECT 社員.氏名, 部署.部署名
+FROM 社員 INNER JOIN 部署
+  ON 社員.部署コード = 部署.部署コード
+</code></pre>
+<ul>
+<li><strong>INNER JOIN（内部結合）</strong>：両方の表に対応する相手がいる行だけを残す</li>
+<li><strong>LEFT OUTER JOIN（左外部結合）</strong>：左の表の行はすべて残し、右に対応する行がなければ NULL で埋める</li>
+<li>昔ながらの書き方 <code>FROM 社員, 部署 WHERE 社員.部署コード = 部署.部署コード</code> も、結果は INNER JOIN と同じ</li>
+</ul>
+<h3>1.6 副問合せ（subquery）</h3>
+<p><strong>どんな問題を解決するか</strong>：条件に使う値そのものを、先に計算しなければならない場合があります。たとえば「全社平均より給与が高い人」を探すには、まず平均を求める必要があります。</p>
+<pre><code class="language-sql">SELECT 氏名 FROM 社員
+WHERE 給与 &gt; (SELECT AVG(給与) FROM 社員)
+</code></pre>
+<p>まず括弧の中で平均 36.6 を求め、それから鈴木と高橋を選び出します。</p>
+<ul>
+<li><strong>IN</strong>：<code>WHERE 部署コード IN (SELECT …)</code> は、値が副問合せの結果に含まれるかどうかを調べる</li>
+<li><strong>EXISTS</strong>：副問合せの結果が「1行でもあれば」真になる。外側の行の値を使う副問合せは相関副問合せ（correlated subquery）といい、外側の1行ごとに実行し直される</li>
+</ul>
+<h3>1.7 データを変更する文と、表を定義する文</h3>
+<table>
+<thead>
+<tr>
+<th>分類</th>
+<th>文</th>
+<th>役割</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DML（データ操作言語）</td>
+<td>SELECT / INSERT / UPDATE / DELETE</td>
+<td>行の検索・追加・更新・削除</td>
+</tr>
+<tr>
+<td>DDL（データ定義言語）</td>
+<td>CREATE / ALTER / DROP</td>
+<td>表の作成・構造の変更・削除</td>
+</tr>
+<tr>
+<td>DCL（データ制御言語）</td>
+<td>GRANT / REVOKE / COMMIT / ROLLBACK</td>
+<td>権限の付与・取消し、コミット / ロールバック</td>
+</tr>
+</tbody></table>
+<p><strong>問われ方</strong>：科目A では、表と SQL 文を示して結果の行数や値を問う問題や、要件に合う SQL 文を選ぶ問題がよく出ます。1.4 の実行順序に沿って、紙の上で表を少しずつ小さくしていきましょう。</p>
+<h2>2. トランザクション（transaction）と ACID 特性</h2>
+<p><strong>どんなものか</strong>：トランザクションとは、「全部成功するか、全部なかったことになるか」のどちらかでなければならない、ひとまとまりのデータベース操作です。</p>
+<p><strong>身近な例</strong>：A さんが B さんに1万円を振り込むには、① A さんの残高を1万円減らす、② B さんの残高を1万円増やす、という2つの操作が必要です。①の直後に停電して②が実行されないと、お金が消えてしまいます。そこで①と②を1つのトランザクションにまとめ、両方とも反映するか、両方ともなかったことにするかのどちらかにします。</p>
+<ul>
+<li><strong>コミット (commit)</strong>：トランザクションの操作がすべて成功し、結果を正式に確定すること。</li>
+<li><strong>ロールバック (rollback)</strong>：途中で失敗したとき、済んだ操作をすべて取り消し、トランザクション開始前の状態に戻すこと。</li>
+</ul>
+<h3>2.1 ACID 特性：トランザクションが満たすべき4つの性質</h3>
+<table>
+<thead>
+<tr>
+<th>英語</th>
+<th>用語</th>
+<th>一言でいうと</th>
+<th>振込の例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A Atomicity</td>
+<td>原子性</td>
+<td>全部やるか、まったくやらないか</td>
+<td>引き落としだけ済んで入金がない、ということが起こらない</td>
+</tr>
+<tr>
+<td>C Consistency</td>
+<td>一貫性</td>
+<td>実行の前後でデータが決まりに反しない</td>
+<td>振込の前後で A+B の合計額は変わらない</td>
+</tr>
+<tr>
+<td>I Isolation</td>
+<td>独立性（隔離性）</td>
+<td>同時に動くトランザクションが影響し合わない</td>
+<td>ほかの人が同時に残高を見ても、「振込が半分だけ済んだ」状態は見えない</td>
+</tr>
+<tr>
+<td>D Durability</td>
+<td>耐久性（永続性）</td>
+<td>コミットした結果は失われない</td>
+<td>コミット直後に停電しても、再起動後に振込は有効なまま</td>
+</tr>
+</tbody></table>
+<p><strong>どうやって保証するか</strong>：A と D は第4節のログと障害回復、I は第3節の排他制御（ロック）で実現します。C は表の制約（主キー、外部キーなど）に、ほかの3つが加わって守られます。</p>
+<p><strong>問われ方</strong>：説明文を読んで、ACID のどれに当たるかを答えます。キーワードは次のとおりです。「全部か無か」→ 原子性、「矛盾がない」→ 一貫性、「互いに影響しない」「直列に実行した結果と同じ」→ 独立性、「障害が起きても失われない」→ 耐久性。</p>
+<h2>3. 排他制御：複数の人が同じデータを同時に変更するとき</h2>
+<p><strong>どんな問題を解決するか</strong>：2つのトランザクションが同じ行を同時に変更すると、相手の結果を上書きしてしまうことがあります。これを<strong>更新の喪失 / ロストアップデート (lost update)</strong> といいます。</p>
+<p><strong>例</strong>：在庫が 10 個あります。店員の甲さんは 10 と読み、3個売れたので 7 と書こうとします。同時に乙さんも 10 と読み、2個売れたので 8 と書こうとします。甲さんが 7 と書いた後に乙さんが 8 と書くと、在庫は 8 になります。正しくは 5 なので、甲さんの更新が「失われて」しまいました。</p>
+<p><strong>対策</strong>：データを使う人が先にロック（lock）をかけ、終わったら外します。ほかの人は、ロックがかかっていれば順番を待ちます。</p>
+<h3>3.1 ロックは2種類</h3>
+<table>
+<thead>
+<tr>
+<th>目的</th>
+<th>用語</th>
+<th>いつ使うか</th>
+<th>ほかの人ができること</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>読むためのロック</td>
+<td>共有ロック (shared lock)</td>
+<td>読むだけで変更しないとき</td>
+<td>共有ロックを重ねて一緒に読むことはできるが、書くことはできない</td>
+</tr>
+<tr>
+<td>書くためのロック</td>
+<td>専有ロック（占有ロック，exclusive lock）</td>
+<td>変更するとき</td>
+<td>読むことも書くこともできず、待つしかない</td>
+</tr>
+</tbody></table>
+<p>両立するかどうかの表（○ = 同時にかけられる、× = 待つ）：</p>
+<table>
+<thead>
+<tr>
+<th>かかっているロック \ 新しい要求</th>
+<th>共有ロック</th>
+<th>専有ロック</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>共有ロック</td>
+<td>○</td>
+<td>×</td>
+</tr>
+<tr>
+<td>専有ロック</td>
+<td>×</td>
+<td>×</td>
+</tr>
+</tbody></table>
+<p>覚え方：両立するのは「読む + 読む」だけ。それ以外はすべて待ちになる。</p>
+<h3>3.2 ロックの粒度</h3>
+<p>ロックは、1行、1ページ、表全体など、さまざまな単位でかけられます。単位が細かい（行）ほど同時に作業できる人が増えます（並行性が高い）が、管理するロックが増えて負荷も大きくなります。粗い（表）ほど管理は簡単ですが、待ち時間が長くなります。</p>
+<h3>3.3 デッドロック（deadlock）</h3>
+<p><strong>どんなものか</strong>：2つのトランザクションがそれぞれロックを1つ持ったまま、相手が持つロックを待っている状態です。どちらも手放さないので、いつまでも進みません。</p>
+<p><strong>身近な例</strong>：狭い道で2台の車が向かい合い、どちらも相手がバックするのを待っている状況です。</p>
+<ul>
+<li>トランザクション T1：A をロック済みで、次に B が欲しい</li>
+<li>トランザクション T2：B をロック済みで、次に A が欲しい</li>
+<li>T1 は T2 が B を外すのを待ち、T2 は T1 が A を外すのを待つ → デッドロック</li>
+</ul>
+<figure><svg viewBox="0 0 760 352" role="img" aria-label="互いに相手のロックを待ち、輪ができるとデッドロック" font-size="13"><defs><marker id="dl-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker><marker id="dl-arrow-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-status-critical)"></path></marker></defs><text x="24" y="30" font-size="15" font-weight="600" fill="var(--cds-text-primary)">互いに相手のロックを待ち、輪ができるとデッドロック</text><g fill="none" stroke-width="1.5"><path d="M320 100L170 164" stroke="var(--cds-chart-axis)" marker-end="url(#dl-arrow)"></path><path d="M170 216L320 280" stroke="var(--cds-chart-status-critical)" stroke-dasharray="5 4" marker-end="url(#dl-arrow-bad)"></path><path d="M440 280L590 216" stroke="var(--cds-chart-axis)" marker-end="url(#dl-arrow)"></path><path d="M590 164L440 100" stroke="var(--cds-chart-status-critical)" stroke-dasharray="5 4" marker-end="url(#dl-arrow-bad)"></path></g><g><rect x="80" y="164" width="140" height="52" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><text x="150" y="195" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">トランザクション T1</text></g><g><rect x="540" y="164" width="140" height="52" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><text x="610" y="195" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">トランザクション T2</text></g><g><rect x="320" y="78" width="120" height="44" rx="8" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="380" y="105" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">データ A</text></g><g><rect x="320" y="258" width="120" height="44" rx="8" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="380" y="285" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">データ B</text></g><text x="190" y="118" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">A は T1 がロック中</text><text x="190" y="272" text-anchor="end" font-size="11.5" fill="var(--cds-chart-status-critical)">T1 が B を待つ</text><text x="572" y="272" font-size="11.5" fill="var(--cds-text-secondary)">B は T2 がロック中</text><text x="572" y="118" font-size="11.5" fill="var(--cds-chart-status-critical)">T2 が A を待つ</text><text x="24" y="336" font-size="11.5" fill="var(--cds-text-secondary)">実線 = 取得済みのロック　赤い破線 = 待っているロック　両方とも A→B の順にかければ輪はできない</text></svg><figcaption>デッドロック · 2つのトランザクションと2つのデータ</figcaption></figure>
+<p>矢印をたどると、T1 → B → T2 → A → T1 と一周して元に戻ります。この「輪」がデッドロックの目印です。</p>
+<p><strong>対処法</strong>：</p>
+<ul>
+<li><strong>予防</strong>：すべてのトランザクションが同じ順序でロックを要求する（必ず A、B の順にする）。そうすれば輪はできません。</li>
+<li><strong>検出と解除</strong>：データベースが待ちグラフ（wait-for graph）を使って輪を見つけ、トランザクションを1つ選んでロールバックし、もう一方を先に進めます。</li>
+</ul>
+<h3>3.4 2相ロック（two-phase locking）</h3>
+<p><strong>どんなものか</strong>：各トランザクションを2つの段階に分けます。前半はロックをかけるだけで外さない「成長相」、後半は外すだけで新しくはかけない「縮退相」です。一度でもロックを外し始めたら、新しいロックはかけられません。</p>
+<p><strong>どんな問題を解決するか</strong>：この決まりを守れば、複数のトランザクションが入り交じって動いても、「1つずつ順番に実行した」場合と同じ結果になります。この性質を<strong>直列化可能性（serializability）</strong>といいます。</p>
+<p>注意：2相ロックは結果の正しさを保証しますが、<strong>デッドロックは防げません</strong>。</p>
+<h3>3.5 ロックに頼らない方法：楽観的ロック (optimistic locking)</h3>
+<p>ロックをかけずに読んで変更し、書き戻す直前に「読んだ後で誰かが変更していないか」を確かめます（バージョン番号を比べるなど）。変更されていれば、あきらめて最初からやり直します。衝突がめったに起きない場面に向いています。これに対し、先にロックをかける方法は悲観的ロック (pessimistic locking) といいます。</p>
+<p><strong>問われ方</strong>：科目A では、T1 と T2 の操作が入り交じった時系列の表を示し、デッドロックになるか、最後の値はいくつかを問います。「共有ロック中に専有ロックを要求したら？」という問題も出ます。時間の順に、誰がどのロックを持ち、誰が誰を待っているかを1つずつ書き出しましょう。</p>
+<h2>4. 障害回復：トラブルの後にデータを元に戻す</h2>
+<p><strong>どんな問題を解決するか</strong>：データベースは速さのために、まずメモリ（バッファ，buffer）上のデータを変更し、しばらくしてからディスクに書き込みます。突然停電するとメモリの内容はすべて消えます。すると、コミット済みなのにディスクに書かれていないもの（耐久性に反する）や、未コミットなのに途中まで書かれてしまったもの（原子性に反する）が出てきます。この両方を直すのが障害回復です。</p>
+<p><strong>身近な例</strong>：Word で長い文書を書くときを考えます。数分ごとに自動保存され、「保存の後にどこを直したか」は自分が覚えています。パソコンが固まったら、まず最後に保存した版を開き、記憶を頼りにその後の修正を書き足します。</p>
+<h3>4.1 使う道具</h3>
+<table>
+<thead>
+<tr>
+<th>役割</th>
+<th>用語</th>
+<th>どんなものか</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>変更の記録</td>
+<td>ログ (log) / ジャーナル (journal)</td>
+<td>変更のたびに順番に書き残す記録。ディスクに保存する</td>
+</tr>
+<tr>
+<td>変更前の記録</td>
+<td>更新前ログ (before image)</td>
+<td>変更する前の値。「取り消す」ために使う</td>
+</tr>
+<tr>
+<td>変更後の記録</td>
+<td>更新後ログ (after image)</td>
+<td>変更した後の値。「やり直す」ために使う</td>
+</tr>
+<tr>
+<td>保存の区切り</td>
+<td>チェックポイント (checkpoint)</td>
+<td>メモリ上で変更されたデータを、定期的にまとめてディスクに書き込む時点。「セーブ」に当たる</td>
+</tr>
+<tr>
+<td>丸ごとの控え</td>
+<td>バックアップ (backup)</td>
+<td>データベース全体のコピー。ディスクが壊れたときに使う</td>
+</tr>
+</tbody></table>
+<h3>4.2 2つの動作</h3>
+<ul>
+<li><strong>ロールフォワード (roll forward)</strong>：更新後ログを使って、「コミット済みなのに、まだディスクにない」変更をもう一度行う。</li>
+<li><strong>ロールバック (rollback)</strong>：更新前ログを使って、「未コミットなのに、ディスクに書かれてしまった」変更を取り消す。</li>
+</ul>
+<p>覚え方：<strong>コミット済み → 前へ進めて補う（フォワード）。未コミット → 後ろへ戻す（バック）</strong>。</p>
+<h3>4.3 システム障害：停電や OS の異常停止</h3>
+<p>ディスクは無事で、メモリの内容だけが失われた状態です。<strong>最後のチェックポイント</strong>からログを調べ、トランザクションの状態ごとに処理します。</p>
+<table>
+<thead>
+<tr>
+<th>トランザクションの状態</th>
+<th>処理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>チェックポイントより前にコミット済み</td>
+<td>何もしない（チェックポイントでディスクに書き込み済み）</td>
+</tr>
+<tr>
+<td>チェックポイントから障害発生までの間にコミット済み</td>
+<td>ロールフォワード</td>
+</tr>
+<tr>
+<td>障害発生時に未コミット</td>
+<td>ロールバック</td>
+</tr>
+</tbody></table>
+<p>次の時間軸の図は、この3つの場合を1枚にまとめたものです。</p>
+<figure><svg viewBox="0 0 760 352" role="img" aria-label="コミットの位置で、ロールフォワードかロールバックかが決まる" font-size="13"><text x="24" y="30" font-size="15" font-weight="600" fill="var(--cds-text-primary)">コミットの位置で、ロールフォワードかロールバックかが決まる</text><g><line x1="80" x2="590" y1="300" y2="300" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="320" x2="320" y1="84" y2="300" stroke="var(--cds-chart-axis)" stroke-width="1.25" stroke-dasharray="5 4"></line><line x1="580" x2="580" y1="84" y2="300" stroke="var(--cds-chart-status-critical)" stroke-width="2"></line></g><text x="320" y="70" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">チェックポイント (checkpoint)</text><text x="580" y="70" text-anchor="middle" font-weight="600" fill="var(--cds-chart-status-critical)">障害発生</text><text x="594" y="304" font-size="11.5" fill="var(--cds-text-secondary)">時間 →</text><g><g><rect x="110" y="103" width="150" height="14" rx="7" fill="var(--cds-chart-axis)" fill-opacity="0.15" stroke="var(--cds-chart-axis)" stroke-width="1.25" stroke-dasharray="0"></rect><circle cx="260" cy="110" r="5" fill="var(--cds-chart-axis)"></circle></g></g><g><g><rect x="180" y="143" width="260" height="14" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.15" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25" stroke-dasharray="0"></rect><circle cx="440" cy="150" r="5" fill="var(--cds-chart-categorical-1)"></circle></g></g><g><g><rect x="370" y="183" width="150" height="14" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.15" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25" stroke-dasharray="0"></rect><circle cx="520" cy="190" r="5" fill="var(--cds-chart-categorical-1)"></circle></g></g><g><g><rect x="220" y="223" width="360" height="14" rx="7" fill="var(--cds-chart-status-critical)" fill-opacity="0.15" stroke="var(--cds-chart-status-critical)" stroke-width="1.25" stroke-dasharray="4 3"></rect></g></g><g><g><rect x="460" y="263" width="120" height="14" rx="7" fill="var(--cds-chart-status-critical)" fill-opacity="0.15" stroke="var(--cds-chart-status-critical)" stroke-width="1.25" stroke-dasharray="4 3"></rect></g></g><text x="24" y="114" font-weight="600" fill="var(--cds-text-primary)">T1</text><text x="24" y="154" font-weight="600" fill="var(--cds-text-primary)">T2</text><text x="24" y="194" font-weight="600" fill="var(--cds-text-primary)">T3</text><text x="24" y="234" font-weight="600" fill="var(--cds-text-primary)">T4</text><text x="24" y="274" font-weight="600" fill="var(--cds-text-primary)">T5</text><text x="604" y="114" font-size="12" fill="var(--cds-text-secondary)">処理不要</text><text x="604" y="154" font-size="12" font-weight="600" fill="var(--cds-chart-categorical-1)">ロールフォワード</text><text x="604" y="194" font-size="12" font-weight="600" fill="var(--cds-chart-categorical-1)">ロールフォワード</text><text x="604" y="234" font-size="12" font-weight="600" fill="var(--cds-chart-status-critical)">ロールバック</text><text x="604" y="274" font-size="12" font-weight="600" fill="var(--cds-chart-status-critical)">ロールバック</text><text x="24" y="334" font-size="11.5" fill="var(--cds-text-secondary)">● = コミット (commit)　破線 = 障害発生時に未コミット　T1 はチェックポイント前にコミットし、書込み済み</text></svg><figcaption>システム障害後の回復 · 5つのトランザクション</figcaption></figure>
+<p>それぞれの丸印（コミットの時点）を見ます。チェックポイントより左 → 何もしない。チェックポイントと障害発生の間 → ロールフォワード。丸印がない（障害発生時も実行中）→ ロールバック。T4 はチェックポイントより前に始まっていますが、コミットしていないのでロールバックです。</p>
+<h3>4.4 媒体障害：ディスクそのものが壊れた</h3>
+<p>ディスク上のデータが失われるので、チェックポイントも役に立ちません。新しいディスクに交換し、<strong>バックアップ</strong>でバックアップ取得時の状態に戻します。続いて、その後の<strong>更新後ログ</strong>でロールフォワードし、障害発生前にコミットした最後のトランザクションまで進めます。</p>
+<h3>4.5 トランザクション自体の失敗（トランザクション障害）</h3>
+<p>プログラムのエラーが起きた場合や、デッドロックの解除対象に選ばれた場合です。そのトランザクションだけを、更新前ログでロールバックすれば済みます。</p>
+<p><strong>問われ方</strong>：科目A の定番は、T1〜T5 の時間軸（チェックポイントと障害発生の線が入ったもの）を示し、どれをロールフォワードし、どれをロールバックするかを問う問題です。まず2本の縦線を見つけ、次に各トランザクションの「コミットの時点」がどの区間にあるかを確認します。</p>
+<h2>5. NoSQL・ビッグデータ・データウェアハウス</h2>
+<h3>5.1 NoSQL：「表」を使わないデータベース</h3>
+<p><strong>どんなものか</strong>：NoSQL（Not only SQL）は、「関係型ではない」データベースの総称です。</p>
+<p><strong>どんな問題を解決するか</strong>：関係データベースは厳密で信頼できますが、データやアクセスが増えて1台のサーバでは支えきれなくなったとき、多数のマシンに分けるのが苦手です。また、表の構造を先に決めておく必要があるので、形の定まらないデータ（SNS の投稿、センサーのデータなど）は扱いにくくなります。NoSQL は厳密さを少し緩める代わりに、「マシンを増やしやすい」（スケールアウト，scale-out）ことと「構造の柔軟さ」を手に入れました。</p>
+<table>
+<thead>
+<tr>
+<th>特徴</th>
+<th>用語</th>
+<th>データの形</th>
+<th>身近な例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>キーで引く</td>
+<td>キーバリュー型 (key-value store, KVS)</td>
+<td>1つのキーに1つの値が対応する</td>
+<td>荷物預かり所：番号札 → 荷物</td>
+</tr>
+<tr>
+<td>文書単位</td>
+<td>ドキュメント型 (document)</td>
+<td>1件のデータが JSON などの文書。項目は1件ごとに違ってもよい</td>
+<td>書式が1人ずつ違う履歴書</td>
+</tr>
+<tr>
+<td>列単位</td>
+<td>カラム指向型 / ワイドカラム型 (column-oriented / wide column)</td>
+<td>列ごとに保存する。行によって列が違ってもよい</td>
+<td>「金額」の列だけを集計するとき、行全体を読まずに済む</td>
+</tr>
+<tr>
+<td>つながり重視</td>
+<td>グラフ型 (graph)</td>
+<td>ノード（点）と、関係を表す線</td>
+<td>SNS の友達関係、「友達の友達」</td>
+</tr>
+</tbody></table>
+<p><strong>BASE 特性</strong>：NoSQL の多くは、ACID ほどの厳密さを求めず、BASE という考え方をとります。Basically Available（基本的にいつでも使える）、Soft state（状態は一時的に変わり得る）、<strong>Eventually consistent（結果整合性）</strong>の頭文字です。結果整合性とは、変更した直後は場所によって内容が食い違うことがあっても、しばらくすればそろうという性質です。</p>
+<h3>5.2 ビッグデータ（big data）</h3>
+<p><strong>どんなものか</strong>：量が多く、発生が速く、種類も多様で、従来の方法では扱いきれないデータのことです。よく <strong>3V</strong> で説明されます。</p>
+<ul>
+<li><strong>Volume（量）</strong>：データの量が多い</li>
+<li><strong>Velocity（速度）</strong>：発生や処理の速度が速い（毎秒データを送るセンサーなど）</li>
+<li><strong>Variety（多様性）</strong>：種類が多い（テキスト、画像、ログなど。非構造化データも含む）</li>
+</ul>
+<p>Veracity（正確さ）と Value（価値）を加えて 5V とする教材もあります。</p>
+<h3>5.3 データウェアハウスとデータ分析</h3>
+<ul>
+<li><strong>データウェアハウス (data warehouse, DWH)</strong>：各業務システムのデータを時系列に1か所へ集め、分析や意思決定のために使うもの。<strong>追加するだけで、基本的に更新や削除をせず</strong>、履歴を残すのが特徴です。例：スーパーが全店舗の10年分の販売記録をまとめて分析する。</li>
+<li><strong>データマート (data mart)</strong>：DWH から切り出した、特定の部門向けの小さな倉庫。</li>
+<li><strong>データレイク (data lake)</strong>：形式を問わず、元のままの形でため込んでおく大きな保管場所。使うときに加工する。</li>
+<li><strong>ETL（Extract, Transform, Load）</strong>：業務システムからデータを抽出し、形式を変換して、DWH に取り込むまでの流れ。</li>
+<li><strong>データマイニング (data mining)</strong>：大量のデータから、統計や AI を使って、それまで気付かなかった規則性を見つけること。「おむつを買う人はビールも一緒に買うことが多い」という例が有名です（アソシエーション分析，association analysis）。</li>
+<li><strong>OLAP（オラップ，Online Analytical Processing）</strong>：データを「立方体」（商品 × 地域 × 月）とみなし、切り口を変えたり細かく掘り下げたりして分析すること。これに対し、振込や注文といった日常の業務処理は OLTP（Online Transaction Processing，オンライントランザクション処理）といいます。</li>
+</ul>
+<p><strong>問われ方</strong>：科目A では、説明文が KVS / グラフ型 / DWH / データマイニングのどれに当たるかを問う問題がよく出ます。キーワードに注目しましょう。「キーと値の組」→ KVS、「ノードとエッジ」→ グラフ型、「時系列で蓄積、意思決定」→ DWH、「未知の規則性を発見」→ データマイニング。</p>
+<h2>6. 科目B：クイックソートとマージソート（高速な整列）</h2>
+<p><strong>なぜ学ぶのか</strong>：整列（ソート，sort）とは、データを大きさの順に並べることです。基本的なバブルソート（bubble sort）、選択ソート、挿入ソートは、およそ n² 回の比較が必要で、1万個のデータなら1億回になります。クイックソートとマージソートは「分割統治法」（divide and conquer）という考え方で、比較回数をおよそ n log n 回まで減らします。1万個なら十数万回で済みます。</p>
+<p><strong>分割統治法の身近な例</strong>：答案 1000 枚を点数順に並べるとします。1人で最初から並べると時間がかかります。そこで、まず2つの山に分け、それぞれを並べてから1つに合わせます。各山もさらに半分に分け、1枚になるまで繰り返します（1枚なら、もう並んでいるのと同じです）。</p>
+<h3>6.1 クイックソート（quicksort）</h3>
+<p><strong>手順</strong>：</p>
+<ol>
+<li>「基準値」（ピボット，pivot）を1つ選ぶ。たとえば先頭の要素。</li>
+<li>基準値より小さいものを左、基準値以上のものを右に集める。これを分割（partition）という。</li>
+<li>左側と右側に対して、それぞれもう一度クイックソートを行う（再帰）。</li>
+<li>左側 + 基準値 + 右側 とつなげば、整列が完成する。</li>
+</ol>
+<p><strong>例</strong>：[5, 3, 8, 1, 9, 2]。毎回、先頭の要素を基準値にします。</p>
+<ul>
+<li>基準値 5 → 左 [3, 1, 2]、右 [8, 9]</li>
+<li>左側の基準値 3 → 左 [1, 2]、右 []。続いて [1, 2] は、基準値 1 → 左 []、右 [2]</li>
+<li>右側の基準値 8 → 左 []、右 [9]</li>
+<li>つなぎ合わせる：[1, 2] + 3 → [1, 2, 3]、[1, 2, 3] + 5 + [8, 9] → [1, 2, 3, 5, 8, 9]</li>
+</ul>
+<p><strong>最悪の場合に遅くなる理由</strong>：もともと整列済みのデータ（[1, 2, 3, 4, 5]）で先頭を基準値にすると、左側は常に空になり、右側は1個しか減りません。分割が n 段まで深くなり、比較は約 n²/2 回になります。したがって、最悪の計算量は O(n²) です。</p>
+<h3>6.2 マージソート（merge sort）</h3>
+<p><strong>手順</strong>：</p>
+<ol>
+<li>配列を半分に分け、どの区間も要素が1個になるまで続ける。</li>
+<li>2つずつ「併合」（マージ，merge）する。どちらの区間も整列済みなので、先頭どうしを比べ、小さいほうを取り出して結果に加えていく。</li>
+<li>1つの区間になるまで、段階的に併合していく。</li>
+</ol>
+<p><strong>例</strong>：[5, 3, 8, 1, 9, 2, 7, 4]</p>
+<ul>
+<li>分割：[5, 3, 8, 1] [9, 2, 7, 4] → [5, 3] [8, 1] [9, 2] [7, 4] → 1個ずつの要素 8 個</li>
+<li>併合1回目：[3, 5] [1, 8] [2, 9] [4, 7]</li>
+<li>併合2回目：[1, 3, 5, 8] [2, 4, 7, 9]</li>
+<li>併合3回目：[1, 2, 3, 4, 5, 7, 8, 9]</li>
+</ul>
+<figure><svg viewBox="0 0 760 436" role="img" aria-label="半分ずつに分けて小さくし、2つずつ併合して整列済みの配列にする" font-size="13"><text x="24" y="30" font-size="15" font-weight="600" fill="var(--cds-text-primary)">半分ずつに分けて小さくし、2つずつ併合して整列済みの配列にする</text><g><line x1="445" y1="91" x2="295" y2="119" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="445" y1="91" x2="595" y2="119" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="295" y1="153" x2="220" y2="181" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="295" y1="153" x2="370" y2="181" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="595" y1="153" x2="520" y2="181" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="595" y1="153" x2="670" y2="181" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="220" y1="215" x2="220" y2="253" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="370" y1="215" x2="370" y2="253" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="520" y1="215" x2="520" y2="253" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="670" y1="215" x2="670" y2="253" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="220" y1="287" x2="295" y2="315" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="370" y1="287" x2="295" y2="315" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="520" y1="287" x2="595" y2="315" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="670" y1="287" x2="595" y2="315" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="295" y1="349" x2="445" y2="377" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="595" y1="349" x2="445" y2="377" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line></g><g><line x1="24" x2="736" y1="234" y2="234" stroke="var(--cds-chart-grid)" stroke-dasharray="4 4"></line></g><g><rect x="330" y="57" width="230" height="34" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="445" y="79" text-anchor="middle" fill="var(--cds-text-primary)">5  3  8  1  9  2  7  4</text></g><g><rect x="230" y="119" width="130" height="34" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></rect><rect x="530" y="119" width="130" height="34" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></rect><text x="295" y="141" text-anchor="middle" fill="var(--cds-text-primary)">5  3  8  1</text><text x="595" y="141" text-anchor="middle" fill="var(--cds-text-primary)">9  2  7  4</text></g><g><g><rect x="175" y="181" width="90" height="34" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></rect></g><g><rect x="325" y="181" width="90" height="34" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></rect></g><g><rect x="475" y="181" width="90" height="34" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></rect></g><g><rect x="625" y="181" width="90" height="34" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></rect></g><text x="220" y="203" text-anchor="middle" fill="var(--cds-text-primary)">5  3</text><text x="370" y="203" text-anchor="middle" fill="var(--cds-text-primary)">8  1</text><text x="520" y="203" text-anchor="middle" fill="var(--cds-text-primary)">9  2</text><text x="670" y="203" text-anchor="middle" fill="var(--cds-text-primary)">7  4</text></g><g><g><rect x="175" y="253" width="90" height="34" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect></g><g><rect x="325" y="253" width="90" height="34" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect></g><g><rect x="475" y="253" width="90" height="34" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect></g><g><rect x="625" y="253" width="90" height="34" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect></g><text x="220" y="275" text-anchor="middle" fill="var(--cds-text-primary)">3  5</text><text x="370" y="275" text-anchor="middle" fill="var(--cds-text-primary)">1  8</text><text x="520" y="275" text-anchor="middle" fill="var(--cds-text-primary)">2  9</text><text x="670" y="275" text-anchor="middle" fill="var(--cds-text-primary)">4  7</text></g><g><rect x="230" y="315" width="130" height="34" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="530" y="315" width="130" height="34" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="295" y="337" text-anchor="middle" fill="var(--cds-text-primary)">1  3  5  8</text><text x="595" y="337" text-anchor="middle" fill="var(--cds-text-primary)">2  4  7  9</text></g><g><rect x="330" y="377" width="230" height="34" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><text x="445" y="399" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">1  2  3  4  5  7  8  9</text></g><text x="24" y="79" font-size="12" fill="var(--cds-text-secondary)">元の配列</text><text x="24" y="141" font-size="12" fill="var(--cds-chart-categorical-2)">分割1回目</text><text x="24" y="203" font-size="12" fill="var(--cds-chart-categorical-2)">分割2回目</text><text x="24" y="275" font-size="12" fill="var(--cds-text-secondary)">併合1回目</text><text x="24" y="337" font-size="12" fill="var(--cds-text-secondary)">併合2回目</text><text x="24" y="399" font-size="12" font-weight="600" fill="var(--cds-text-primary)">併合3回目</text><text x="24" y="428" font-size="11.5" fill="var(--cds-text-secondary)">8 個のデータを log₂8 = 3 段に分割、併合の比較は1段につき約 n 回 → 全体で約 n log n 回</text></svg><figcaption>マージソート · データ 8 個、3 段に分割して 3 段で併合</figcaption></figure>
+<p>破線より上が「分割」、下が「併合」です。分割のときは比較も並べ替えもしません。実際に並べ替えているのは、すべて「併合」の部分です。</p>
+<p>[1, 3, 5, 8] と [2, 4, 7, 9] の併合：1 と 2 を比べて 1 を取る、3 と 2 を比べて 2 を取る、3 と 4 を比べて 3 を取る……。片方を取り終えたら、もう片方の残りをそのまま後ろにつなげます。</p>
+<h3>6.3 比較</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>クイックソート</th>
+<th>マージソート</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>平均計算量</td>
+<td>O(n log n)</td>
+<td>O(n log n)</td>
+</tr>
+<tr>
+<td>最悪計算量</td>
+<td>O(n²)（基準値が偏った場合）</td>
+<td>O(n log n)（常に半分に分けるため）</td>
+</tr>
+<tr>
+<td>追加のメモリ</td>
+<td>ほとんど不要（元の配列の中で交換する）</td>
+<td>元のデータと同じ大きさの作業領域が必要</td>
+</tr>
+<tr>
+<td>安定性（安定ソート，stable sort）</td>
+<td>安定ではない</td>
+<td>安定</td>
+</tr>
+<tr>
+<td>一言でいうと</td>
+<td>実際には最も速く、最もよく使われる</td>
+<td>最悪でも遅くならず、外部整列（メモリに入りきらない大きなデータの整列）に向く</td>
+</tr>
+</tbody></table>
+<p>「安定」とは、点数が同じ2人の前後関係が、整列後も元のまま変わらないことです。</p>
+<h3>6.4 FE の擬似言語で書くと</h3>
+<p>科目B の擬似言語では、配列の要素番号は 1 から始まります。まずマージソートの中心部分、整列済みの2つの配列 a と b を1つにまとめる処理を見ましょう。</p>
+<pre><code>○整数型の配列: merge(整数型の配列: a, 整数型の配列: b)
+  整数型の配列: c ← {}
+  整数型: i ← 1, j ← 1
+  while (i ≤ aの要素数 and j ≤ bの要素数)
+    if (a[i] ≤ b[j])
+      cの末尾に a[i] の値を追加する
+      i ← i + 1
+    else
+      cの末尾に b[j] の値を追加する
+      j ← j + 1
+    endif
+  endwhile
+  while (i ≤ aの要素数)      /* a に残った分をそのまま追加 */
+    cの末尾に a[i] の値を追加する
+    i ← i + 1
+  endwhile
+  while (j ≤ bの要素数)      /* b に残った分をそのまま追加 */
+    cの末尾に b[j] の値を追加する
+    j ← j + 1
+  endwhile
+  return c
+</code></pre>
+<p><code>a[i] ≤ b[j]</code> の「≤」に注目してください。等しいときに a を先に取るので、マージソートは安定になります。「&lt;」に変えると安定ではなくなります。科目B でよく空欄になる箇所です。</p>
+<p>クイックソート（読みやすいように、左右の入れ物として新しい配列を使っています）：</p>
+<pre><code>○整数型の配列: qsort(整数型の配列: data)
+  if (dataの要素数 ≤ 1)
+    return data
+  endif
+  整数型: pivot ← data[1]
+  整数型の配列: left ← {}, right ← {}
+  整数型: i
+  for (i を 2 から dataの要素数 まで 1 ずつ増やす)
+    if (data[i] &lt; pivot)
+      leftの末尾に data[i] の値を追加する
+    else
+      rightの末尾に data[i] の値を追加する
+    endif
+  endfor
+  return qsort(left), pivot, qsort(right) を順に連結した配列
+</code></pre>
+<p><strong>問われ方</strong>：科目B では、このような擬似言語のプログラムの1行（<code>a[i] ≤ b[j]</code> や <code>i ← i + 1</code> など）が空欄になっていて、当てはまるものを選びます。また、入力を与えて、2回目の分割後の配列や再帰呼出しの回数を問う問題もあります。問題文の小さな配列を使い、紙の上で1行ずつ変数を追いましょう（トレース，trace）。</p>
+<h2>7. 用語集（日本語・英語）</h2>
+<table>
+<thead>
+<tr>
+<th>用語</th>
+<th>読み方</th>
+<th>意味 / 英語</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>関係データベース</td>
+<td>かんけいデータベース</td>
+<td>データを表の形で管理するデータベース (relational database)</td>
+</tr>
+<tr>
+<td>射影 / 選択 / 結合</td>
+<td>しゃえい / せんたく / けつごう</td>
+<td>列を選ぶ / 行を選ぶ / 表をつなぐ (projection / selection / join)</td>
+</tr>
+<tr>
+<td>集約関数</td>
+<td>しゅうやくかんすう</td>
+<td>グループごとに値を1つ求める関数 (aggregate function)</td>
+</tr>
+<tr>
+<td>副問合せ</td>
+<td>ふくといあわせ</td>
+<td>SQL 文の中に入れた SELECT 文 (subquery)</td>
+</tr>
+<tr>
+<td>相関副問合せ</td>
+<td>そうかんふくといあわせ</td>
+<td>外側の行の値を使う副問合せ (correlated subquery)</td>
+</tr>
+<tr>
+<td>内部結合 / 外部結合</td>
+<td>ないぶけつごう / がいぶけつごう</td>
+<td>両方にある行だけ残す / 片方は全部残す (inner / outer join)</td>
+</tr>
+<tr>
+<td>トランザクション</td>
+<td>—</td>
+<td>ひとまとまりの操作 (transaction)</td>
+</tr>
+<tr>
+<td>コミット / ロールバック</td>
+<td>—</td>
+<td>確定する / 取り消す (commit / rollback)</td>
+</tr>
+<tr>
+<td>原子性・一貫性・独立性・耐久性</td>
+<td>げんしせい・いっかんせい・どくりつせい・たいきゅうせい</td>
+<td>ACID の4つの性質</td>
+</tr>
+<tr>
+<td>排他制御</td>
+<td>はいたせいぎょ</td>
+<td>同時に変更しても矛盾しないようにする仕組み (concurrency control)</td>
+</tr>
+<tr>
+<td>共有ロック / 専有ロック</td>
+<td>きょうゆう / せんゆう</td>
+<td>読むため / 書くためのロック (shared / exclusive lock)</td>
+</tr>
+<tr>
+<td>更新の喪失</td>
+<td>こうしんのそうしつ</td>
+<td>更新が上書きされて消えること (lost update)</td>
+</tr>
+<tr>
+<td>デッドロック</td>
+<td>—</td>
+<td>互いに待ち続けて進まない状態 (deadlock)</td>
+</tr>
+<tr>
+<td>2相ロック</td>
+<td>にそうロック</td>
+<td>かけるだけ、外すだけの2段階に分ける方式 (two-phase locking)</td>
+</tr>
+<tr>
+<td>直列化可能性</td>
+<td>ちょくれつかかのうせい</td>
+<td>順番に実行した場合と同じ結果になる性質 (serializability)</td>
+</tr>
+<tr>
+<td>楽観的ロック / 悲観的ロック</td>
+<td>らっかんてき / ひかんてき</td>
+<td>書く直前に確認する / 先にロックする (optimistic / pessimistic locking)</td>
+</tr>
+<tr>
+<td>障害回復</td>
+<td>しょうがいかいふく</td>
+<td>障害の後にデータを正しい状態に戻すこと (recovery)</td>
+</tr>
+<tr>
+<td>ログ / ジャーナル</td>
+<td>—</td>
+<td>変更の記録 (log / journal)</td>
+</tr>
+<tr>
+<td>更新前ログ / 更新後ログ</td>
+<td>こうしんまえ / こうしんご</td>
+<td>変更前の値 / 変更後の値 (before image / after image)</td>
+</tr>
+<tr>
+<td>チェックポイント</td>
+<td>—</td>
+<td>チェックポイント (checkpoint)</td>
+</tr>
+<tr>
+<td>ロールフォワード</td>
+<td>—</td>
+<td>更新後ログでやり直すこと (roll forward)</td>
+</tr>
+<tr>
+<td>システム障害 / 媒体障害</td>
+<td>— / ばいたいしょうがい</td>
+<td>停電や OS の異常停止 / ディスクの故障 (system failure / media failure)</td>
+</tr>
+<tr>
+<td>キーバリューストア</td>
+<td>—</td>
+<td>キーと値の組で保存する方式 (key-value store, KVS)</td>
+</tr>
+<tr>
+<td>ドキュメント型 / グラフ型</td>
+<td>—</td>
+<td>文書単位 / 点と線で保存する方式 (document / graph)</td>
+</tr>
+<tr>
+<td>結果整合性</td>
+<td>けっかせいごうせい</td>
+<td>しばらくすれば内容がそろう性質 (eventual consistency)</td>
+</tr>
+<tr>
+<td>スケールアウト</td>
+<td>—</td>
+<td>マシンの台数を増やして性能を上げること (scale-out)</td>
+</tr>
+<tr>
+<td>データウェアハウス</td>
+<td>—</td>
+<td>分析用に履歴を蓄積したデータの倉庫 (data warehouse)</td>
+</tr>
+<tr>
+<td>データマイニング</td>
+<td>—</td>
+<td>大量のデータから規則性を見つけること (data mining)</td>
+</tr>
+<tr>
+<td>整列</td>
+<td>せいれつ</td>
+<td>順番に並べ替えること (sort)</td>
+</tr>
+<tr>
+<td>分割統治法</td>
+<td>ぶんかつとうちほう</td>
+<td>分けて解いて、まとめる方法 (divide and conquer)</td>
+</tr>
+<tr>
+<td>ピボット</td>
+<td>—</td>
+<td>分割の基準値 (pivot)</td>
+</tr>
+<tr>
+<td>安定ソート</td>
+<td>あんていソート</td>
+<td>同じ値の順序が変わらない整列 (stable sort)</td>
+</tr>
+</tbody></table>
+<h2>8. 間違えやすい点</h2>
+<ol>
+<li><strong>WHERE に集約関数を書く</strong>：<code>WHERE AVG(給与) &gt; 30</code> は誤り。グループ化した後の条件は HAVING に書く。</li>
+<li><strong>COUNT(*) と COUNT(列)</strong>：前者はすべての行を数え、後者はその列が NULL の行を除く。結果が異なることがある。</li>
+<li><strong>共有ロックは「誰でも何でもできる」ではない</strong>：ほかの人ができるのは、共有ロックを重ねて読むことだけ。専有ロックをかけて書きたければ、待つ必要がある。</li>
+<li><strong>2相ロック ≠ デッドロックの防止</strong>：保証するのは直列化可能性で、デッドロックは起こり得る。</li>
+<li><strong>障害回復の問題で、チェックポイントより前にコミットしたトランザクション</strong>：何もしなくてよい。「ロールフォワード」を選ばないこと。</li>
+<li><strong>ログの取り違え</strong>：ロールバックは「更新前ログ」（変更前に戻す）、ロールフォワードは「更新後ログ」（変更後の状態にし直す）。</li>
+<li><strong>媒体障害ではチェックポイントを使わない</strong>：ディスク自体が壊れているので、「バックアップ + 更新後ログ」で回復する。</li>
+<li><strong>クイックソートは常に最速とは限らない</strong>：最悪は O(n²) で、安定でもない。マージソートは最悪でも O(n log n) だが、追加のメモリが要る。</li>
+<li><strong>データウェアハウスは「大きな業務データベース」ではない</strong>：DWH は分析用で、履歴を残し、基本的に追加だけを行う。日常の振込や注文は OLTP。</li>
+</ol>
+<h2>9. 混同しやすい用語の早見表</h2>
+<table>
+<thead>
+<tr>
+<th>混同しやすい用語</th>
+<th>違い</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>WHERE vs HAVING</td>
+<td>WHERE はグループ化の前に行を絞る。HAVING はグループ化の後にグループを絞り、集約関数も使える</td>
+</tr>
+<tr>
+<td>射影 vs 選択</td>
+<td>射影は列を取り出す（SELECT 列名）。選択は行を取り出す（WHERE）</td>
+</tr>
+<tr>
+<td>内部結合 vs 外部結合</td>
+<td>内部：両方に対応する行だけ残す。外部：片方はすべて残し、対応がなければ NULL で埋める</td>
+</tr>
+<tr>
+<td>一貫性 vs 独立性</td>
+<td>一貫性：データが決まりに反しない。独立性：同時に動くトランザクションが影響し合わない</td>
+</tr>
+<tr>
+<td>共有ロック vs 専有ロック</td>
+<td>共有 = 読むためのロックで、読む者どうしは両立する。専有 = 書くためのロックで、独り占めする</td>
+</tr>
+<tr>
+<td>デッドロック vs 更新の喪失</td>
+<td>デッドロック：互いに待って動けない（ロックが絡み合う）。更新の喪失：結果が上書きされる（ロックがない）</td>
+</tr>
+<tr>
+<td>ロールバック vs ロールフォワード</td>
+<td>未コミット → 更新前ログで取り消す。コミット済み → 更新後ログでやり直す</td>
+</tr>
+<tr>
+<td>システム障害 vs 媒体障害</td>
+<td>システム障害：チェックポイントを起点にロールフォワードとロールバック。媒体障害：バックアップ + ロールフォワード</td>
+</tr>
+<tr>
+<td>ACID vs BASE</td>
+<td>ACID は厳密な一貫性（関係データベース）。BASE は結果整合性（多くの NoSQL）</td>
+</tr>
+<tr>
+<td>DWH vs データマート vs データレイク</td>
+<td>DWH は全社の分析用。データマートは部門向けの切り出し。データレイクは生データをまずそのまま保存</td>
+</tr>
+<tr>
+<td>OLTP vs OLAP</td>
+<td>OLTP は日常の業務処理。OLAP は多次元の分析</td>
+</tr>
+<tr>
+<td>クイックソート vs マージソート</td>
+<td>クイック：基準値で分割してから再帰、最悪 n²、安定ではない。マージ：半分に分けてから併合、常に n log n、安定</td>
+</tr>
+</tbody></table>
+</body></html>

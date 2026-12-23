@@ -1,0 +1,706 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>データ構造・ハッシュ・二分探索木・オブジェクト指向・UML</title>
+<link rel="stylesheet" href="../../../../assets/katex/katex.min.css">
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--muted:#666;--bd:#ccc;--code:#f4f4f4;--acc:#2b6cb0;
+--cds-text-primary:#1a1a1a;--cds-text-secondary:#666;--cds-chart-axis:#777;--cds-chart-grid:#e2e2e2;--cds-chart-categorical-1:#2b6cb0;--cds-chart-categorical-2:#c05621;--cds-chart-categorical-3:#2f855a;--cds-chart-status-critical:#c53030;--cds-chart-status-good:#2f855a;--cds-chart-reference-tint:#f2f4f7}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1b1b;--fg:#eee;--muted:#aaa;--bd:#555;--code:#262626;--acc:#63b3ed;
+--cds-text-primary:#eee;--cds-text-secondary:#aaa;--cds-chart-axis:#999;--cds-chart-grid:#3a3a3a;--cds-chart-categorical-1:#63b3ed;--cds-chart-categorical-2:#f6ad55;--cds-chart-categorical-3:#68d391;--cds-chart-status-critical:#fc8181;--cds-chart-status-good:#68d391;--cds-chart-reference-tint:#252a31}}
+html{background:var(--bg)}body{font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI",Meiryo,"Noto Sans JP",sans-serif;max-width:780px;margin:0 auto;padding:16px;line-height:1.7;color:var(--fg);background:var(--bg)}
+a{color:var(--acc)}h1{font-size:1.5em;line-height:1.35}h2{margin-top:1.8em;border-bottom:1px solid var(--bd);padding-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:10px 0;display:block;overflow-x:auto}td,th{border:1px solid var(--bd);padding:6px 8px;text-align:left;font-size:14px;vertical-align:top}th{background:var(--code)}
+pre{background:var(--code);padding:10px;border-radius:8px;overflow:auto;font-size:13px}code{font-family:ui-monospace,Menlo,Consolas,monospace}
+figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{font-size:12px;color:var(--muted);text-align:center}
+.top{font-size:13px;color:var(--muted)}.math{overflow-x:auto;padding:6px 0}
+</style></head><body>
+<p class="top"><a href="../../../../index.html">← 目次</a> · <a href="../../../../quiz/2026-12-06.html">問題を解く（暗記カード・週間テスト）</a></p>
+<h1>データ構造・ハッシュ・二分探索木・オブジェクト指向・UML</h1>
+<p>アルゴリズムとプログラミングのうち、データ構造とオブジェクト指向・UML を扱います。出題範囲に含まれるハッシュ法と二分探索木も取り上げます。まずここを読んでから、暗記カードとテストに進んでください。カタカナの用語には英語の原語を添えてあります。</p>
+<h2>核になる暗記事項（まずここから）</h2>
+<p>ここで学ぶのは「データをどう並べるか」と「プログラムをどう組み立てるか」です。データ構造は読み書きの速さを左右し、オブジェクト指向と UML は、コードや設計の分担のしかたと図での表し方を決めます。</p>
+<ul>
+<li><strong>スタック (stack) = 後入れ先出し LIFO</strong>（積み重ねた皿）、<strong>キュー (queue) = 先入れ先出し FIFO</strong>（順番待ちの列）。push/pop はスタック、enqueue/dequeue はキュー。</li>
+<li><strong>二分探索木 (binary search tree)</strong>：左 &lt; 根 &lt; 右。<strong>中順（間順）走査</strong>をすると、小さい順に並ぶ。</li>
+<li><strong>ヒープ (heap)</strong>：親 ≥ 子（または 親 ≤ 子）で、根が最大値（最小値）になる。配列に入れると、添字 i の子は 2i と 2i+1（1 から数える場合）。</li>
+<li><strong>ハッシュ (hash)</strong>：「余り」などから格納場所を直接計算する。探索は平均 O(1)。異なるデータが同じ場所になることを<strong>衝突 (collision)</strong>、そのデータどうしを<strong>シノニム (synonym)</strong>という。</li>
+<li>オブジェクト指向の3本柱：<strong>カプセル化 (encapsulation)</strong>・<strong>継承 (inheritance)</strong>・<strong>ポリモーフィズム (polymorphism，多態性)</strong>。</li>
+<li>UML：<strong>クラス図</strong>は静的な構造、<strong>シーケンス図 (sequence diagram)</strong> は時間順のメッセージのやり取り、<strong>ユースケース図 (use case diagram)</strong> は誰がシステムで何をするか、<strong>アクティビティ図 (activity diagram)</strong> は処理の流れ、<strong>ステートマシン図 (state machine diagram)</strong> は状態の変化を表す。</li>
+</ul>
+<div class="math"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>子の位置（1始まり）</mtext><mo>:</mo><mn>2</mn><mi>i</mi><mo separator="true">,</mo><mtext> </mtext><mn>2</mn><mi>i</mi><mo>+</mo><mn>1</mn><mspace width="2em"/><mtext>親</mtext><mo>:</mo><mo stretchy="false">⌊</mo><mi>i</mi><mi mathvariant="normal">/</mi><mn>2</mn><mo stretchy="false">⌋</mo></mrow><annotation encoding="application/x-tex">\text{子の位置（1始まり）}: 2i,\ 2i+1 \qquad \text{親}: \lfloor i/2 \rfloor</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">子の位置（</span><span class="mord">1</span><span class="mord cjk_fallback">始まり）</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord">2</span><span class="mord mathnormal">i</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:2em;"></span><span class="mord text"><span class="mord cjk_fallback">親</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">⌊</span><span class="mord mathnormal">i</span><span class="mord">/2</span><span class="mclose">⌋</span></span></span></span></span></div>
+<div class="math"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>ハッシュ値</mtext><mo>=</mo><mtext>キー</mtext><mtext> </mtext><mo lspace="0.22em" rspace="0.22em"><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi></mrow></mo><mtext> </mtext><mtext>表の大きさ</mtext></mrow><annotation encoding="application/x-tex">\text{ハッシュ値} = \text{キー} \bmod \text{表の大きさ}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">ハッシュ値</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord text"><span class="mord cjk_fallback">キー</span></span><span class="mspace" style="margin-right:0.0556em;"></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin"><span class="mord"><span class="mord mathrm">mod</span></span></span><span class="mspace" style="margin-right:0.0556em;"></span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">表の大きさ</span></span></span></span></span></span></div>
+<h2>1 データ構造の入門：配列・リスト・スタック・キュー</h2>
+<p><strong>データ構造とは</strong>：プログラムのデータはメモリに置きます。その「並べ方」がデータ構造です。並べ方が違えば、探す・追加する・削除する速さも変わります。服の収納でいえば、番号付きの棚に入れる（3番目の棚はすぐ開けられる）か、ハンガーを連ねて掛ける（途中に1着足しやすい）かの違いで、それぞれに長所があります。</p>
+<h3>1.1 配列 (array)：番号の付いた箱の列</h3>
+<ul>
+<li><strong>どんなものか</strong>：同じ大きさの箱が連続して並んだもの。箱には番号（添字 (index)）が付いている。</li>
+<li><strong>どんな問題を解決するか</strong>：番号が分かれば直接その場所を読める。i 番目の要素を取り出すのは O(1)。</li>
+<li><strong>短所</strong>：途中に追加・削除すると、後ろの要素をすべて1つずつずらす必要があり、O(n)。大きさは、ふつう前もって決めておく。</li>
+<li>身近な例：映画館の座席です。「7番の席」にはまっすぐ行けます。しかし、3番と4番の間に席を1つ増やすと、それより後ろの人は全員ずれなければなりません。</li>
+</ul>
+<figure><svg viewBox="0 0 760 272" role="img" aria-label="配列は番号で直接読めるが、途中に挿入すると後ろを全部ずらす" font-size="14"><defs><marker id="arr-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-categorical-2)"></path></marker></defs><text x="24" y="28" font-size="15" font-weight="600" fill="var(--cds-text-primary)">配列：番号を指定すれば一度で読めるが、途中への挿入は後ろを全部ずらす</text><g><text x="24" y="107" font-size="13" font-weight="600" fill="var(--cds-text-primary)">4番目を読む</text><text x="156" y="76" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">1</text><text x="236" y="76" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">2</text><text x="316" y="76" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">3</text><text x="396" y="76" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">4</text><text x="476" y="76" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">5</text><text x="556" y="76" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">6</text><text x="120" y="58" font-size="11.5" fill="var(--cds-text-secondary)">添字 (index)</text><rect x="120" y="84" width="72" height="44" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="200" y="84" width="72" height="44" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="280" y="84" width="72" height="44" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="360" y="84" width="72" height="44" rx="6" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><rect x="440" y="84" width="72" height="44" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="520" y="84" width="72" height="44" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="156" y="111" text-anchor="middle" fill="var(--cds-text-primary)">A</text><text x="236" y="111" text-anchor="middle" fill="var(--cds-text-primary)">B</text><text x="316" y="111" text-anchor="middle" fill="var(--cds-text-primary)">C</text><text x="396" y="111" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">D</text><text x="476" y="111" text-anchor="middle" fill="var(--cds-text-primary)">E</text><text x="556" y="111" text-anchor="middle" fill="var(--cds-text-secondary)">空き</text><text x="644" y="104" font-size="11.5" fill="var(--cds-text-primary)">直接 D を取り出す</text><text x="644" y="120" font-size="11.5" fill="var(--cds-text-secondary)">O(1)</text></g><g><text x="24" y="227" font-size="13" font-weight="600" fill="var(--cds-text-primary)">3 と 4 の間に</text><text x="24" y="245" font-size="13" font-weight="600" fill="var(--cds-text-primary)">X を挿入</text><g fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"><path d="M396 140C396 170 476 170 476 198" marker-end="url(#arr-arrow)"></path><path d="M476 140C476 170 556 170 556 198" marker-end="url(#arr-arrow)"></path></g><text x="590" y="170" font-size="11.5" fill="var(--cds-text-secondary)">D と E を1つずつ後ろへ</text><rect x="120" y="204" width="72" height="44" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="200" y="204" width="72" height="44" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="280" y="204" width="72" height="44" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="360" y="204" width="72" height="44" rx="6" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><rect x="440" y="204" width="72" height="44" rx="6" fill="var(--cds-chart-categorical-2)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-2)" stroke-width="2"></rect><rect x="520" y="204" width="72" height="44" rx="6" fill="var(--cds-chart-categorical-2)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-2)" stroke-width="2"></rect><text x="156" y="231" text-anchor="middle" fill="var(--cds-text-primary)">A</text><text x="236" y="231" text-anchor="middle" fill="var(--cds-text-primary)">B</text><text x="316" y="231" text-anchor="middle" fill="var(--cds-text-primary)">C</text><text x="396" y="231" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">X</text><text x="476" y="231" text-anchor="middle" fill="var(--cds-text-primary)">D</text><text x="556" y="231" text-anchor="middle" fill="var(--cds-text-primary)">E</text><text x="644" y="224" font-size="11.5" fill="var(--cds-text-primary)">要素が多いほど大変</text><text x="644" y="240" font-size="11.5" fill="var(--cds-text-secondary)">O(n)</text></g></svg><figcaption>配列 · 読むのは速いが、挿入ではずらす</figcaption></figure>
+<h3>1.2 リスト (list / 連結リスト linked list)：「ポインタ」でつなぐ</h3>
+<ul>
+<li><strong>どんなものか</strong>：各要素（節点）が、データのほかに「次がどこにあるか」を示す<strong>ポインタ (pointer)</strong> を持つ。要素はメモリ上でばらばらに置いてよい。</li>
+<li><strong>どんな問題を解決するか</strong>：追加や削除はポインタを書き換えるだけで、データをずらさなくて済む（場所が分かっていれば O(1)）。</li>
+<li><strong>短所</strong>：番号で直接読むことができず、先頭から1つずつたどるので O(n)。</li>
+<li>種類：<strong>単方向リスト</strong>（「次」のポインタだけ）、<strong>双方向リスト</strong>（「前」のポインタもあり、戻れる）、<strong>循環リスト (circular list)</strong>（最後の要素が先頭を指す）。</li>
+<li>身近な例：宝探しゲームです。紙に「次の紙はどこにあるか」が書かれています。新しい紙を途中に加えるには、1つ前の紙に書かれた場所を直すだけで済みます。</li>
+</ul>
+<figure><svg viewBox="0 0 760 296" role="img" aria-label="連結リストはポインタでつながり、挿入はポインタを付け替えるだけ" font-size="14"><defs><marker id="ll-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker><marker id="ll-arrow-hot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-categorical-2)"></path></marker></defs><text x="24" y="28" font-size="15" font-weight="600" fill="var(--cds-text-primary)">連結リスト：節点が「次の場所」を持ち、挿入はポインタを変えるだけ</text><g><text x="24" y="105" font-size="13" font-weight="600" fill="var(--cds-text-primary)">元の状態</text><text x="120" y="74" font-size="11.5" fill="var(--cds-text-secondary)">先頭 (head)</text><g><rect x="120" y="80" width="96" height="40" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><line x1="180" y1="80" x2="180" y2="120" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><circle cx="198" cy="100" r="3.5" fill="var(--cds-chart-axis)"></circle></g><g><rect x="260" y="80" width="96" height="40" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><line x1="320" y1="80" x2="320" y2="120" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><circle cx="338" cy="100" r="3.5" fill="var(--cds-chart-axis)"></circle></g><g><rect x="400" y="80" width="96" height="40" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><line x1="460" y1="80" x2="460" y2="120" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><circle cx="478" cy="100" r="3.5" fill="var(--cds-chart-axis)"></circle></g><text x="150" y="105" text-anchor="middle" fill="var(--cds-text-primary)">A</text><text x="290" y="105" text-anchor="middle" fill="var(--cds-text-primary)">B</text><text x="430" y="105" text-anchor="middle" fill="var(--cds-text-primary)">C</text><path d="M198 100H258" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25" marker-end="url(#ll-arrow)"></path><path d="M338 100H398" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25" marker-end="url(#ll-arrow)"></path><path d="M478 100H530" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25" marker-end="url(#ll-arrow)"></path><text x="536" y="105" font-size="12" fill="var(--cds-text-secondary)">null（終わり）</text><text x="150" y="140" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">データ</text><text x="180" y="140" font-size="11.5" fill="var(--cds-text-secondary)">ポインタ (pointer)</text></g><g><text x="24" y="225" font-size="13" font-weight="600" fill="var(--cds-text-primary)">A と B の間に</text><text x="24" y="243" font-size="13" font-weight="600" fill="var(--cds-text-primary)">X を挿入</text><g><rect x="120" y="210" width="96" height="40" rx="6" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><line x1="180" y1="210" x2="180" y2="250" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25"></line><circle cx="198" cy="230" r="3.5" fill="var(--cds-chart-categorical-1)"></circle></g><g><rect x="260" y="210" width="96" height="40" rx="6" fill="var(--cds-chart-categorical-2)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-2)" stroke-width="2"></rect><line x1="320" y1="210" x2="320" y2="250" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></line><circle cx="338" cy="230" r="3.5" fill="var(--cds-chart-categorical-2)"></circle></g><g><rect x="400" y="210" width="96" height="40" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><line x1="460" y1="210" x2="460" y2="250" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><circle cx="478" cy="230" r="3.5" fill="var(--cds-chart-axis)"></circle></g><g><rect x="540" y="210" width="96" height="40" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><line x1="600" y1="210" x2="600" y2="250" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><circle cx="618" cy="230" r="3.5" fill="var(--cds-chart-axis)"></circle></g><text x="150" y="235" text-anchor="middle" fill="var(--cds-text-primary)">A</text><text x="290" y="235" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">X</text><text x="430" y="235" text-anchor="middle" fill="var(--cds-text-primary)">B</text><text x="570" y="235" text-anchor="middle" fill="var(--cds-text-primary)">C</text><path d="M198 230H258" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="2" marker-end="url(#ll-arrow-hot)"></path><path d="M338 230H398" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="2" marker-end="url(#ll-arrow-hot)"></path><path d="M478 230H538" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25" marker-end="url(#ll-arrow)"></path><path d="M618 230H668" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25" marker-end="url(#ll-arrow)"></path><text x="674" y="235" font-size="12" fill="var(--cds-text-secondary)">null</text><text x="228" y="202" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">① A の指す先を X に</text><text x="368" y="202" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">② X が B を指す</text><text x="120" y="278" font-size="11.5" fill="var(--cds-text-secondary)">B と C は動かさず、ポインタを2つ変えるだけ → O(1)（ただし A を探すのに O(n)）</text></g></svg><figcaption>連結リスト · 挿入はポインタの変更だけ</figcaption></figure>
+<h3>1.3 スタック (stack)：後入れ先出し LIFO</h3>
+<ul>
+<li><strong>どんなものか</strong>：「一番上」だけで出し入れする構造。入れることを<strong>プッシュ (push)</strong>、取り出すことを<strong>ポップ (pop)</strong> という。</li>
+<li><strong>LIFO</strong> = Last In, First Out。最後に入れたものが最初に出てくる。</li>
+<li><strong>使いみち</strong>：関数の呼出し（再帰で「どこへ戻るか」を覚えておくのもスタック）、ブラウザの「戻る」ボタン、操作の取消し (undo)、逆ポーランド記法の計算。</li>
+<li>身近な例：積み重ねた皿は、一番上からしか取れず、一番上にしか置けません。</li>
+</ul>
+<h3>1.4 キュー (queue / 待ち行列)：先入れ先出し FIFO</h3>
+<ul>
+<li><strong>どんなものか</strong>：「末尾」に入れて「先頭」から取り出す構造。入れることを<strong>エンキュー (enqueue)</strong>、取り出すことを<strong>デキュー (dequeue)</strong> という。</li>
+<li><strong>FIFO</strong> = First In, First Out。先に来たものから処理する。</li>
+<li><strong>使いみち</strong>：印刷の順番待ち、CPU の処理待ち、キーボード入力のバッファ。</li>
+<li>身近な例：スーパーのレジに並ぶ列。</li>
+</ul>
+<figure><svg viewBox="0 0 760 340" role="img" aria-label="キューは末尾に入れて先頭から出す" font-size="14"><defs><marker id="q-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-categorical-2)"></path></marker></defs><text x="24" y="28" font-size="15" font-weight="600" fill="var(--cds-text-primary)">キュー：末尾に入れて先頭から出す。先に来たものが先に出る</text><g><text x="24" y="88" font-size="13" font-weight="600" fill="var(--cds-text-primary)">① enqueue</text><text x="24" y="106" font-size="13" font-weight="600" fill="var(--cds-text-primary)">A、B、C</text><g><rect x="200" y="76" width="64" height="40" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="272" y="76" width="64" height="40" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="344" y="76" width="64" height="40" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="416" y="76" width="64" height="40" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="488" y="76" width="64" height="40" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect></g><rect x="200" y="76" width="64" height="40" rx="6" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><rect x="344" y="76" width="64" height="40" rx="6" fill="var(--cds-chart-categorical-2)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-2)" stroke-width="2"></rect><text x="232" y="101" text-anchor="middle" fill="var(--cds-text-primary)">A</text><text x="304" y="101" text-anchor="middle" fill="var(--cds-text-primary)">B</text><text x="376" y="101" text-anchor="middle" fill="var(--cds-text-primary)">C</text><text x="232" y="68" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">先頭 (head)</text><text x="376" y="68" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">末尾 (tail)</text><text x="584" y="101" font-size="11.5" fill="var(--cds-text-secondary)">到着した順に後ろに並ぶ</text></g><g><text x="24" y="188" font-size="13" font-weight="600" fill="var(--cds-text-primary)">② dequeue</text><g><rect x="200" y="170" width="64" height="40" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="272" y="170" width="64" height="40" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="344" y="170" width="64" height="40" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="416" y="170" width="64" height="40" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="488" y="170" width="64" height="40" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect></g><rect x="272" y="170" width="64" height="40" rx="6" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><rect x="344" y="170" width="64" height="40" rx="6" fill="var(--cds-chart-categorical-2)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-2)" stroke-width="2"></rect><text x="304" y="195" text-anchor="middle" fill="var(--cds-text-primary)">B</text><text x="376" y="195" text-anchor="middle" fill="var(--cds-text-primary)">C</text><path d="M216 190H150" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5" marker-end="url(#q-arrow)"></path><text x="140" y="222" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">A が出る</text><text x="304" y="162" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">先頭は B に移る</text><text x="584" y="195" font-size="11.5" fill="var(--cds-text-secondary)">最初に来た A が最初に出る</text></g><g><text x="24" y="282" font-size="13" font-weight="600" fill="var(--cds-text-primary)">③ enqueue D</text><g><rect x="200" y="264" width="64" height="40" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="272" y="264" width="64" height="40" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="344" y="264" width="64" height="40" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="416" y="264" width="64" height="40" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="488" y="264" width="64" height="40" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect></g><rect x="272" y="264" width="64" height="40" rx="6" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><rect x="416" y="264" width="64" height="40" rx="6" fill="var(--cds-chart-categorical-2)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-2)" stroke-width="2"></rect><text x="304" y="289" text-anchor="middle" fill="var(--cds-text-primary)">B</text><text x="376" y="289" text-anchor="middle" fill="var(--cds-text-primary)">C</text><text x="448" y="289" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">D</text><path d="M560 284H518" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5" marker-end="url(#q-arrow)"></path><text x="448" y="256" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">末尾は D に移る</text><text x="584" y="289" font-size="11.5" fill="var(--cds-text-secondary)">新しく来たものは最後尾へ</text><text x="200" y="326" font-size="11.5" fill="var(--cds-text-secondary)">青枠 = 先頭（次に取り出す）、オレンジ枠 = 末尾（最後に入れた）</text></g></svg><figcaption>キュー · enqueue と dequeue の流れ</figcaption></figure>
+<p><strong>一言で比べると</strong>：「番号ですぐ読みたい」なら配列、「追加や削除が多い」ならリスト、「最後に入れたものから使う」ならスタック、「来た順に処理する」ならキュー。</p>
+<figure><svg viewBox="0 0 760 300" role="img" aria-label="スタックは最後に入れたものが先に出る、キューは最初に入れたものが先に出る" font-size="13"><defs><marker id="sq-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker></defs><text x="24" y="28" font-size="15" font-weight="600" fill="var(--cds-text-primary)">スタック：最後に入れたものが先に出る。キュー：最初に入れたものが先に出る</text><g><path d="M92 100V234H248V100" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></path><rect x="100" y="190" width="140" height="36" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="100" y="150" width="140" height="36" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="100" y="110" width="140" height="36" rx="6" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><text x="170" y="212" text-anchor="middle" fill="var(--cds-text-primary)">1（最初に入れた）</text><text x="170" y="172" text-anchor="middle" fill="var(--cds-text-primary)">2</text><text x="170" y="132" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">3（最後に入れた）</text><path d="M130 62V100" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25" marker-end="url(#sq-arrow)"></path><path d="M210 100V62" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25" marker-end="url(#sq-arrow)"></path><text x="130" y="54" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">push 入れる</text><text x="210" y="54" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">pop 取り出す</text><text x="170" y="258" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">スタック (stack)：LIFO</text><text x="170" y="278" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">上からだけ出し入れ。3 が最初に出る</text></g><g><path d="M424 136H620M424 184H620" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></path><rect x="430" y="142" width="56" height="36" rx="6" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><rect x="494" y="142" width="56" height="36" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="558" y="142" width="56" height="36" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="458" y="164" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">1</text><text x="522" y="164" text-anchor="middle" fill="var(--cds-text-primary)">2</text><text x="586" y="164" text-anchor="middle" fill="var(--cds-text-primary)">3</text><path d="M710 160H626" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25" marker-end="url(#sq-arrow)"></path><path d="M424 160H352" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25" marker-end="url(#sq-arrow)"></path><text x="668" y="148" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">enqueue</text><text x="668" y="200" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">末尾に入れる</text><text x="388" y="148" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">dequeue</text><text x="388" y="200" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">先頭から出す</text><text x="522" y="258" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">キュー (queue)：FIFO</text><text x="522" y="278" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">順番待ちの列と同じ。1 が最初に出る</text></g></svg><figcaption>スタックとキュー · 出入口の位置の違い</figcaption></figure>
+<p>スタックは入口と出口が同じ（一番上）なので、最後に入れたものが最初に出ます。キューは入口が末尾、出口が先頭なので、先に来たものが先に出ます。</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>配列</th>
+<th>連結リスト</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>i 番目を読む</td>
+<td>O(1) 直接読める</td>
+<td>O(n) 先頭からたどる</td>
+</tr>
+<tr>
+<td>途中への追加・削除</td>
+<td>O(n) データをずらす</td>
+<td>O(1) ポインタを変える（場所が分かった後）</td>
+</tr>
+<tr>
+<td>メモリ</td>
+<td>連続</td>
+<td>ばらばらでよいが、ポインタの分だけ余分に使う</td>
+</tr>
+</tbody></table>
+<h2>2 木：二分木・二分探索木・ヒープ</h2>
+<p><strong>木構造 (tree structure) とは</strong>：家系図や会社の組織図のように、1つの「祖先」から下へ枝分かれする構造です。一番上を<strong>根 (root，ルート)</strong>、下につながるものを<strong>子 (child)</strong>、その上を<strong>親 (parent)</strong>、子のない末端を<strong>葉 (leaf，リーフ)</strong> といいます。根から下へ数えた段数を<strong>深さ (depth)</strong> または<strong>高さ (height)</strong> といいます。</p>
+<p><strong>どんな問題を解決するか</strong>：配列やリストは「1本の線」なので、最悪の場合は最初から最後まで見なければなりません。木では1段下りるたびに多くの候補を除けるので、ずっと速く探せます。</p>
+<h3>2.1 二分木 (binary tree)</h3>
+<p>どの節点も<strong>子は最大2つ</strong>（左の子・右の子）。</p>
+<ul>
+<li><strong>完全二分木 (complete binary tree)</strong>：上から下、左から右へ順に詰めた木。空いていてよいのは最後の段の右側だけ。</li>
+<li>すべて埋まった二分木が k 段なら、節点は最大 2^k − 1 個。逆に、節点が n 個の完全二分木の高さは約 log₂n。</li>
+</ul>
+<h3>2.2 二分探索木 (binary search tree, BST)</h3>
+<ul>
+<li><strong>決まり</strong>：どの節点でも、<strong>左の部分木はすべて自分より小さく、右の部分木はすべて自分より大きい</strong>。</li>
+<li><strong>どんな問題を解決するか</strong>：「数当てゲーム」と同じです。根より小さければ左、大きければ右へ進むと、1回ごとに半分を除けます。木のバランスがよければ探索は O(log n) です。しかし、小さい順にデータを追加すると1本の線のように偏り（リストと同じ形）、最悪 O(n) になります。</li>
+<li><strong>追加</strong>：探索と同じ道をたどり、空いている場所に着いたら置く。</li>
+<li><strong>削除</strong>（出題されたことがある）：① 葉ならそのまま消す。② 子が1つなら、その子を引き上げる。③ 子が2つなら、<strong>左の部分木の最大値</strong>か<strong>右の部分木の最小値</strong>で置き換える。</li>
+<li>身近な例：辞書を引くときは、まず真ん中を開きます。探す語より後ろの語が出てきたら前へ、前の語なら後ろへめくります。</li>
+</ul>
+<p><strong>例</strong>：50, 30, 70, 20, 40, 60, 80 の順に追加すると、下の図の木になります。60 を探すと、60&gt;50 なので右 → 60&lt;70 なので左 → 見つかり、比較は3回だけです。</p>
+<figure><svg viewBox="0 0 760 336" role="img" aria-label="二分探索木では小さければ左、大きければ右へ進む" font-size="14"><text x="24" y="28" font-size="15" font-weight="600" fill="var(--cds-text-primary)">根より小さければ左、大きければ右：60 は3回の比較で見つかる</text><g><line x1="360.5882352941176" y1="96.3529411764706" x2="249.41176470588235" y2="155.64705882352942" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="399.4117647058824" y1="96.3529411764706" x2="510.5882352941176" y2="155.64705882352942" stroke="var(--cds-chart-categorical-1)" stroke-width="2.5"></line><line x1="214.95329516461075" y1="182.04981849108188" x2="170.04670483538925" y2="229.95018150891812" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="245.04670483538925" y1="182.04981849108188" x2="289.9532951646107" y2="229.95018150891812" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="514.9532951646107" y1="182.04981849108188" x2="470.0467048353893" y2="229.95018150891812" stroke="var(--cds-chart-categorical-1)" stroke-width="2.5"></line><line x1="545.0467048353893" y1="182.04981849108188" x2="589.9532951646107" y2="229.95018150891812" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line></g><g><circle cx="380" cy="86" r="22" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></circle><circle cx="230" cy="166" r="22" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></circle><circle cx="530" cy="166" r="22" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></circle><circle cx="155" cy="246" r="22" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></circle><circle cx="305" cy="246" r="22" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></circle><circle cx="455" cy="246" r="22" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></circle><circle cx="605" cy="246" r="22" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></circle><text x="380" y="91" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">50</text><text x="230" y="171" text-anchor="middle" fill="var(--cds-text-primary)">30</text><text x="530" y="171" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">70</text><text x="155" y="251" text-anchor="middle" fill="var(--cds-text-primary)">20</text><text x="305" y="251" text-anchor="middle" fill="var(--cds-text-primary)">40</text><text x="455" y="251" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">60</text><text x="605" y="251" text-anchor="middle" fill="var(--cds-text-primary)">80</text></g><text x="420" y="70" font-size="11.5" fill="var(--cds-text-secondary)">根 (root)</text><text x="470" y="118" font-size="11.5" fill="var(--cds-text-secondary)">60 &gt; 50 → 右</text><text x="420" y="204" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">60 &lt; 70 → 左</text><text x="120" y="120" font-size="11.5" fill="var(--cds-text-secondary)">左の部分木はすべて &lt; 50</text><text x="584" y="120" font-size="11.5" fill="var(--cds-text-secondary)">右の部分木はすべて &gt; 50</text><text x="380" y="290" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">一番下の段は子がない = 葉 (leaf)</text><text x="380" y="316" text-anchor="middle" fill="var(--cds-text-primary)">中順（左→根→右）：20 30 40 50 60 70 80、ちょうど小さい順</text></svg><figcaption>二分探索木 · 50, 30, 70, 20, 40, 60, 80 の順に追加</figcaption></figure>
+<p>青は 60 を探した道筋です。1回ごとに片側だけへ進み、もう半分はまったく見なくて済みます。</p>
+<h3>2.3 木の走査 (traversal)：すべての節点をどの順番で見るか</h3>
+<p>今いる節点を「根」とします。根をいつ見るかによって、3種類に分かれます。</p>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>順番</th>
+<th>上の木での結果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>前順（行きがけ順 pre-order）</td>
+<td>根 → 左 → 右</td>
+<td>50, 30, 20, 40, 70, 60, 80</td>
+</tr>
+<tr>
+<td>中順（通りがけ順 in-order）</td>
+<td>左 → 根 → 右</td>
+<td>20, 30, 40, 50, 60, 70, 80</td>
+</tr>
+<tr>
+<td>後順（帰りがけ順 post-order）</td>
+<td>左 → 右 → 根</td>
+<td>20, 40, 30, 60, 80, 70, 50</td>
+</tr>
+</tbody></table>
+<p>覚え方：「前・中・後」は、<strong>根</strong>を見るのが何番目かを表します。二分探索木を中順でたどると、必ず小さい順に並びます。</p>
+<figure><svg viewBox="0 0 760 296" role="img" aria-label="同じ木でも、根を見るタイミングで走査順が変わる" font-size="12"><text x="24" y="26" font-size="15" font-weight="600" fill="var(--cds-text-primary)">同じ木でも、根をいつ見るかで順番が変わる（青い数字 = 何番目に見るか）</text><g><text x="124" y="58" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">前順 (pre-order)：根 → 左 → 右</text><line x1="112.68629150101523" y1="103.31370849898477" x2="75.31370849898477" y2="140.68629150101523" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="135.31370849898477" y1="103.31370849898477" x2="172.68629150101523" y2="140.68629150101523" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="56.844582472000674" y1="166.31083505599867" x2="41.155417527999326" y2="197.68916494400133" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="71.15541752799933" y1="166.31083505599867" x2="86.84458247200067" y2="197.68916494400133" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="176.84458247200067" y1="166.31083505599867" x2="161.15541752799933" y2="197.68916494400133" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="191.15541752799933" y1="166.31083505599867" x2="206.84458247200067" y2="197.68916494400133" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><circle cx="124" cy="92" r="16" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></circle><text x="124" y="96" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">50</text><circle cx="141" cy="77" r="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.18" stroke="var(--cds-chart-categorical-1)" stroke-width="1"></circle><text x="141" y="81" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-text-primary)">1</text><circle cx="64" cy="152" r="16" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></circle><text x="64" y="156" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">30</text><circle cx="81" cy="137" r="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.18" stroke="var(--cds-chart-categorical-1)" stroke-width="1"></circle><text x="81" y="141" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-text-primary)">2</text><circle cx="184" cy="152" r="16" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></circle><text x="184" y="156" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">70</text><circle cx="201" cy="137" r="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.18" stroke="var(--cds-chart-categorical-1)" stroke-width="1"></circle><text x="201" y="141" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-text-primary)">5</text><circle cx="34" cy="212" r="16" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></circle><text x="34" y="216" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">20</text><circle cx="51" cy="197" r="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.18" stroke="var(--cds-chart-categorical-1)" stroke-width="1"></circle><text x="51" y="201" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-text-primary)">3</text><circle cx="94" cy="212" r="16" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></circle><text x="94" y="216" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">40</text><circle cx="111" cy="197" r="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.18" stroke="var(--cds-chart-categorical-1)" stroke-width="1"></circle><text x="111" y="201" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-text-primary)">4</text><circle cx="154" cy="212" r="16" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></circle><text x="154" y="216" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">60</text><circle cx="171" cy="197" r="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.18" stroke="var(--cds-chart-categorical-1)" stroke-width="1"></circle><text x="171" y="201" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-text-primary)">6</text><circle cx="214" cy="212" r="16" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></circle><text x="214" y="216" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">80</text><circle cx="231" cy="197" r="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.18" stroke="var(--cds-chart-categorical-1)" stroke-width="1"></circle><text x="231" y="201" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-text-primary)">7</text><text x="124" y="262" text-anchor="middle" font-size="12.5" fill="var(--cds-text-primary)">50 30 20 40 70 60 80</text></g><g><text x="380" y="58" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">中順 (in-order)：左 → 根 → 右</text><line x1="368.68629150101526" y1="103.31370849898477" x2="331.31370849898474" y2="140.68629150101523" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="391.31370849898474" y1="103.31370849898477" x2="428.68629150101526" y2="140.68629150101523" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="312.8445824720007" y1="166.31083505599867" x2="297.1554175279993" y2="197.68916494400133" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="327.1554175279993" y1="166.31083505599867" x2="342.8445824720007" y2="197.68916494400133" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="432.8445824720007" y1="166.31083505599867" x2="417.1554175279993" y2="197.68916494400133" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="447.1554175279993" y1="166.31083505599867" x2="462.8445824720007" y2="197.68916494400133" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><circle cx="380" cy="92" r="16" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></circle><text x="380" y="96" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">50</text><circle cx="397" cy="77" r="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.18" stroke="var(--cds-chart-categorical-1)" stroke-width="1"></circle><text x="397" y="81" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-text-primary)">4</text><circle cx="320" cy="152" r="16" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></circle><text x="320" y="156" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">30</text><circle cx="337" cy="137" r="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.18" stroke="var(--cds-chart-categorical-1)" stroke-width="1"></circle><text x="337" y="141" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-text-primary)">2</text><circle cx="440" cy="152" r="16" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></circle><text x="440" y="156" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">70</text><circle cx="457" cy="137" r="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.18" stroke="var(--cds-chart-categorical-1)" stroke-width="1"></circle><text x="457" y="141" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-text-primary)">6</text><circle cx="290" cy="212" r="16" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></circle><text x="290" y="216" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">20</text><circle cx="307" cy="197" r="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.18" stroke="var(--cds-chart-categorical-1)" stroke-width="1"></circle><text x="307" y="201" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-text-primary)">1</text><circle cx="350" cy="212" r="16" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></circle><text x="350" y="216" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">40</text><circle cx="367" cy="197" r="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.18" stroke="var(--cds-chart-categorical-1)" stroke-width="1"></circle><text x="367" y="201" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-text-primary)">3</text><circle cx="410" cy="212" r="16" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></circle><text x="410" y="216" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">60</text><circle cx="427" cy="197" r="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.18" stroke="var(--cds-chart-categorical-1)" stroke-width="1"></circle><text x="427" y="201" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-text-primary)">5</text><circle cx="470" cy="212" r="16" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></circle><text x="470" y="216" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">80</text><circle cx="487" cy="197" r="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.18" stroke="var(--cds-chart-categorical-1)" stroke-width="1"></circle><text x="487" y="201" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-text-primary)">7</text><text x="380" y="262" text-anchor="middle" font-size="12.5" fill="var(--cds-text-primary)">20 30 40 50 60 70 80</text></g><g><text x="636" y="58" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">後順 (post-order)：左 → 右 → 根</text><line x1="624.6862915010153" y1="103.31370849898477" x2="587.3137084989847" y2="140.68629150101523" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="647.3137084989847" y1="103.31370849898477" x2="684.6862915010153" y2="140.68629150101523" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="568.8445824720006" y1="166.31083505599867" x2="553.1554175279994" y2="197.68916494400133" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="583.1554175279994" y1="166.31083505599867" x2="598.8445824720006" y2="197.68916494400133" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="688.8445824720006" y1="166.31083505599867" x2="673.1554175279994" y2="197.68916494400133" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="703.1554175279994" y1="166.31083505599867" x2="718.8445824720006" y2="197.68916494400133" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><circle cx="636" cy="92" r="16" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></circle><text x="636" y="96" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">50</text><circle cx="653" cy="77" r="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.18" stroke="var(--cds-chart-categorical-1)" stroke-width="1"></circle><text x="653" y="81" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-text-primary)">7</text><circle cx="576" cy="152" r="16" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></circle><text x="576" y="156" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">30</text><circle cx="593" cy="137" r="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.18" stroke="var(--cds-chart-categorical-1)" stroke-width="1"></circle><text x="593" y="141" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-text-primary)">3</text><circle cx="696" cy="152" r="16" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></circle><text x="696" y="156" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">70</text><circle cx="713" cy="137" r="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.18" stroke="var(--cds-chart-categorical-1)" stroke-width="1"></circle><text x="713" y="141" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-text-primary)">6</text><circle cx="546" cy="212" r="16" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></circle><text x="546" y="216" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">20</text><circle cx="563" cy="197" r="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.18" stroke="var(--cds-chart-categorical-1)" stroke-width="1"></circle><text x="563" y="201" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-text-primary)">1</text><circle cx="606" cy="212" r="16" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></circle><text x="606" y="216" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">40</text><circle cx="623" cy="197" r="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.18" stroke="var(--cds-chart-categorical-1)" stroke-width="1"></circle><text x="623" y="201" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-text-primary)">2</text><circle cx="666" cy="212" r="16" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></circle><text x="666" y="216" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">60</text><circle cx="683" cy="197" r="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.18" stroke="var(--cds-chart-categorical-1)" stroke-width="1"></circle><text x="683" y="201" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-text-primary)">4</text><circle cx="726" cy="212" r="16" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></circle><text x="726" y="216" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">80</text><circle cx="743" cy="197" r="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.18" stroke="var(--cds-chart-categorical-1)" stroke-width="1"></circle><text x="743" y="201" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--cds-text-primary)">5</text><text x="636" y="262" text-anchor="middle" font-size="12.5" fill="var(--cds-text-primary)">20 40 30 60 80 70 50</text></g><text x="380" y="286" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">どれも左の部分木、右の部分木の順。違うのは根を見る順番だけ</text></svg><figcaption>3種類の走査 · 節点の横の数字は見る順番</figcaption></figure>
+<p><strong>1段ずつ追ってみる</strong>：コツは、「どの節点に来ても、そこを小さな木の根とみなし、同じ決まりで処理する」ことです。以下では、上の 50 / 30 / 70 / 20 / 40 / 60 / 80 の木を使います。</p>
+<p><strong>前順（根 → 左 → 右）</strong>：</p>
+<ol>
+<li>根の 50 から始める。まず根を見る → <strong>50</strong> を記録。</li>
+<li>左の部分木（根は 30）へ。まず根を見る → <strong>30</strong>。次に左 → <strong>20</strong>（子がないので終わり）。次に右 → <strong>40</strong>。これで 30 の木は終わり。</li>
+<li>50 に戻り、右の部分木（根は 70）へ。<strong>70</strong> → 左の <strong>60</strong> → 右の <strong>80</strong>。</li>
+</ol>
+<p>結果：50, 30, 20, 40, 70, 60, 80。</p>
+<p><strong>中順（左 → 根 → 右）</strong>：どの節点でも、「左をすべて見終えてから、自分の番」になります。</p>
+<ol>
+<li>50 には左があるので、まだ記録せずに 30 へ進む。30 にも左があるので、さらに 20 へ進む。20 には左がない → <strong>20</strong> を記録。</li>
+<li>30 に戻る。左は見終えた → <strong>30</strong> を記録 → 30 の右の <strong>40</strong>。</li>
+<li>30 の木が終わり、50 に戻る → <strong>50</strong> を記録。</li>
+<li>右の部分木 70 へ。同じように、左の <strong>60</strong> → 根の <strong>70</strong> → 右の <strong>80</strong>。</li>
+</ol>
+<p>結果：20, 30, 40, 50, 60, 70, 80（二分探索木なら必ず小さい順）。</p>
+<p><strong>後順（左 → 右 → 根）</strong>：左右を両方見終えてから、最後に自分を見ます。</p>
+<ol>
+<li>30 の木：左の <strong>20</strong>、右の <strong>40</strong>、最後に <strong>30</strong>。</li>
+<li>70 の木：左の <strong>60</strong>、右の <strong>80</strong>、最後に <strong>70</strong>。</li>
+<li>両側とも終わったので、最後に根の <strong>50</strong>。</li>
+</ol>
+<p>結果：20, 40, 30, 60, 80, 70, 50。</p>
+<p><strong>試験で使える早い方法（輪郭をなぞる）</strong>：根の左側から始めて、木の輪郭に沿って反時計回りに1周なぞります（最初は左下へ）。どの節点も3回通ります。<strong>左側</strong>を通るときに記録すれば前順、<strong>下側</strong>なら中順、<strong>右側</strong>なら後順です。</p>
+<h3>2.4 ヒープ (heap)</h3>
+<ul>
+<li><strong>どんなものか</strong>：<strong>完全二分木</strong>の一種で、決まりは<strong>親 ≥ 子</strong>（最大ヒープ。根が最大値）または<strong>親 ≤ 子</strong>（最小ヒープ。根が最小値）。決まりがあるのは親子の間だけで、<strong>左右の兄弟の大小は決まっていない</strong>。ここが二分探索木と違う。</li>
+<li><strong>どんな問題を解決するか</strong>：「一番大きいもの」をいつでもすぐに取り出せる。たとえば救急外来で、症状の重い順に呼ぶ場合など（優先度付きキュー，priority queue）。</li>
+<li><strong>配列に入れる</strong>：完全二分木なので、上から下、左から右へ番号を付ければ配列に入れられ、ポインタは要りません。番号を 1 から始める場合：</li>
+</ul>
+<div class="math"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>節点 </mtext><mi>i</mi><mtext> の左の子</mtext><mo>=</mo><mn>2</mn><mi>i</mi><mo separator="true">,</mo><mspace width="1em"/><mtext>右の子</mtext><mo>=</mo><mn>2</mn><mi>i</mi><mo>+</mo><mn>1</mn><mo separator="true">,</mo><mspace width="1em"/><mtext>親</mtext><mo>=</mo><mo stretchy="false">⌊</mo><mi>i</mi><mi mathvariant="normal">/</mi><mn>2</mn><mo stretchy="false">⌋</mo></mrow><annotation encoding="application/x-tex">\text{節点 } i \text{ の左の子} = 2i,\quad \text{右の子} = 2i+1,\quad \text{親} = \lfloor i/2 \rfloor</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">節点</span><span class="mord"> </span></span><span class="mord mathnormal">i</span><span class="mord text"><span class="mord"> </span><span class="mord cjk_fallback">の左の子</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord">2</span><span class="mord mathnormal">i</span><span class="mpunct">,</span><span class="mspace" style="margin-right:1em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord text"><span class="mord cjk_fallback">右の子</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7429em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:1em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord text"><span class="mord cjk_fallback">親</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">⌊</span><span class="mord mathnormal">i</span><span class="mord">/2</span><span class="mclose">⌋</span></span></span></span></span></div>
+<ul>
+<li><strong>追加</strong>：配列の最後に置き、親と比べて大きければ交換しながら上へ進める。<strong>根の取り出し</strong>：最後の要素を根に移し、大きいほうの子と交換しながら下へ沈める。どちらも O(log n)。</li>
+<li><strong>ヒープソート (heap sort)</strong>：根を繰り返し取り出せば、整列済みの列が得られる。O(n log n)。</li>
+</ul>
+<h2>3 ハッシュ法 (hashing)：場所を直接計算する</h2>
+<p><strong>どんなものか</strong>：データごとに「場所の番号」を計算し、表のその場所へ直接入れる方法です。計算式を<strong>ハッシュ関数 (hash function)</strong>、計算結果を<strong>ハッシュ値 (hash value)</strong>、その表を<strong>ハッシュ表 (hash table)</strong> といいます。</p>
+<p><strong>どんな問題を解決するか</strong>：線形探索は1つずつ見るので O(n)、二分探索は速い（O(log n)）ものの、前もって整列しておく必要があります。ハッシュ法は比較も整列もせず、キーから場所を計算して取りに行くので、平均 <strong>O(1)</strong> です。</p>
+<p><strong>身近な例</strong>：学校のロッカーを、学籍番号の末尾の数字で割り当てます。学籍番号 2026<strong>3</strong> なら3番のロッカーです。1つずつ開けて回らなくても、末尾の数字を見れば場所が分かります。</p>
+<h3>3.1 最もよく出るハッシュ関数：除算法（余りを使う）</h3>
+<div class="math"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>h</mi><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo><mo>=</mo><mi>k</mi><mtext> </mtext><mo lspace="0.22em" rspace="0.22em"><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi></mrow></mo><mtext> </mtext><mi>m</mi><mspace width="1em"/><mo stretchy="false">(</mo><mi>m</mi><mo>=</mo><mtext>表の大きさ</mtext><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">h(k) = k \bmod m \quad (m = \text{表の大きさ})</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">h</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mspace" style="margin-right:0.0556em;"></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin"><span class="mord"><span class="mord mathrm">mod</span></span></span><span class="mspace" style="margin-right:0.0556em;"></span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:1em;"></span><span class="mopen">(</span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord cjk_fallback">表の大きさ</span></span><span class="mclose">)</span></span></span></span></span></div>
+<p>例：表に7つの場所（0〜6）があり、15、22、9 を入れます。15 mod 7 = 1、22 mod 7 = 1、9 mod 7 = 2。</p>
+<figure><svg viewBox="0 0 760 350" role="img" aria-label="キーを k mod 7 で計算して、ハッシュ表の何番目に入れるかを決める" font-size="13"><defs><marker id="h9-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-categorical-1)"></path></marker><marker id="h9-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-categorical-2)"></path></marker></defs><text x="24" y="28" font-size="15" font-weight="600" fill="var(--cds-text-primary)">ハッシュ関数 (hash function)：キーから場所を直接計算し、比較しない</text><text x="24" y="56" font-size="11.5" fill="var(--cds-text-secondary)">キー (key)</text><text x="84" y="56" font-size="11.5" fill="var(--cds-text-secondary)">ハッシュ値 = k mod 7</text><text x="560" y="56" font-size="11.5" fill="var(--cds-text-secondary)">ハッシュ表 (hash table)　添字</text><g><rect x="560" y="68" width="120" height="30" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="560" y="104" width="120" height="30" rx="6" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><rect x="560" y="140" width="120" height="30" rx="6" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><rect x="560" y="176" width="120" height="30" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="560" y="212" width="120" height="30" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="560" y="248" width="120" height="30" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="560" y="284" width="120" height="30" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="690" y="88" font-size="11.5" fill="var(--cds-text-secondary)">0</text><text x="690" y="124" font-size="11.5" fill="var(--cds-text-secondary)">1</text><text x="690" y="160" font-size="11.5" fill="var(--cds-text-secondary)">2</text><text x="690" y="196" font-size="11.5" fill="var(--cds-text-secondary)">3</text><text x="690" y="232" font-size="11.5" fill="var(--cds-text-secondary)">4</text><text x="690" y="268" font-size="11.5" fill="var(--cds-text-secondary)">5</text><text x="690" y="304" font-size="11.5" fill="var(--cds-text-secondary)">6</text><text x="620" y="124" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">15</text><text x="620" y="160" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">9</text></g><g><rect x="24" y="85" width="48" height="30" rx="6" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="48" y="104" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">15</text><text x="84" y="104" fill="var(--cds-text-primary)">① 15 mod 7 = 1</text><line x1="210" y1="100" x2="554" y2="114" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5" marker-end="url(#h9-a)"></line><rect x="24" y="181" width="48" height="30" rx="6" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="48" y="200" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">9</text><text x="84" y="200" fill="var(--cds-text-primary)">③ 9 mod 7 = 2</text><line x1="210" y1="196" x2="554" y2="155" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5" marker-end="url(#h9-a)"></line></g><g><rect x="24" y="133" width="48" height="30" rx="6" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5" stroke-dasharray="4 3"></rect><text x="48" y="152" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">22</text><text x="84" y="152" fill="var(--cds-text-primary)">② 22 mod 7 = 1</text><line x1="210" y1="148" x2="554" y2="126" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#h9-w)"></line><text x="84" y="172" font-size="11.5" fill="var(--cds-chart-categorical-2)">1 番には 15 がある → 衝突！</text><text x="24" y="338" font-size="12" fill="var(--cds-text-secondary)">①②③の順に入れる：15 と 22 はどちらも 1 = 衝突 (collision)。22 の最終的な場所は 3.2 の2つの方法で決まる</text></g></svg><figcaption>ハッシュ表 · k mod 7 で何番に入れるかを計算</figcaption></figure>
+<h3>3.2 衝突 (collision) と シノニム (synonym)</h3>
+<p>上の例では、15 と 22 の計算結果がどちらも 1 になり、同じ場所を取り合います。これが<strong>衝突 (collision)</strong> です。15 と 22 は互いに<strong>シノニム (synonym)</strong> だといいます。衝突は避けられないので、起きたときの処理方法を決めておきます。</p>
+<ul>
+<li><strong>チェイン法 (chaining，連鎖法)</strong>：場所ごとにリストを持ち、衝突したらリストの後ろにつなぐ。1番の場所：15 → 22。</li>
+<li><strong>オープンアドレス法 (open addressing，開番地法)</strong>：衝突したら別の空き場所を探す。最も単純なのは<strong>線形探査法 (linear probing)</strong> で、後ろへ1つずつ進んで空きを探す。22 は 1 番で衝突したので 2 番を見て、空いているのでそこに入る。後から来た 9 は 2 番で衝突するので、3 番に入る。</li>
+</ul>
+<figure><svg viewBox="0 0 760 410" role="img" aria-label="ハッシュ値 = キー mod 7、衝突したら線形探査かチェイン法で処理する" font-size="13"><defs><marker id="hash-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker></defs><text x="24" y="28" font-size="15" font-weight="600" fill="var(--cds-text-primary)">h(k) = k mod 7：15 と 22 はどちらも 1 になり衝突する</text><g><text x="24" y="60" font-weight="600" fill="var(--cds-text-primary)">オープンアドレス法（線形探査 linear probing）：後ろの空きを探す</text><text x="24" y="117" font-size="11.5" fill="var(--cds-text-secondary)">表（添字）</text><text x="174" y="86" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">0</text><text x="250" y="86" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">1</text><text x="326" y="86" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">2</text><text x="402" y="86" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">3</text><text x="478" y="86" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">4</text><text x="554" y="86" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">5</text><text x="630" y="86" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">6</text><rect x="140" y="92" width="68" height="40" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="216" y="92" width="68" height="40" rx="6" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><rect x="292" y="92" width="68" height="40" rx="6" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><rect x="368" y="92" width="68" height="40" rx="6" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><rect x="444" y="92" width="68" height="40" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="520" y="92" width="68" height="40" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="596" y="92" width="68" height="40" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="250" y="117" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">15</text><text x="326" y="117" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">22</text><text x="402" y="117" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">9</text><text x="140" y="158" font-size="11.5" fill="var(--cds-text-primary)">① 15 mod 7 = 1 → 1 番に入れる</text><text x="140" y="178" font-size="11.5" fill="var(--cds-text-primary)">② 22 mod 7 = 1 → 1 番は使用中（衝突）→ 1つ後ろの 2 番へ</text><text x="140" y="198" font-size="11.5" fill="var(--cds-text-primary)">③ 9 mod 7 = 2 → 2 番は 22 が使用中 → 3 番へ</text></g><g><text x="24" y="234" font-weight="600" fill="var(--cds-text-primary)">チェイン法（chaining）：同じ場所にリストでつなぐ</text><rect x="140" y="246" width="68" height="40" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="216" y="246" width="68" height="40" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="292" y="246" width="68" height="40" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="368" y="246" width="68" height="40" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="444" y="246" width="68" height="40" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="520" y="246" width="68" height="40" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="596" y="246" width="68" height="40" rx="6" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="24" y="271" font-size="11.5" fill="var(--cds-text-secondary)">表（添字）</text><text x="174" y="271" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">0</text><text x="250" y="271" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">1</text><text x="326" y="271" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">2</text><text x="402" y="271" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">3</text><text x="478" y="271" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">4</text><text x="554" y="271" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">5</text><text x="630" y="271" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">6</text><g fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"><path d="M250 286V304" marker-end="url(#hash-arrow)"></path><path d="M250 336V352" marker-end="url(#hash-arrow)"></path><path d="M326 286V304" marker-end="url(#hash-arrow)"></path></g><rect x="222" y="304" width="56" height="32" rx="6" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><rect x="222" y="352" width="56" height="32" rx="6" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><rect x="298" y="304" width="56" height="32" rx="6" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><text x="250" y="325" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">15</text><text x="250" y="373" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">22</text><text x="326" y="325" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">9</text><text x="296" y="394" font-size="11.5" fill="var(--cds-text-secondary)">15 と 22 = 互いにシノニム (synonym)。同じリストにつながる</text></g></svg><figcaption>衝突の2つの処理方法 · 表の大きさ 7、15, 22, 9 を入れる</figcaption></figure>
+<p>同じ3つの数でも、線形探査では衝突した数が後ろの空きへ回り（9 まで押し出される）、チェイン法では同じ場所にリストでつながります。</p>
+<p><strong>なぜ衝突を気にするのか</strong>：衝突が増えるほど、ハッシュ法は「1つずつ探す」のに近づいて遅くなります。表が埋まるほど衝突しやすくなるので、表には余裕を持たせ、結果がうまく散らばるハッシュ関数を選びます。</p>
+<h3>3.3 ほかの探索方法との比較</h3>
+<table>
+<thead>
+<tr>
+<th>探索方法</th>
+<th>前提</th>
+<th>平均比較回数</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>線形探索 (linear search)</td>
+<td>なし</td>
+<td>約 n/2、O(n)</td>
+</tr>
+<tr>
+<td>二分探索 (binary search)</td>
+<td>整列済み</td>
+<td>約 log₂n、O(log n)</td>
+</tr>
+<tr>
+<td>二分探索木</td>
+<td>木のバランスがよい</td>
+<td>約 log₂n、O(log n)</td>
+</tr>
+<tr>
+<td>ハッシュ法</td>
+<td>衝突が少ない</td>
+<td>約 1、O(1)</td>
+</tr>
+</tbody></table>
+<p>ハッシュ法の弱点は、データが表の中に「散らばっている」ことです。そのため<strong>順番に取り出すことができず</strong>、「10 から 20 までの数をすべて探す」といった範囲の検索も苦手です。そういうときは二分探索木を使います。</p>
+<p>なお、情報セキュリティの分野にも「ハッシュ」が出てきます。そちらは SHA-256 などの暗号学的ハッシュ関数のことで、改ざんの検出に使います。「表に入れる」ためのハッシュとは目的が違いますが、「データから決まった値を計算する」という点は同じです。</p>
+<h2>4 オブジェクト指向 (object-oriented)：データと操作をひとまとめにする</h2>
+<p><strong>どんなものか</strong>：昔のプログラムは「データの集まり」と「関数の集まり」が分かれていて、1か所を直すとほかの場所に影響しがちでした。オブジェクト指向では、<strong>データ（属性）</strong>と、<strong>そのデータに対する操作（メソッド）</strong>を1つの「箱」に入れます。この箱を<strong>オブジェクト (object)</strong> といいます。</p>
+<p><strong>どんな問題を解決するか</strong>：プログラムが大きくなっても、保守や再利用がしやすくなります。それぞれの箱が自分の仕事に責任を持ち、ほかからは公開されたボタンを通じてだけ使います。</p>
+<p><strong>身近な例</strong>：自動販売機です。中には在庫と釣銭（データ）があり、外には「お金を入れる」「商品を選ぶ」ボタン（メソッド）があります。中に手を入れて直接お金を取ることはできず、ボタンを押すしかありません。</p>
+<h3>4.1 クラス (class) と インスタンス (instance)</h3>
+<ul>
+<li><strong>クラス (class)</strong>：設計図、または型。「この種類のものには、どんな属性とメソッドがあるか」を決める。例：「自動販売機」という機種の設計図。</li>
+<li><strong>インスタンス (instance)</strong>：設計図から作られた具体的な実物。例：駅前の1台、会社の1階の1台。1つのクラスからいくつでも作れ、属性の値（在庫の数など）はそれぞれ異なる。</li>
+<li><strong>属性 (attribute)</strong> = データ。<strong>フィールド (field)</strong> ともいう。<strong>操作 / メソッド (method)</strong> = できる動作。</li>
+<li>オブジェクトどうしは、<strong>メッセージ (message)</strong> で「このメソッドを実行してください」と依頼し合う。</li>
+</ul>
+<h3>4.2 3つの大きな特徴</h3>
+<ol>
+<li><strong>カプセル化 (encapsulation)</strong>：データを中に隠し、外からはメソッドを通じてだけ使えるようにする。こうすると、中の作りを変えても外には影響しない。この「隠す」ことを<strong>情報隠蔽 (information hiding)</strong> という。<ul>
+<li>例：自動販売機の釣銭機を新しくしても、客は今までどおりボタンを押すだけ。</li>
+</ul>
+</li>
+<li><strong>継承 (inheritance)</strong>：新しいクラスが、既存のクラスの属性やメソッドを「受け継ぐ」こと。違うところだけを書けばよい。受け継がれる側を<strong>スーパークラス (superclass，上位クラス)</strong>、受け継ぐ側を<strong>サブクラス (subclass，下位クラス)</strong> という。<ul>
+<li>例：「飲料の自動販売機」と「菓子の自動販売機」は、どちらも「自動販売機」から投入や釣銭の機能を受け継ぎ、自分だけの機能を加える。</li>
+<li>複数のサブクラスから共通部分を取り出してスーパークラスを作ることを<strong>汎化 (generalization)</strong>、逆に、スーパークラスを細かく分けてサブクラスを作ることを<strong>特化 (specialization)</strong> という。</li>
+<li>両者の関係は <strong>is-a</strong>（「飲料の自動販売機は、自動販売機の一種である」）。</li>
+</ul>
+</li>
+<li><strong>ポリモーフィズム (polymorphism，多態性)</strong>：同じメッセージを送っても、受け取るオブジェクトによって異なる動作をすること。<ul>
+<li>例：すべての自動販売機に「商品を出す」というメッセージを送ると、飲料の機械からは水が、菓子の機械からはポテトチップスが出てくる。呼び出す側は、機械の種類を気にしなくてよい。</li>
+<li>実現方法の1つとして、サブクラスがスーパークラスのメソッドを書き換えることを<strong>オーバーライド (override)</strong> という。</li>
+</ul>
+</li>
+</ol>
+<h3>4.3 2種類の「全体と部分」の関係</h3>
+<ul>
+<li><strong>集約 (aggregation)</strong> と<strong>コンポジション (composition)</strong> は、どちらも <strong>part-of</strong>（「A は B の一部である」）の関係。<ul>
+<li>集約：部分は独立して存在できる。例：学生とサークル。サークルが解散しても、学生はいなくならない。</li>
+<li>コンポジション：部分は独立して存在できず、全体がなくなれば部分もなくなる。例：注文と注文明細。注文を消せば、明細も意味がなくなる。</li>
+</ul>
+</li>
+<li>区別の覚え方：<strong>is-a → 継承（汎化）</strong>、<strong>part-of → 集約 / コンポジション</strong>。</li>
+</ul>
+<h3>4.4 委譲 (delegation)</h3>
+<p>あるオブジェクトが自分では処理せず、別のオブジェクトに仕事を任せることです。例：自動販売機は「釣銭を出す」という依頼を受けると、中にある「釣銭機」オブジェクトに計算を任せます。継承とは別の、コードを再利用する方法です。</p>
+<h2>5 UML：ソフトウェア設計図の共通の描き方</h2>
+<p><strong>どんなものか</strong>：UML (Unified Modeling Language，統一モデリング言語) は、ソフトウェアの設計図を描くための「標準の記号」です。建築の図面でドア・窓・階段の描き方が決まっていて、誰でも読めるのと同じです。</p>
+<p><strong>どんな問題を解決するか</strong>：開発者、顧客、テスト担当者が同じ種類の図で話し合えるので、人によって描き方がばらばらになりません。</p>
+<p>FE では、図を描く必要はありません。<strong>説明を読んでどの図かが分かること</strong>と、<strong>クラス図の関係の記号と多重度が読めること</strong>が求められます。</p>
+<h3>5.1 よく出る5種類の図</h3>
+<table>
+<thead>
+<tr>
+<th>図</th>
+<th>何を表すか</th>
+<th>見分け方</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ユースケース図 (use case diagram)</td>
+<td>誰（アクタ (actor)、人の形）がシステムで何をするか</td>
+<td>棒人間 + 楕円</td>
+</tr>
+<tr>
+<td>クラス図 (class diagram)</td>
+<td>どんなクラス・属性・メソッドがあり、クラスどうしがどう関係するか（静的な構造）</td>
+<td>3段に分かれた四角 + 線</td>
+</tr>
+<tr>
+<td>シーケンス図 (sequence diagram)</td>
+<td>オブジェクトの間で<strong>時間順</strong>にやり取りするメッセージ</td>
+<td>縦の破線（生存線 lifeline）+ 横の矢印。時間は上から下へ進む</td>
+</tr>
+<tr>
+<td>アクティビティ図 (activity diagram)</td>
+<td>業務や処理の<strong>流れ</strong>。分岐や並行処理も含む</td>
+<td>流れ図に似ている。黒丸から始まり、ひし形で分岐</td>
+</tr>
+<tr>
+<td>ステートマシン図 (state machine diagram)</td>
+<td>1つのオブジェクトの<strong>状態</strong>が、出来事によってどう変わるか</td>
+<td>角の丸い四角が状態、矢印に出来事を書く</td>
+</tr>
+</tbody></table>
+<p>ほかに、オブジェクト図 (object diagram，ある時点のインスタンスの様子)、コミュニケーション図 (communication diagram，シーケンス図と同じ情報だが、オブジェクトのつながりを中心に描く)、コンポーネント図 (component diagram)、配置図 (deployment diagram) などがあります。</p>
+<p>身近な例（ネットショップ）：「顧客は注文と配送状況の確認ができる」→ ユースケース図。「顧客 → カート → 在庫 → 支払い、とメッセージが進む順序」→ シーケンス図。「注文が支払い待ち → 支払い済み → 発送済み、と変わる」→ ステートマシン図。「商品・注文・顧客にはどんな項目があり、どう関連するか」→ クラス図。</p>
+<figure><svg viewBox="0 0 760 652" role="img" aria-label="UMLの5種類の図：ユースケース図、クラス図、ステートマシン図、シーケンス図、アクティビティ図（同じネットショップの例）" font-size="12"><defs><marker id="u-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker></defs><text x="16" y="26" font-size="15" font-weight="600" fill="var(--cds-text-primary)">同じネットショップを、5種類の UML 図でそれぞれの面から描く</text><g><text x="16" y="56" font-size="13" font-weight="600" fill="var(--cds-text-primary)">ユースケース図 (use case)</text><text x="16" y="74" font-size="11.5" fill="var(--cds-text-secondary)">棒人間 + 楕円</text><rect x="96" y="90" width="146" height="196" rx="6" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="104" y="106" font-size="11" fill="var(--cds-text-secondary)">ネットショップ</text><circle cx="40" cy="150" r="10" fill="none" stroke="var(--cds-text-primary)" stroke-width="1.5"></circle><line x1="40" y1="160" x2="40" y2="190" stroke="var(--cds-text-primary)" stroke-width="1.5"></line><line x1="24" y1="170" x2="56" y2="170" stroke="var(--cds-text-primary)" stroke-width="1.5"></line><line x1="40" y1="190" x2="28" y2="214" stroke="var(--cds-text-primary)" stroke-width="1.5"></line><line x1="40" y1="190" x2="52" y2="214" stroke="var(--cds-text-primary)" stroke-width="1.5"></line><text x="40" y="232" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">顧客 (actor)</text><ellipse cx="172" cy="150" rx="56" ry="20" fill="var(--cds-chart-categorical-1)" fill-opacity="0.10" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25"></ellipse><ellipse cx="172" cy="226" rx="56" ry="20" fill="var(--cds-chart-categorical-1)" fill-opacity="0.10" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25"></ellipse><text x="172" y="154" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">注文する</text><text x="172" y="230" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">配送を確認</text><line x1="58" y1="168" x2="116" y2="152" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="58" y1="176" x2="116" y2="222" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line></g><g><text x="266" y="56" font-size="13" font-weight="600" fill="var(--cds-text-primary)">クラス図 (class)</text><text x="266" y="74" font-size="11.5" fill="var(--cds-text-secondary)">3段の四角 + 線（静的な構造）</text><rect x="266" y="96" width="100" height="24" rx="2" fill="var(--cds-chart-categorical-1)" fill-opacity="0.10" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25"></rect><rect x="266" y="120" width="100" height="44" rx="2" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="266" y="164" width="100" height="26" rx="2" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="316" y="113" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">顧客</text><text x="274" y="137" font-size="11.5" fill="var(--cds-text-primary)">氏名</text><text x="274" y="155" font-size="11.5" fill="var(--cds-text-primary)">住所</text><text x="274" y="182" font-size="11.5" fill="var(--cds-text-primary)">注文する()</text><rect x="396" y="96" width="100" height="24" rx="2" fill="var(--cds-chart-categorical-1)" fill-opacity="0.10" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25"></rect><rect x="396" y="120" width="100" height="44" rx="2" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="396" y="164" width="100" height="26" rx="2" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="446" y="113" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">注文</text><text x="404" y="137" font-size="11.5" fill="var(--cds-text-primary)">注文番号</text><text x="404" y="155" font-size="11.5" fill="var(--cds-text-primary)">金額</text><text x="404" y="182" font-size="11.5" fill="var(--cds-text-primary)">支払う()</text><line x1="366" y1="140" x2="396" y2="140" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><text x="370" y="134" font-size="11" fill="var(--cds-text-secondary)">1</text><text x="386" y="134" font-size="11" fill="var(--cds-text-secondary)">*</text><text x="266" y="214" font-size="11" fill="var(--cds-text-secondary)">上：クラス名</text><text x="266" y="230" font-size="11" fill="var(--cds-text-secondary)">中：属性 (attribute)</text><text x="266" y="246" font-size="11" fill="var(--cds-text-secondary)">下：操作 (operation)</text><text x="266" y="262" font-size="11" fill="var(--cds-text-secondary)">線の上の 1 / * は多重度</text></g><g><text x="516" y="56" font-size="13" font-weight="600" fill="var(--cds-text-primary)">ステートマシン図 (state machine)</text><text x="516" y="74" font-size="11.5" fill="var(--cds-text-secondary)">角の丸い四角 = 状態、矢印に出来事を書く</text><circle cx="540" cy="106" r="7" fill="var(--cds-text-primary)"></circle><line x1="547" y1="106" x2="580" y2="106" stroke="var(--cds-chart-axis)" stroke-width="1.25" marker-end="url(#u-a)"></line><rect x="582" y="92" width="110" height="28" rx="14" fill="var(--cds-chart-categorical-1)" fill-opacity="0.10" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25"></rect><text x="637" y="110" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">支払い待ち</text><line x1="637" y1="120" x2="637" y2="150" stroke="var(--cds-chart-axis)" stroke-width="1.25" marker-end="url(#u-a)"></line><text x="644" y="140" font-size="11" fill="var(--cds-text-secondary)">支払い</text><rect x="582" y="152" width="110" height="28" rx="14" fill="var(--cds-chart-categorical-1)" fill-opacity="0.10" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25"></rect><text x="637" y="170" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">支払い済み</text><line x1="637" y1="180" x2="637" y2="210" stroke="var(--cds-chart-axis)" stroke-width="1.25" marker-end="url(#u-a)"></line><text x="644" y="200" font-size="11" fill="var(--cds-text-secondary)">発送</text><rect x="582" y="212" width="110" height="28" rx="14" fill="var(--cds-chart-categorical-1)" fill-opacity="0.10" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25"></rect><text x="637" y="230" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">発送済み</text><line x1="637" y1="240" x2="637" y2="262" stroke="var(--cds-chart-axis)" stroke-width="1.25" marker-end="url(#u-a)"></line><text x="644" y="256" font-size="11" fill="var(--cds-text-secondary)">受取り</text><circle cx="637" cy="274" r="10" fill="none" stroke="var(--cds-text-primary)" stroke-width="1.25"></circle><circle cx="637" cy="274" r="6" fill="var(--cds-text-primary)"></circle><text x="540" y="128" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">開始</text><text x="622" y="278" text-anchor="end" font-size="11" fill="var(--cds-text-secondary)">終了</text></g><line x1="16" y1="306" x2="744" y2="306" stroke="var(--cds-chart-grid)" stroke-width="1"></line><g><text x="16" y="334" font-size="13" font-weight="600" fill="var(--cds-text-primary)">シーケンス図 (sequence)</text><text x="16" y="352" font-size="11.5" fill="var(--cds-text-secondary)">縦の破線 = 生存線 (lifeline)、横の矢印 = メッセージ、時間は上から下へ</text><rect x="17" y="366" width="76" height="26" rx="3" fill="var(--cds-chart-categorical-1)" fill-opacity="0.10" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25"></rect><text x="55" y="384" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">顧客</text><line x1="55" y1="392" x2="55" y2="620" stroke="var(--cds-chart-axis)" stroke-width="1.25" stroke-dasharray="4 4"></line><rect x="112" y="366" width="76" height="26" rx="3" fill="var(--cds-chart-categorical-1)" fill-opacity="0.10" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25"></rect><text x="150" y="384" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">カート</text><line x1="150" y1="392" x2="150" y2="620" stroke="var(--cds-chart-axis)" stroke-width="1.25" stroke-dasharray="4 4"></line><rect x="207" y="366" width="76" height="26" rx="3" fill="var(--cds-chart-categorical-1)" fill-opacity="0.10" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25"></rect><text x="245" y="384" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">在庫</text><line x1="245" y1="392" x2="245" y2="620" stroke="var(--cds-chart-axis)" stroke-width="1.25" stroke-dasharray="4 4"></line><rect x="302" y="366" width="76" height="26" rx="3" fill="var(--cds-chart-categorical-1)" fill-opacity="0.10" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25"></rect><text x="340" y="384" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">支払い</text><line x1="340" y1="392" x2="340" y2="620" stroke="var(--cds-chart-axis)" stroke-width="1.25" stroke-dasharray="4 4"></line><line x1="58" y1="424" x2="147" y2="424" stroke="var(--cds-chart-axis)" stroke-width="1.25" marker-end="url(#u-a)"></line><text x="102.5" y="418" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">① 商品を入れる</text><line x1="153" y1="464" x2="242" y2="464" stroke="var(--cds-chart-axis)" stroke-width="1.25" marker-end="url(#u-a)"></line><text x="197.5" y="458" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">② 在庫確認</text><line x1="242" y1="504" x2="153" y2="504" stroke="var(--cds-chart-axis)" stroke-width="1.25" stroke-dasharray="5 4" marker-end="url(#u-a)"></line><text x="197.5" y="498" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">③ 在庫あり</text><line x1="58" y1="544" x2="337" y2="544" stroke="var(--cds-chart-axis)" stroke-width="1.25" marker-end="url(#u-a)"></line><text x="197.5" y="538" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">④ 支払い</text><line x1="337" y1="584" x2="58" y2="584" stroke="var(--cds-chart-axis)" stroke-width="1.25" stroke-dasharray="5 4" marker-end="url(#u-a)"></line><text x="197.5" y="578" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">⑤ 支払い完了</text><text x="16" y="640" font-size="11" fill="var(--cds-text-secondary)">実線 = 呼出し、破線 = 戻り</text></g><g><text x="420" y="334" font-size="13" font-weight="600" fill="var(--cds-text-primary)">アクティビティ図 (activity)</text><text x="420" y="352" font-size="11.5" fill="var(--cds-text-secondary)">流れ図に似ている：黒丸で開始、ひし形で分岐</text><circle cx="520" cy="376" r="7" fill="var(--cds-text-primary)"></circle><line x1="520" y1="383" x2="520" y2="402" stroke="var(--cds-chart-axis)" stroke-width="1.25" marker-end="url(#u-a)"></line><rect x="470" y="404" width="100" height="28" rx="14" fill="var(--cds-chart-categorical-1)" fill-opacity="0.10" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25"></rect><text x="520" y="422" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">注文する</text><line x1="520" y1="432" x2="520" y2="452" stroke="var(--cds-chart-axis)" stroke-width="1.25" marker-end="url(#u-a)"></line><path d="M520 454L540 474L520 494L500 474Z" fill="none" stroke="var(--cds-text-primary)" stroke-width="1.25"></path><line x1="520" y1="494" x2="520" y2="520" stroke="var(--cds-chart-axis)" stroke-width="1.25" marker-end="url(#u-a)"></line><text x="526" y="512" font-size="11" fill="var(--cds-text-secondary)">[在庫あり]</text><rect x="470" y="522" width="100" height="28" rx="14" fill="var(--cds-chart-categorical-1)" fill-opacity="0.10" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25"></rect><text x="520" y="540" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">支払い</text><line x1="520" y1="550" x2="520" y2="588" stroke="var(--cds-chart-axis)" stroke-width="1.25" marker-end="url(#u-a)"></line><circle cx="520" cy="600" r="10" fill="none" stroke="var(--cds-text-primary)" stroke-width="1.25"></circle><circle cx="520" cy="600" r="6" fill="var(--cds-text-primary)"></circle><line x1="540" y1="474" x2="606" y2="474" stroke="var(--cds-chart-axis)" stroke-width="1.25" marker-end="url(#u-a)"></line><text x="548" y="466" font-size="11" fill="var(--cds-text-secondary)">[在庫なし]</text><rect x="608" y="460" width="110" height="28" rx="14" fill="var(--cds-chart-categorical-1)" fill-opacity="0.10" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25"></rect><text x="663" y="478" text-anchor="middle" font-size="12" fill="var(--cds-text-primary)">在庫切れ通知</text><line x1="663" y1="488" x2="663" y2="600" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><line x1="663" y1="600" x2="532" y2="600" stroke="var(--cds-chart-axis)" stroke-width="1.25" marker-end="url(#u-a)"></line><text x="600" y="630" font-size="11" fill="var(--cds-text-secondary)">◇ = 分岐（条件は [ ] に書く）</text></g></svg><figcaption>UML の5種類の図 · 同じネットショップの例</figcaption></figure>
+<h3>5.2 クラス図の関係の記号</h3>
+<table>
+<thead>
+<tr>
+<th>関係</th>
+<th>記号</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>関連 (association)</td>
+<td>実線</td>
+<td>2つのクラスに関係がある（顧客と注文）</td>
+</tr>
+<tr>
+<td>汎化 (generalization，継承)</td>
+<td>実線 + <strong>白抜きの三角の矢印</strong>。スーパークラスを指す</td>
+<td>is-a</td>
+</tr>
+<tr>
+<td>集約 (aggregation)</td>
+<td>実線 + <strong>白抜きのひし形</strong>。ひし形は全体の側</td>
+<td>part-of。部分は独立して存在できる</td>
+</tr>
+<tr>
+<td>コンポジション (composition)</td>
+<td>実線 + <strong>黒く塗ったひし形</strong>。ひし形は全体の側</td>
+<td>part-of。全体がなくなれば部分もなくなる</td>
+</tr>
+<tr>
+<td>依存 (dependency)</td>
+<td>破線 + 普通の矢印</td>
+<td>相手を一時的に使う</td>
+</tr>
+</tbody></table>
+<p>覚え方：<strong>ひし形はいつも「全体」の側</strong>に描く。黒く塗ったほうが、白抜きより「結び付きが強い」。<strong>三角はいつもスーパークラスを指す</strong>。</p>
+<figure><svg viewBox="0 0 760 340" role="img" aria-label="三角は親クラスを指し、ひし形は全体の側に付く" font-size="13"><text x="24" y="28" font-size="15" font-weight="600" fill="var(--cds-text-primary)">三角はスーパークラスを指し、ひし形は「全体」の側に描く</text><g><rect x="24" y="48" width="344" height="120" rx="8" fill="none" stroke="var(--cds-chart-grid)" stroke-width="1"></rect><text x="40" y="72" font-weight="600" fill="var(--cds-text-primary)">汎化 (generalization)：is-a</text><rect x="40" y="96" width="112" height="40" rx="6" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="240" y="96" width="112" height="40" rx="6" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="96" y="121" text-anchor="middle" fill="var(--cds-text-primary)">飲料自販機</text><text x="296" y="121" text-anchor="middle" fill="var(--cds-text-primary)">自販機</text><line x1="152" y1="116" x2="224" y2="116" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><polygon points="240,116 224,107 224,125" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></polygon><text x="96" y="154" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">サブクラス</text><text x="296" y="154" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">スーパークラス</text></g><g><rect x="392" y="48" width="344" height="120" rx="8" fill="none" stroke="var(--cds-chart-grid)" stroke-width="1"></rect><text x="408" y="72" font-weight="600" fill="var(--cds-text-primary)">関連 (association) と多重度</text><rect x="408" y="96" width="112" height="40" rx="6" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="608" y="96" width="112" height="40" rx="6" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="464" y="121" text-anchor="middle" fill="var(--cds-text-primary)">顧客</text><text x="664" y="121" text-anchor="middle" fill="var(--cds-text-primary)">注文</text><line x1="520" y1="116" x2="608" y2="116" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><text x="528" y="108" font-size="11.5" fill="var(--cds-text-primary)">1</text><text x="600" y="108" text-anchor="end" font-size="11.5" fill="var(--cds-text-primary)">0..*</text><text x="408" y="154" font-size="11.5" fill="var(--cds-text-secondary)">1人の顧客に注文は 0 件以上。1件の注文は1人の顧客のもの</text></g><g><rect x="24" y="192" width="344" height="120" rx="8" fill="none" stroke="var(--cds-chart-grid)" stroke-width="1"></rect><text x="40" y="216" font-weight="600" fill="var(--cds-text-primary)">集約 (aggregation)：部分は独立できる</text><rect x="40" y="240" width="112" height="40" rx="6" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="240" y="240" width="112" height="40" rx="6" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="96" y="265" text-anchor="middle" fill="var(--cds-text-primary)">サークル</text><text x="296" y="265" text-anchor="middle" fill="var(--cds-text-primary)">学生</text><polygon points="152,260 166,252 180,260 166,268" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></polygon><line x1="180" y1="260" x2="240" y2="260" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><text x="40" y="298" font-size="11.5" fill="var(--cds-text-secondary)">白抜きのひし形は全体の側。サークルが解散しても学生は残る</text></g><g><rect x="392" y="192" width="344" height="120" rx="8" fill="none" stroke="var(--cds-chart-grid)" stroke-width="1"></rect><text x="408" y="216" font-weight="600" fill="var(--cds-text-primary)">コンポジション (composition)</text><rect x="408" y="240" width="112" height="40" rx="6" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="608" y="240" width="112" height="40" rx="6" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="464" y="265" text-anchor="middle" fill="var(--cds-text-primary)">注文</text><text x="664" y="265" text-anchor="middle" fill="var(--cds-text-primary)">注文明細</text><polygon points="520,260 534,252 548,260 534,268" fill="var(--cds-chart-axis)" stroke="var(--cds-chart-axis)" stroke-width="1.25"></polygon><line x1="548" y1="260" x2="608" y2="260" stroke="var(--cds-chart-axis)" stroke-width="1.25"></line><text x="408" y="298" font-size="11.5" fill="var(--cds-text-secondary)">黒いひし形は全体の側。注文を消せば明細も消える</text></g></svg><figcaption>クラス図の4種類の関係の記号</figcaption></figure>
+<p>記号を見たら、まず2つのことを確認します。三角かひし形か（is-a か part-of か）。ひし形なら、白抜きか黒塗りか（部分が独立して存在できるかどうか）。</p>
+<h3>5.3 多重度 (multiplicity)</h3>
+<p>関連の線の両端に書く数字で、「相手がいくつあるか」を表します。書き方は、<code>1</code>（ちょうど1つ）、<code>0..1</code>（0 または 1つ）、<code>*</code> または <code>0..*</code>（0 以上）、<code>1..*</code>（1つ以上）です。</p>
+<p>読み方のコツ：<strong>数字は「数えられる側」に書かれています</strong>。例：「顧客 1 —— 0..* 注文」は、「1人の顧客には 0 件以上の注文がある」「1件の注文はちょうど1人の顧客のもの」と読みます。データベースの E-R 図（1対多）と同じ考え方です。</p>
+<h3>5.4 クラスの四角と可視性</h3>
+<p>クラスは、クラス名 / 属性 / 操作の3段に分かれた四角で描きます。属性や操作の前の記号は、誰から見えるかを表します。<strong>+ public</strong>（誰でも使える）、<strong>− private</strong>（自分だけ）、<strong># protected</strong>（自分とサブクラス）です。「属性は −、操作は +」とするのが、カプセル化を表す描き方です。</p>
+<h2>6 例題と問われ方</h2>
+<p>ここまで理解できたら、試験でどう問われるかを見てみましょう。科目A では「一連の操作の後、最後の状態はどうなるか」「この説明はどの用語か」がよく出ます。科目B では、スタック、キュー、ハッシュ表、二分木を擬似言語で実装し、空欄を埋める問題が中心です。</p>
+<h3>例1（スタックとキュー）</h3>
+<p>空のスタックに push 1, push 2, pop, push 3, push 4, pop, pop を順に実行します。最後の pop で取り出されるのは何でしょうか。</p>
+<ul>
+<li>追ってみる：[1] → [1,2] → pop で 2 を取り出し、残りは [1] → [1,3] → [1,3,4] → pop で 4 → pop で <strong>3</strong>。</li>
+<li>キュー（enqueue/dequeue）なら、取り出す順番は入れた順番と同じ 1, 2, 3 になります。</li>
+</ul>
+<h3>例2（二分探索木）</h3>
+<p>空の二分探索木に 40, 20, 60, 10, 30, 50, 70 を順に追加し、中順で走査すると結果はどうなるでしょうか。</p>
+<ul>
+<li>木を描かなくても分かります。二分探索木の中順は必ず小さい順 → <strong>10, 20, 30, 40, 50, 60, 70</strong>。</li>
+<li>前順なら 40, 20, 10, 30, 60, 50, 70（根が先）。</li>
+</ul>
+<h3>例3（ハッシュ）</h3>
+<p>表の大きさは 10（添字 0〜9）、ハッシュ関数は h(k) = k mod 10 で、衝突したら線形探査で後ろの空きを探します。23, 43, 13, 27 を順に入れると、13 はどこに入るでしょうか。</p>
+<ul>
+<li>23 → 3。43 → 3 で衝突 → 4。13 → 3 で衝突、4 でも衝突 → <strong>5</strong>。27 → 7。</li>
+</ul>
+<h3>例4（ヒープ）</h3>
+<p>最大ヒープが配列 A[1..7] = 90, 70, 80, 30, 60, 50, 40 に入っています。A[3]=80 の子はどれとどれでしょうか。</p>
+<ul>
+<li>子の添字は 2×3=6 と 7 → A[6]=<strong>50</strong>, A[7]=<strong>40</strong>。どちらも 80 より小さく、ヒープの決まりを満たしています。</li>
+</ul>
+<h3>例5（オブジェクト指向 / UML）</h3>
+<p>「複数のクラスに共通する性質を取り出し、上位クラスとして定義する」ことを何という？→ <strong>汎化</strong>。「オブジェクトの間で時間順にやり取りするメッセージ」を表す図は？→ <strong>シーケンス図</strong>。「同じメッセージでも、受け取る側によって動作が異なる」→ <strong>ポリモーフィズム</strong>。</p>
+<h3>例6（科目B 形式：配列でスタックを実装する）</h3>
+<pre><code class="language-text">大域: 整数型の配列: stack ← {10個の要素}   // 要素番号は 1 から始まる
+大域: 整数型: top ← 0
+
+○ push(整数型: x)
+  top ← top + 1
+  stack[top] ← x
+
+○ 整数型: pop()
+  整数型: v ← stack[top]
+  top ← [   空欄   ]
+  return v
+</code></pre>
+<p>空欄は <strong>top − 1</strong> です。一番上の値を取り出したら、top を1つ下げます。push(5), push(8), pop() を追うと、top は 0→1（5 を入れる）→2（8 を入れる）となり、pop で stack[2]=8 を取り出して top は 1 になります。キューの場合は「先頭」と「末尾」の2つの変数が必要です。「最後まで来たら先頭に戻る」<strong>リングバッファ (ring buffer)</strong> がよく使われ、<code>(tail mod n) + 1</code> と書きます。</p>
+<h2>用語集（日本語・英語）</h2>
+<table>
+<thead>
+<tr>
+<th>用語（読み方）</th>
+<th>英語</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>データ構造（データこうぞう）</td>
+<td>data structure</td>
+<td>メモリ上でのデータの並べ方</td>
+</tr>
+<tr>
+<td>配列（はいれつ）</td>
+<td>array</td>
+<td>番号の付いた箱の列</td>
+</tr>
+<tr>
+<td>添字（そえじ）</td>
+<td>index</td>
+<td>配列の要素の番号</td>
+</tr>
+<tr>
+<td>連結リスト（れんけつリスト）</td>
+<td>linked list</td>
+<td>ポインタでつないだ列</td>
+</tr>
+<tr>
+<td>ポインタ</td>
+<td>pointer</td>
+<td>場所を指し示す情報</td>
+</tr>
+<tr>
+<td>双方向リスト（そうほうこう）</td>
+<td>doubly linked list</td>
+<td>前にも後ろにもたどれるリスト</td>
+</tr>
+<tr>
+<td>循環リスト（じゅんかん）</td>
+<td>circular list</td>
+<td>最後が先頭につながるリスト</td>
+</tr>
+<tr>
+<td>スタック</td>
+<td>stack</td>
+<td>後入れ先出し（LIFO）の構造</td>
+</tr>
+<tr>
+<td>プッシュ / ポップ</td>
+<td>push / pop</td>
+<td>スタックに入れる / 取り出す</td>
+</tr>
+<tr>
+<td>キュー / 待ち行列（まちぎょうれつ）</td>
+<td>queue</td>
+<td>先入れ先出し（FIFO）の構造</td>
+</tr>
+<tr>
+<td>エンキュー / デキュー</td>
+<td>enqueue / dequeue</td>
+<td>キューに入れる / 取り出す</td>
+</tr>
+<tr>
+<td>木構造（きこうぞう）</td>
+<td>tree</td>
+<td>枝分かれする構造</td>
+</tr>
+<tr>
+<td>根（ね）/ ルート</td>
+<td>root</td>
+<td>木の一番上の節点</td>
+</tr>
+<tr>
+<td>葉（は）/ リーフ</td>
+<td>leaf</td>
+<td>子を持たない節点</td>
+</tr>
+<tr>
+<td>節（ふし）/ 節点（せってん）/ ノード</td>
+<td>node</td>
+<td>木やリストの1つ1つの要素</td>
+</tr>
+<tr>
+<td>二分木（にぶんぎ）</td>
+<td>binary tree</td>
+<td>子が最大2つの木</td>
+</tr>
+<tr>
+<td>完全二分木</td>
+<td>complete binary tree</td>
+<td>上から、左から順に詰めた二分木</td>
+</tr>
+<tr>
+<td>二分探索木（にぶんたんさくぎ）</td>
+<td>binary search tree</td>
+<td>左 &lt; 根 &lt; 右 の二分木</td>
+</tr>
+<tr>
+<td>前順 / 中順 / 後順</td>
+<td>pre-order / in-order / post-order</td>
+<td>根を最初 / 中間 / 最後に見る走査</td>
+</tr>
+<tr>
+<td>ヒープ</td>
+<td>heap</td>
+<td>親子の大小だけが決まった完全二分木</td>
+</tr>
+<tr>
+<td>優先度付きキュー</td>
+<td>priority queue</td>
+<td>優先度の高いものから出すキュー</td>
+</tr>
+<tr>
+<td>ハッシュ関数 / ハッシュ値 / ハッシュ表</td>
+<td>hash function / value / table</td>
+<td>場所を求める式 / 計算結果 / 格納する表</td>
+</tr>
+<tr>
+<td>衝突（しょうとつ）</td>
+<td>collision</td>
+<td>異なるキーの場所が重なること</td>
+</tr>
+<tr>
+<td>シノニム</td>
+<td>synonym</td>
+<td>ハッシュ値が同じになるキーどうし</td>
+</tr>
+<tr>
+<td>チェイン法</td>
+<td>chaining</td>
+<td>同じ場所にリストでつなぐ方法</td>
+</tr>
+<tr>
+<td>オープンアドレス法</td>
+<td>open addressing</td>
+<td>別の空き場所を探す方法</td>
+</tr>
+<tr>
+<td>オブジェクト指向（しこう）</td>
+<td>object-oriented</td>
+<td>データと操作をまとめる考え方</td>
+</tr>
+<tr>
+<td>クラス / インスタンス</td>
+<td>class / instance</td>
+<td>設計図 / 実物</td>
+</tr>
+<tr>
+<td>属性（ぞくせい）/ メソッド</td>
+<td>attribute / method</td>
+<td>データ / 操作</td>
+</tr>
+<tr>
+<td>カプセル化</td>
+<td>encapsulation</td>
+<td>データと操作をまとめ、中を隠すこと</td>
+</tr>
+<tr>
+<td>情報隠蔽（じょうほういんぺい）</td>
+<td>information hiding</td>
+<td>内部を外から見えなくすること</td>
+</tr>
+<tr>
+<td>継承（けいしょう）</td>
+<td>inheritance</td>
+<td>上位クラスの性質を受け継ぐこと</td>
+</tr>
+<tr>
+<td>スーパークラス / サブクラス</td>
+<td>superclass / subclass</td>
+<td>受け継がれる側 / 受け継ぐ側</td>
+</tr>
+<tr>
+<td>汎化（はんか）/ 特化（とっか）</td>
+<td>generalization / specialization</td>
+<td>共通点をまとめる / 細かく分ける</td>
+</tr>
+<tr>
+<td>集約（しゅうやく）</td>
+<td>aggregation</td>
+<td>部分が独立できる part-of</td>
+</tr>
+<tr>
+<td>コンポジション</td>
+<td>composition</td>
+<td>部分が独立できない part-of</td>
+</tr>
+<tr>
+<td>ポリモーフィズム / 多態性（たたいせい）</td>
+<td>polymorphism</td>
+<td>同じメッセージでも動作が異なること</td>
+</tr>
+<tr>
+<td>オーバーライド</td>
+<td>override</td>
+<td>継承したメソッドを書き換えること</td>
+</tr>
+<tr>
+<td>委譲（いじょう）</td>
+<td>delegation</td>
+<td>別のオブジェクトに仕事を任せること</td>
+</tr>
+<tr>
+<td>ユースケース図 / アクタ</td>
+<td>use case diagram / actor</td>
+<td>誰が何をするかの図 / 利用者などの役割</td>
+</tr>
+<tr>
+<td>クラス図</td>
+<td>class diagram</td>
+<td>クラスの構造と関係の図</td>
+</tr>
+<tr>
+<td>シーケンス図</td>
+<td>sequence diagram</td>
+<td>時間順のメッセージの図</td>
+</tr>
+<tr>
+<td>アクティビティ図</td>
+<td>activity diagram</td>
+<td>処理の流れの図</td>
+</tr>
+<tr>
+<td>ステートマシン図</td>
+<td>state machine diagram</td>
+<td>状態の変化の図</td>
+</tr>
+<tr>
+<td>多重度（たじゅうど）</td>
+<td>multiplicity</td>
+<td>相手がいくつあるか</td>
+</tr>
+</tbody></table>
+<h2>間違えやすい点</h2>
+<ol>
+<li><strong>ヒープは二分探索木ではない</strong>：ヒープが保証するのは「親が子より大きい（小さい）」ことだけで、左右の兄弟は並んでいない。そのため、中順で走査しても整列された順にはならない。</li>
+<li><strong>二分探索木がいつも速いとは限らない</strong>：小さい順に追加すると1本の斜めの線になり、探索は O(n) まで遅くなる。「最悪の場合」と問われたら、これを思い出す。</li>
+<li><strong>「前・中・後」は根の位置を表す</strong>：左の子の位置ではない。左はいつも右より先。</li>
+<li><strong>ヒープの添字の式は、始まりの番号で変わる</strong>：1 からなら 2i, 2i+1、0 からなら 2i+1, 2i+2。FE の擬似言語の配列はふつう 1 から始まるが、問題文の指定に従う。</li>
+<li><strong>シノニムは「データ」、衝突は「現象」</strong>：ハッシュ値が同じになる異なるキーがシノニム、それらが同じ場所を取り合うことが衝突。</li>
+<li><strong>線形探査は先頭に戻る</strong>：表の最後まで空きがなければ、0 番に戻って探し続ける。</li>
+<li><strong>汎化 vs 集約</strong>：is-a（「〜の一種」）は汎化、part-of（「〜の一部」）は集約 / コンポジション。「車輪は車の一部」は継承ではない。</li>
+<li><strong>ひし形と三角の向き</strong>：ひし形は全体の側、三角はスーパークラスを指す。逆に読むとすべて間違える。</li>
+<li><strong>シーケンス図 vs アクティビティ図</strong>：「誰と誰の間で、時間順にメッセージを送るか」が中心ならシーケンス図、「作業の手順と分岐」が中心ならアクティビティ図。</li>
+<li><strong>ステートマシン図 vs アクティビティ図</strong>：前者は1つのオブジェクトの状態がどう変わるか（出来事がきっかけ）、後者は処理の流れ。</li>
+<li><strong>カプセル化は「圧縮」でも「暗号化」でもない</strong>：「データと操作をひとまとめにし、中を隠す」こと。</li>
+</ol>
+<h2>混同しやすい用語の早見表</h2>
+<table>
+<thead>
+<tr>
+<th>混同しやすい用語</th>
+<th>見分け方</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>スタック vs キュー</td>
+<td>後入れ先出し（皿）vs 先入れ先出し（順番待ち）</td>
+</tr>
+<tr>
+<td>配列 vs 連結リスト</td>
+<td>番号で読むのが速い vs 追加・削除が速い</td>
+</tr>
+<tr>
+<td>二分探索木 vs ヒープ</td>
+<td>左&lt;根&lt;右、中順で整列される vs 親子の大小だけ、根が最大値か最小値</td>
+</tr>
+<tr>
+<td>前順 vs 中順 vs 後順</td>
+<td>根が最初 / 中間 / 最後</td>
+</tr>
+<tr>
+<td>衝突 vs シノニム</td>
+<td>現象 vs 場所が重なったキーどうし</td>
+</tr>
+<tr>
+<td>チェイン法 vs オープンアドレス法</td>
+<td>同じ場所にリストでつなぐ vs 別の空き場所を探す</td>
+</tr>
+<tr>
+<td>ハッシュ法 vs 二分探索</td>
+<td>場所を計算して O(1)、順番には取り出せない vs 先に整列、O(log n)</td>
+</tr>
+<tr>
+<td>クラス vs インスタンス</td>
+<td>設計図 vs 作られた実物</td>
+</tr>
+<tr>
+<td>汎化 vs 特化</td>
+<td>共通点を上位クラスにまとめる vs 上位クラスを細かく分ける</td>
+</tr>
+<tr>
+<td>継承(is-a) vs 集約(part-of)</td>
+<td>「〜の一種」 vs 「〜の一部」</td>
+</tr>
+<tr>
+<td>集約 vs コンポジション</td>
+<td>白抜きのひし形、部分は独立できる vs 黒いひし形、全体と運命を共にする</td>
+</tr>
+<tr>
+<td>カプセル化 vs ポリモーフィズム</td>
+<td>中を隠す vs 同じメッセージで異なる動作</td>
+</tr>
+<tr>
+<td>オーバーライド vs 委譲</td>
+<td>上位クラスのメソッドを書き換える vs 別のオブジェクトに仕事を任せる</td>
+</tr>
+<tr>
+<td>シーケンス図 vs アクティビティ図 vs ステートマシン図</td>
+<td>メッセージの時間順 vs 処理の流れ vs 1つのオブジェクトの状態の変化</td>
+</tr>
+<tr>
+<td>ユースケース図 vs クラス図</td>
+<td>誰がシステムで何をするか（外からの視点）vs 中にどんなクラスがあるか（構造）</td>
+</tr>
+</tbody></table>
+</body></html>
