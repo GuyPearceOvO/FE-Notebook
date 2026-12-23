@@ -1,0 +1,768 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ネットワーク ①：OSI 参照モデル・TCP/IP・プロトコル</title>
+<link rel="stylesheet" href="../../assets/katex/katex.min.css">
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--muted:#666;--bd:#ccc;--code:#f4f4f4;--acc:#2b6cb0;
+--cds-text-primary:#1a1a1a;--cds-text-secondary:#666;--cds-chart-axis:#777;--cds-chart-grid:#e2e2e2;--cds-chart-categorical-1:#2b6cb0;--cds-chart-categorical-2:#c05621;--cds-chart-categorical-3:#2f855a;--cds-chart-categorical-4:#6b46c1;--cds-chart-status-critical:#c53030;--cds-chart-status-good:#2f855a;--cds-chart-reference-tint:#f2f4f7}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1b1b;--fg:#eee;--muted:#aaa;--bd:#555;--code:#262626;--acc:#63b3ed;
+--cds-text-primary:#eee;--cds-text-secondary:#aaa;--cds-chart-axis:#999;--cds-chart-grid:#3a3a3a;--cds-chart-categorical-1:#63b3ed;--cds-chart-categorical-2:#f6ad55;--cds-chart-categorical-3:#68d391;--cds-chart-categorical-4:#b794f4;--cds-chart-status-critical:#fc8181;--cds-chart-status-good:#68d391;--cds-chart-reference-tint:#252a31}}
+html{background:var(--bg)}body{font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI",Meiryo,"Noto Sans JP",sans-serif;max-width:780px;margin:0 auto;padding:16px;line-height:1.7;color:var(--fg);background:var(--bg)}
+a{color:var(--acc)}h1{font-size:1.5em;line-height:1.35}h2{margin-top:1.8em;border-bottom:1px solid var(--bd);padding-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:10px 0;display:block;overflow-x:auto}td,th{border:1px solid var(--bd);padding:6px 8px;text-align:left;font-size:14px;vertical-align:top}th{background:var(--code)}
+pre{background:var(--code);padding:10px;border-radius:8px;overflow:auto;font-size:13px}code{font-family:ui-monospace,Menlo,Consolas,monospace}
+figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{font-size:12px;color:var(--muted);text-align:center}
+.top{font-size:13px;color:var(--muted)}.math{overflow-x:auto;padding:6px 0}
+blockquote{margin:14px 0;padding:2px 14px;border-left:4px solid var(--acc);background:var(--code)}
+code{overflow-wrap:anywhere}
+</style></head><body>
+<p class="top"><a href="../../app/index.html#learn">← 学習の目次</a> · <a href="../05-1-osi-tcpip.html" lang="zh">中文</a> · <a href="../../quiz/2026-12-04.html">カード / 小テスト</a></p>
+<h1>ネットワーク ①：OSI 参照モデル・TCP/IP・プロトコル</h1>
+<p>ネットワークの前半です。科目B の再帰もあわせて扱います。まずここを読んでから、暗記カードと小テストに進んでください。カタカナの用語には英語の原語を添えてあります。</p>
+<h2>核になる暗記事項（まずここから）</h2>
+<p>覚えるのは、次の3つのルールとキーワードの表だけです。残りの内容は、これらを理解するための説明です。</p>
+<ol>
+<li><strong>OSI の7層（下から上へ）</strong>：物理 → データリンク → ネットワーク → トランスポート → セッション → プレゼンテーション → アプリケーション（上から頭文字をとって「アプセトネデブ」）。装置は層ごとに対応します。リピータ (repeater) は第1層、ブリッジ (bridge)・L2スイッチ (L2 switch) は第2層、ルータ (router)・L3スイッチは第3層、ゲートウェイ (gateway) は第4層以上です。</li>
+<li><strong>3種類のアドレス</strong>：MACアドレス (MAC address) は第2層で、「どのネットワークカードか」を表す。IPアドレス (IP address) は第3層で、「どのコンピュータか」を表す。ポート番号 (port number) は第4層で、「コンピュータの中のどのプログラムか」を表す。ARP は IP アドレスから MAC アドレスを調べる。</li>
+<li><strong>確実な TCP、速い UDP</strong>：TCP は先に接続を確立し（3ウェイハンドシェイク）、データが失われたら送り直す。UDP は接続を確立せず、いきなり送る。よく出るポート番号：HTTP 80、HTTPS 443、SMTP 25、POP3 110、IMAP 143、DNS 53、SSH 22、FTP 20/21、NTP 123。</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>キーワード</th>
+<th>すぐに思い浮かべること</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>OSI基本参照モデル (OSI reference model)</td>
+<td>ネットワーク通信を7層に分けた「標準の役割分担表」</td>
+</tr>
+<tr>
+<td>プロトコル (protocol)</td>
+<td>通信する両者が前もって決めておくルール</td>
+</tr>
+<tr>
+<td>中継装置</td>
+<td>データを中継する装置：リピータ / ブリッジ / ルータ / ゲートウェイ</td>
+</tr>
+<tr>
+<td>経路制御・ルーティング (routing)</td>
+<td>第3層：パケットをどの道で送るかを決める</td>
+</tr>
+<tr>
+<td>コネクション型 / コネクションレス型</td>
+<td>TCP（先に接続する）/ UDP（接続しない）</td>
+</tr>
+<tr>
+<td>再帰 (さいき)</td>
+<td>関数が自分の中で自分自身を呼び出す。終了条件が必ず要る</td>
+</tr>
+</tbody></table>
+<h2>1. ネットワークをなぜ層に分けるのか：OSI の7層</h2>
+<p><strong>どんなものか</strong>：OSI基本参照モデル (OSI reference model) は、国際標準化機構（ISO）が定めた「ネットワーク通信の役割分担表」です。「あるコンピュータから別のコンピュータへデータを届ける」仕事を7つの層に分け、それぞれの層が1つの役割だけを受け持ちます。</p>
+<p><strong>どんな問題を解決するか</strong>：ネットワークには、ケーブル、Wi-Fi、ルータ、ブラウザ、メールソフトなどがあり、メーカーもさまざまです。1つの製品がすべてを受け持つ作りでは、互いに組み合わせられません。層に分けておけば、各層は上下の層との取り決めだけを守ればよくなります。たとえばケーブルを Wi-Fi に替えても、上の層のブラウザは何も変えずに済みます。</p>
+<p><strong>身近な例：国際郵便を送る</strong></p>
+<ul>
+<li>手紙の内容を書く（アプリケーション層：何を伝えるか）。</li>
+<li>相手が読める言語に訳し、書式を決める（プレゼンテーション層）。</li>
+<li>やり取りの始まりと終わりを決め、どこまで話したかを管理する（セッション層）。</li>
+<li>「書留」か「普通郵便」かを選び、紛失したら送り直すかどうかを決める（トランスポート層）。</li>
+<li>東京から上海まで、どの都市を経由するかを決める（ネットワーク層）。</li>
+<li>区間ごとに、この郵便局から次の郵便局へ手紙を渡す（データリンク層）。</li>
+<li>トラックや飛行機が実際に運ぶ（物理層）。</li>
+</ul>
+<p>どの層も自分の役割だけを考えます。手紙を書く人は、それがトラックで運ばれるのか飛行機で運ばれるのかを知る必要はありません。</p>
+<h3>1.1 7層の一覧</h3>
+<table>
+<thead>
+<tr>
+<th>層</th>
+<th>名称</th>
+<th>一言でいうと</th>
+<th>受け持つ仕事</th>
+<th>代表的なプロトコル・もの</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>7</td>
+<td>アプリケーション層 (application layer)</td>
+<td>利用者に最も近い層</td>
+<td>利用者が使う具体的なサービス</td>
+<td>HTTP、SMTP、FTP、DNS</td>
+</tr>
+<tr>
+<td>6</td>
+<td>プレゼンテーション層 (presentation layer)</td>
+<td>データの「見せ方」</td>
+<td>データ形式、文字コード、圧縮、暗号化</td>
+<td>JPEG、文字コード</td>
+</tr>
+<tr>
+<td>5</td>
+<td>セッション層 (session layer)</td>
+<td>会話の「進行役」</td>
+<td>通信の開始、終了、同期</td>
+<td>対話の管理</td>
+</tr>
+<tr>
+<td>4</td>
+<td>トランスポート層 (transport layer)</td>
+<td>端から端まで届ける</td>
+<td>端末間の確実な転送、どのプログラムに渡すか</td>
+<td>TCP、UDP</td>
+</tr>
+<tr>
+<td>3</td>
+<td>ネットワーク層 (network layer)</td>
+<td>道を選ぶ</td>
+<td>ネットワークをまたぐ経路の選択（経路制御）</td>
+<td>IP、ICMP</td>
+</tr>
+<tr>
+<td>2</td>
+<td>データリンク層 (data link layer)</td>
+<td>隣に渡す</td>
+<td>同じネットワーク内の隣り合う機器の間での転送</td>
+<td>イーサネット (Ethernet)、MAC アドレス、PPP</td>
+</tr>
+<tr>
+<td>1</td>
+<td>物理層 (physical layer)</td>
+<td>信号を流す</td>
+<td>0/1 を電気信号・光・電波に変える</td>
+<td>LAN ケーブル、光ファイバ (optical fiber)、コネクタ (connector)</td>
+</tr>
+</tbody></table>
+<p><strong>覚え方</strong>：上から順に「アプセトネデブ」。試験では「○○は第何層の機能か」がよく問われます。キーワードに注目しましょう。</p>
+<ul>
+<li>「電気信号・ピン配置・ケーブル」→ 物理層</li>
+<li>「隣接ノード間・MACアドレス・誤り検出 (error detection)」→ データリンク層</li>
+<li>「経路選択・IPアドレス・中継」→ ネットワーク層</li>
+<li>「端末間 (end-to-end) の信頼性・ポート番号・再送」→ トランスポート層</li>
+<li>「文字コード・データ形式の変換・暗号化」→ プレゼンテーション層</li>
+</ul>
+<figure><svg viewBox="0 0 760 424" role="img" aria-label="OSI の7層と TCP/IP の4層、各層で働く中継装置" font-size="13"><text x="24" y="30" font-size="15" font-weight="600" fill="var(--cds-text-primary)">OSI の7層と TCP/IP の4層、各層で働く中継装置</text><text x="154" y="66" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-secondary)">OSI 参照モデル（7層）</text><text x="408" y="66" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-secondary)">TCP/IP（4層）</text><text x="634" y="66" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-secondary)">中継装置</text><g><rect x="24" y="80" width="260" height="40" rx="8" fill="var(--cds-chart-axis)" fill-opacity="0.12" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="24" y="126" width="260" height="40" rx="8" fill="var(--cds-chart-axis)" fill-opacity="0.12" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="24" y="172" width="260" height="40" rx="8" fill="var(--cds-chart-axis)" fill-opacity="0.12" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="24" y="218" width="260" height="40" rx="8" fill="var(--cds-chart-axis)" fill-opacity="0.12" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="24" y="264" width="260" height="40" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25"></rect><rect x="24" y="310" width="260" height="40" rx="8" fill="var(--cds-chart-axis)" fill-opacity="0.12" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="24" y="356" width="260" height="40" rx="8" fill="var(--cds-chart-axis)" fill-opacity="0.12" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="40" y="105" fill="var(--cds-text-primary)">7 アプリケーション層</text><text x="40" y="151" fill="var(--cds-text-primary)">6 プレゼンテーション層</text><text x="40" y="197" fill="var(--cds-text-primary)">5 セッション層</text><text x="40" y="243" fill="var(--cds-text-primary)">4 トランスポート層</text><text x="40" y="289" font-weight="600" fill="var(--cds-text-primary)">3 ネットワーク層</text><text x="40" y="335" fill="var(--cds-text-primary)">2 データリンク層</text><text x="40" y="381" fill="var(--cds-text-primary)">1 物理層</text></g><g><rect x="308" y="80" width="200" height="132" rx="8" fill="var(--cds-chart-categorical-2)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></rect><rect x="308" y="218" width="200" height="40" rx="8" fill="var(--cds-chart-categorical-2)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></rect><rect x="308" y="264" width="200" height="40" rx="8" fill="var(--cds-chart-categorical-2)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></rect><rect x="308" y="310" width="200" height="86" rx="8" fill="var(--cds-chart-categorical-2)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></rect><text x="408" y="142" text-anchor="middle" fill="var(--cds-text-primary)"><tspan x="408" font-weight="600">アプリケーション層</tspan><tspan x="408" dy="18" font-size="11.5" fill="var(--cds-text-secondary)">HTTP · SMTP · DNS</tspan></text><text x="408" y="234" text-anchor="middle" fill="var(--cds-text-primary)"><tspan x="408" font-weight="600">トランスポート層</tspan><tspan x="408" dy="16" font-size="11.5" fill="var(--cds-text-secondary)">TCP · UDP</tspan></text><text x="408" y="280" text-anchor="middle" fill="var(--cds-text-primary)"><tspan x="408" font-weight="600">インターネット層</tspan><tspan x="408" dy="16" font-size="11.5" fill="var(--cds-text-secondary)">IP · ICMP · ARP</tspan></text><text x="408" y="348" text-anchor="middle" fill="var(--cds-text-primary)"><tspan x="408" font-weight="600">ネットワーク</tspan><tspan x="408" dy="17" font-weight="600">インタフェース層</tspan><tspan x="408" dy="17" font-size="11.5" fill="var(--cds-text-secondary)">Ethernet · 無線LAN</tspan></text></g><g><rect x="532" y="80" width="204" height="178" rx="8" fill="var(--cds-chart-axis)" fill-opacity="0.12" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="532" y="264" width="204" height="40" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25"></rect><rect x="532" y="310" width="204" height="40" rx="8" fill="var(--cds-chart-axis)" fill-opacity="0.12" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="532" y="356" width="204" height="40" rx="8" fill="var(--cds-chart-axis)" fill-opacity="0.12" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="634" y="156" text-anchor="middle" fill="var(--cds-text-primary)"><tspan x="634" font-weight="600">ゲートウェイ</tspan><tspan x="634" dy="17" font-size="11.5" fill="var(--cds-text-secondary)">(gateway) 第4層以上</tspan></text><text x="634" y="280" text-anchor="middle" fill="var(--cds-text-primary)"><tspan x="634" font-weight="600">ルータ / L3スイッチ</tspan><tspan x="634" dy="16" font-size="11.5" fill="var(--cds-text-secondary)">(router / L3 switch) IP を見る</tspan></text><text x="634" y="326" text-anchor="middle" fill="var(--cds-text-primary)"><tspan x="634" font-weight="600">ブリッジ / L2スイッチ</tspan><tspan x="634" dy="16" font-size="11.5" fill="var(--cds-text-secondary)">(bridge / L2 switch) MAC を見る</tspan></text><text x="634" y="372" text-anchor="middle" fill="var(--cds-text-primary)"><tspan x="634" font-weight="600">リピータ / ハブ</tspan><tspan x="634" dy="16" font-size="11.5" fill="var(--cds-text-secondary)">(repeater / hub) 信号の増幅だけ</tspan></text></g></svg><figcaption>OSI の7層 · TCP/IP の4層 · 各層の中継装置</figcaption></figure>
+<p>左は OSI の7層、中央はインターネットで実際に使われている TCP/IP の4層（上の3層を1つに、下の2層も1つにまとめたもの）、右はその層で働く装置です。上の層の装置ほど、多くの情報を「読み取れ」ます。</p>
+<h2>2. TCP/IP の4層とカプセル化：データを封筒に重ねて入れる</h2>
+<p><strong>どんなものか</strong>：OSI は「理論上の標準的な役割分担」です。インターネットで実際に使われているのは TCP/IPプロトコルスイート (TCP/IP protocol suite) で、アプリケーション層、トランスポート層、インターネット層、ネットワークインタフェース層の4層に分かれます（対応は上の図のとおり）。</p>
+<p><strong>カプセル化（encapsulation）とは</strong>：送信するとき、データは上の層から下の層へ進みます。1層通るごとに、その層が先頭にヘッダ (header) という「荷札」を付けます。手紙を小さな封筒に入れ、それを大きな封筒に入れ、さらに箱に入れるようなものです。受信側では下の層から上の層へ進み、各層が自分の荷札を外して、中身を上の層に渡します。</p>
+<p><strong>身近な例</strong>：通販で買った商品を返品するとします。商品（データ）を箱に入れて「返品番号」を貼り（TCP ヘッダ：相手のどのプログラム宛てか、何番目か）、さらに「送り先の住所」を貼ります（IP ヘッダ：どのコンピュータ宛てか）。配送業者は区間ごとに「次の中継センター」の札を貼ります（イーサネットヘッダ：次の隣の機器）。中継センターでは「次の行き先」の札は貼り替えますが、送り先の住所には手を付けません。</p>
+<h3>2.1 各層でのデータの呼び方（PDU）</h3>
+<table>
+<thead>
+<tr>
+<th>層</th>
+<th>付くヘッダ</th>
+<th>データの単位の呼び方</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>アプリケーション層</td>
+<td>（アプリケーションごとの形式）</td>
+<td>メッセージ (message) / データ</td>
+</tr>
+<tr>
+<td>トランスポート層</td>
+<td>TCP ヘッダ（ポート番号を含む）</td>
+<td>セグメント (segment)。UDP ではデータグラム (datagram)</td>
+</tr>
+<tr>
+<td>インターネット層</td>
+<td>IP ヘッダ（IP アドレスを含む）</td>
+<td>パケット (packet)</td>
+</tr>
+<tr>
+<td>ネットワークインタフェース層</td>
+<td>イーサネットヘッダ（MAC アドレスを含む）+ 末尾の FCS</td>
+<td>フレーム (frame)</td>
+</tr>
+<tr>
+<td>信号を流す</td>
+<td>—</td>
+<td>ビット (bit) 列</td>
+</tr>
+</tbody></table>
+<p><strong>ポイント</strong>：ルータは中継するとき第3層まで開けて IP ヘッダを見て、次の行き先を決めます。そして<strong>イーサネットヘッダを新しいもの（新しい MAC アドレス）に付け替えます</strong>。IP ヘッダの宛先 IP アドレスは、途中でずっと変わりません。</p>
+<figure><svg viewBox="0 0 760 340" role="img" aria-label="下の層へ進むたびにヘッダが増え、ルータは一番外側だけを付け替える" font-size="13"><defs><marker id="enc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker></defs><text x="24" y="30" font-size="15" font-weight="600" fill="var(--cds-text-primary)">下の層へ進むたびにヘッダが増え、ルータは一番外側だけを付け替える</text><g><text x="24" y="87" fill="var(--cds-text-primary)"><tspan x="24" font-weight="600">アプリケーション層</tspan><tspan x="24" dy="15" font-size="11.5" fill="var(--cds-text-secondary)">メッセージ (message)</tspan></text><rect x="464" y="72" width="160" height="36" rx="6" fill="var(--cds-chart-categorical-1)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25"></rect><text x="544" y="95" text-anchor="middle" fill="var(--cds-text-primary)">データ</text></g><g><text x="24" y="139" fill="var(--cds-text-primary)"><tspan x="24" font-weight="600">トランスポート層</tspan><tspan x="24" dy="15" font-size="11.5" fill="var(--cds-text-secondary)">セグメント (segment)</tspan></text><rect x="380" y="124" width="80" height="36" rx="6" fill="var(--cds-chart-categorical-2)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></rect><rect x="464" y="124" width="160" height="36" rx="6" fill="var(--cds-chart-categorical-1)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25"></rect><text x="420" y="147" text-anchor="middle" fill="var(--cds-text-primary)">TCPヘッダ</text><text x="544" y="147" text-anchor="middle" fill="var(--cds-text-primary)">データ</text></g><g><text x="24" y="191" fill="var(--cds-text-primary)"><tspan x="24" font-weight="600">インターネット層</tspan><tspan x="24" dy="15" font-size="11.5" fill="var(--cds-text-secondary)">パケット (packet)</tspan></text><rect x="296" y="176" width="80" height="36" rx="6" fill="var(--cds-chart-categorical-3)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-3)" stroke-width="1.25"></rect><rect x="380" y="176" width="80" height="36" rx="6" fill="var(--cds-chart-categorical-2)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></rect><rect x="464" y="176" width="160" height="36" rx="6" fill="var(--cds-chart-categorical-1)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25"></rect><text x="336" y="199" text-anchor="middle" fill="var(--cds-text-primary)">IPヘッダ</text><text x="420" y="199" text-anchor="middle" fill="var(--cds-text-primary)">TCPヘッダ</text><text x="544" y="199" text-anchor="middle" fill="var(--cds-text-primary)">データ</text></g><g><text x="24" y="243" fill="var(--cds-text-primary)"><tspan x="24" font-weight="600">ネットワークIF層</tspan><tspan x="24" dy="15" font-size="11.5" fill="var(--cds-text-secondary)">フレーム (frame)</tspan></text><rect x="212" y="228" width="80" height="36" rx="6" fill="var(--cds-chart-categorical-4)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-4)" stroke-width="1.25"></rect><rect x="296" y="228" width="80" height="36" rx="6" fill="var(--cds-chart-categorical-3)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-3)" stroke-width="1.25"></rect><rect x="380" y="228" width="80" height="36" rx="6" fill="var(--cds-chart-categorical-2)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></rect><rect x="464" y="228" width="160" height="36" rx="6" fill="var(--cds-chart-categorical-1)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25"></rect><rect x="628" y="228" width="52" height="36" rx="6" fill="var(--cds-chart-categorical-4)" fill-opacity="0.14" stroke="var(--cds-chart-categorical-4)" stroke-width="1.25"></rect><text x="252" y="251" text-anchor="middle" fill="var(--cds-text-primary)">Ethヘッダ</text><text x="336" y="251" text-anchor="middle" fill="var(--cds-text-primary)">IPヘッダ</text><text x="420" y="251" text-anchor="middle" fill="var(--cds-text-primary)">TCPヘッダ</text><text x="544" y="251" text-anchor="middle" fill="var(--cds-text-primary)">データ</text><text x="654" y="251" text-anchor="middle" fill="var(--cds-text-primary)">FCS</text></g><g fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"><path d="M712 76V258" marker-end="url(#enc-arrow)"></path></g><text x="722" y="150" font-size="11.5" fill="var(--cds-text-secondary)"><tspan x="722">送</tspan><tspan x="722" dy="15">信</tspan></text><text x="24" y="298" font-size="11.5" fill="var(--cds-text-secondary)"><tspan x="24">送信：上から下へ、各層が先頭に自分のヘッダを付ける（イーサネットは末尾に FCS も付ける）。受信：下から上へ外していく。</tspan><tspan x="24" dy="18">イーサネットヘッダには MAC アドレス（区間ごとに変わる）、IP ヘッダには IP アドレス（変わらない）、TCP ヘッダにはポート番号。</tspan></text></svg><figcaption>カプセル化 · 4層 · 1層ごとにヘッダを1つ追加</figcaption></figure>
+<p><strong>問われ方</strong>：「パケットはどの層の単位か」→ ネットワーク層（インターネット層）。「フレーム」→ データリンク層。</p>
+<h2>3. 各層で使う装置：中継装置</h2>
+<p><strong>どんなものか</strong>：中継装置（ちゅうけいそうち）は、あるケーブルやネットワークから別のところへデータを転送する装置です。違いは1つだけ、<strong>データの第何層まで読み取れるか</strong>です。読み取れる層が高いほど、賢い判断ができます。</p>
+<p><strong>身近な例：会社の受付</strong></p>
+<ul>
+<li>リピータ：ただの「拡声器」。中身に関係なく、聞こえたことを大きな声で繰り返す。</li>
+<li>ブリッジ / L2 スイッチ：「この階の全員の座席番号」（MAC アドレス）を知っていて、手紙を届ける席が分かる。全員に配って回ることはしない。</li>
+<li>ルータ：「ほかの都市にある支社の住所」（IP アドレス）を知っていて、手紙をどの都市へ送るかを決められる。</li>
+<li>ゲートウェイ：「通訳」。両者の言葉（プロトコル）がまったく違うとき、一方の形式をもう一方の形式に書き換える。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>装置</th>
+<th>層</th>
+<th>何を見るか</th>
+<th>何ができるか</th>
+<th>例えると</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>リピータ (repeater)</td>
+<td>1 物理層</td>
+<td>何も見ない</td>
+<td>弱まった電気信号を増幅・整形し、届く距離を延ばす</td>
+<td>拡声器</td>
+</tr>
+<tr>
+<td>ハブ (hub)</td>
+<td>1 物理層</td>
+<td>何も見ない</td>
+<td>口がたくさんあるリピータ。受け取ったものをすべての口に送る</td>
+<td>口の多い拡声器</td>
+</tr>
+<tr>
+<td>ブリッジ (bridge)</td>
+<td>2 データリンク層</td>
+<td>MAC アドレス</td>
+<td>宛先のある側にだけフレームを転送する</td>
+<td>座席番号が分かる人</td>
+</tr>
+<tr>
+<td>L2スイッチ (layer 2 switch)</td>
+<td>2 データリンク層</td>
+<td>MAC アドレス</td>
+<td>口がたくさんあるブリッジ。「どの MAC がどの口にあるか」を学習する</td>
+<td>座席番号を覚えた配達係</td>
+</tr>
+<tr>
+<td>ルータ (router)</td>
+<td>3 ネットワーク層</td>
+<td>IP アドレス</td>
+<td>異なるネットワークの間で経路を選ぶ（ルーティング，routing）</td>
+<td>都市の住所が分かる人</td>
+</tr>
+<tr>
+<td>L3スイッチ (layer 3 switch)</td>
+<td>3 ネットワーク層</td>
+<td>IP アドレス</td>
+<td>ルータの仕事をハードウェアで高速に行う。主に社内で使う</td>
+<td>高速版のルータ</td>
+</tr>
+<tr>
+<td>ゲートウェイ (gateway)</td>
+<td>4〜7 層</td>
+<td>プロトコルの内容</td>
+<td>プロトコルを変換し、まったく異なるネットワークをつなぐ</td>
+<td>通訳</td>
+</tr>
+</tbody></table>
+<figure><svg viewBox="0 0 760 396" role="img" aria-label="同じネットワーク内はスイッチが MAC を、外へはルータが IP を見て送る" font-size="13"><text x="24" y="30" font-size="15" font-weight="600" fill="var(--cds-text-primary)">同じネットワーク内はスイッチが MAC を、外へはルータが IP を見て送る</text><g><rect x="16" y="84" width="340" height="136" rx="10" fill="var(--cds-chart-reference-tint)" stroke="none"></rect><text x="28" y="104" font-size="11.5" font-weight="600" fill="var(--cds-text-secondary)">ネットワーク A（同じ LAN、MAC アドレスで送る）</text></g><g><rect x="468" y="84" width="232" height="136" rx="10" fill="var(--cds-chart-reference-tint)" stroke="none"></rect><text x="480" y="104" font-size="11.5" font-weight="600" fill="var(--cds-text-secondary)">ネットワーク B（別の LAN）</text></g><g stroke="var(--cds-chart-axis)" stroke-width="1.25"><line x1="104" y1="166" x2="124" y2="166"></line><line x1="220" y1="166" x2="240" y2="166"></line><line x1="344" y1="166" x2="364" y2="166"></line><line x1="460" y1="166" x2="480" y2="166"></line><line x1="584" y1="166" x2="604" y2="166"></line><line x1="412" y1="194" x2="412" y2="290"></line><line x1="460" y1="318" x2="500" y2="318"></line></g><g><rect x="24" y="138" width="80" height="56" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="64" y="171" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">PC A</text></g><g><rect x="124" y="138" width="96" height="56" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="172" y="162" text-anchor="middle" fill="var(--cds-text-primary)"><tspan x="172" font-weight="600">リピータ</tspan><tspan x="172" dy="18" font-size="11.5" fill="var(--cds-text-secondary)">第1層 · 増幅だけ</tspan></text></g><g><rect x="240" y="138" width="104" height="56" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="292" y="162" text-anchor="middle" fill="var(--cds-text-primary)"><tspan x="292" font-weight="600">L2スイッチ</tspan><tspan x="292" dy="18" font-size="11.5" fill="var(--cds-text-secondary)">第2層 · MAC を見る</tspan></text></g><g><rect x="364" y="138" width="96" height="56" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><text x="412" y="162" text-anchor="middle" fill="var(--cds-text-primary)"><tspan x="412" font-weight="600">ルータ</tspan><tspan x="412" dy="18" font-size="11.5" fill="var(--cds-text-primary)">第3層 · IP を見る</tspan></text></g><g><rect x="480" y="138" width="104" height="56" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="532" y="162" text-anchor="middle" fill="var(--cds-text-primary)"><tspan x="532" font-weight="600">L2スイッチ</tspan><tspan x="532" dy="18" font-size="11.5" fill="var(--cds-text-secondary)">第2層 · MAC を見る</tspan></text></g><g><rect x="604" y="138" width="80" height="56" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="644" y="171" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">PC B</text></g><g><rect x="364" y="290" width="96" height="56" rx="8" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="412" y="314" text-anchor="middle" fill="var(--cds-text-primary)"><tspan x="412" font-weight="600">ゲートウェイ</tspan><tspan x="412" dy="18" font-size="11.5" fill="var(--cds-text-secondary)">第4層以上 · 変換</tspan></text></g><g><rect x="500" y="290" width="200" height="56" rx="8" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25" stroke-dasharray="4 4"></rect><text x="600" y="314" text-anchor="middle" fill="var(--cds-text-primary)"><tspan x="600" font-weight="600">プロトコルの異なる相手</tspan><tspan x="600" dy="18" font-size="11.5" fill="var(--cds-text-secondary)">例：古い形式のメールシステム</tspan></text></g><text x="172" y="212" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">線が長すぎるときに使う</text><text x="24" y="380" font-size="11.5" fill="var(--cds-text-secondary)">リピータ (repeater) · スイッチ (switch) · ルータ (router) · ゲートウェイ (gateway)</text></svg><figcaption>ネットワークの中での中継装置の位置 · 2つのネットワーク</figcaption></figure>
+<p>PC A が同じネットワークのコンピュータに送るときは、リピータと L2スイッチだけを通ります。ネットワーク B の PC B に送るときは、間にあるルータを必ず通ります。ゲートウェイによる変換が必要になるのは、プロトコルがまったく異なるシステムとつなぐときだけです。</p>
+<p><strong>補足</strong>：</p>
+<ul>
+<li>L2スイッチは「MAC アドレステーブル (MAC address table)」を持つ。フレームを受け取ると「送信元の MAC が何番の口にあるか」を記録し、以後その MAC 宛てのフレームはその口にだけ送る。表にない宛先のときだけ、すべての口に送る（フラッディング，flooding）。</li>
+<li>ルータは「ルーティングテーブル (routing table)」を持つ。「宛先ネットワーク → 次の中継先（ネクストホップ，next hop）」が書かれている。</li>
+<li>「デフォルトゲートウェイ (default gateway)」は、名前にゲートウェイと付くものの、実際には「どこへ送ればよいか分からないときに、まず渡すルータ」のこと。</li>
+</ul>
+<p><strong>問われ方</strong>：機能の説明を読んで、どの装置かを答えます。「MAC アドレスを基に中継」→ ブリッジ / L2 スイッチ、「IP アドレスを基に経路選択」→ ルータ、「プロトコル変換」→ ゲートウェイ、「信号の増幅」→ リピータ。</p>
+<h2>4. 3種類のアドレス：MAC アドレス、IP アドレス、ポート番号と ARP</h2>
+<p><strong>なぜ3種類も必要か</strong>：データを「あるコンピュータの中の、あるプログラム」へ正確に届けるには、3つの問いに答える必要があります。次に隣のどのネットワークカードへ渡すか。最終的にどのコンピュータへ届けるか。着いた後、どのプログラムに渡すか。3種類のアドレスが、それぞれ1つずつ答えます。</p>
+<p><strong>身近な例：会社に荷物を送る</strong></p>
+<ul>
+<li>IP アドレス = 会社の住所（どの方向へ運ぶかを、最初から最後までこれで決める）。</li>
+<li>MAC アドレス = 配達員や中継所ごとの番号（区間ごとに、次の担当者に渡す）。</li>
+<li>ポート番号 = 会社の中の部署の内線番号（会社に着いた後、どの部署に渡すか）。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>アドレス</th>
+<th>層</th>
+<th>長さ</th>
+<th>誰が決めるか</th>
+<th>例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MACアドレス (MAC address)</td>
+<td>2 データリンク層</td>
+<td>48 ビット</td>
+<td>ネットワークカードの製造時に書き込まれる（先頭 24 ビットはメーカーの番号 OUI）</td>
+<td>00-1A-2B-3C-4D-5E</td>
+</tr>
+<tr>
+<td>IPアドレス (IP address)</td>
+<td>3 ネットワーク層</td>
+<td>IPv4 32 ビット / IPv6 128 ビット</td>
+<td>ネットワーク管理者または DHCP が割り当てる</td>
+<td>192.168.1.10</td>
+</tr>
+<tr>
+<td>ポート番号 (port number)</td>
+<td>4 トランスポート層</td>
+<td>16 ビット（0〜65535）</td>
+<td>0〜1023 は、よく使うサービス用に決められたウェルノウンポート (well-known port)</td>
+<td>80（Web）</td>
+</tr>
+</tbody></table>
+<p>IP アドレスの詳細（サブネットや NAT など）は「IPアドレス・サブネット・NAT」の解説で扱います。ここでは、第3層のもので「どのコンピュータか」を表す、とだけ押さえておけば十分です。</p>
+<h3>4.1 ARP：IP アドレスから MAC アドレスを調べる</h3>
+<p><strong>どんな問題を解決するか</strong>：相手の IP アドレス（たとえば 192.168.1.20）は分かっていても、実際にフレームを送るときは、イーサネットヘッダに相手の MAC アドレスを書く必要があります。MAC アドレスが分からないときは、どうすればよいでしょうか。</p>
+<p><strong>手順</strong>：</p>
+<ol>
+<li>ブロードキャスト (broadcast) を送る。同じネットワークの全員に「192.168.1.20 はどなたですか。MAC アドレスを教えてください」と呼びかける。</li>
+<li>IP アドレスが一致するコンピュータだけが答える。「私です。MAC は 00-1A-… です」。</li>
+<li>尋ねた側は結果を ARP テーブル（キャッシュ）に記録し、次からは尋ねずに済ませる。</li>
+</ol>
+<p><strong>身近な例</strong>：オフィスで「田中さんはどなたですか」と呼びかけると、田中さんが手を挙げます。そこで、田中さんの席を覚えておきます。</p>
+<ul>
+<li><strong>ARP（Address Resolution Protocol）</strong>：IP → MAC。</li>
+<li><strong>RARP（Reverse ARP）</strong>：逆に、MAC → IP を調べる（古い技術で、今は DHCP に置き換えられている）。</li>
+</ul>
+<p>注意：ARP が使えるのは<strong>同じネットワークの中だけ</strong>です。別のネットワークのコンピュータに送るときは、デフォルトゲートウェイ（ルータ）の MAC アドレスを調べます。</p>
+<h3>4.2 ネットワーク層のその他のプロトコル</h3>
+<ul>
+<li><strong>ICMP（Internet Control Message Protocol）</strong>：エラーの通知や診断に使う。<code>ping</code> コマンドは ICMP の「エコー要求」を送り、相手が応答するかを確かめるもの。</li>
+<li><strong>IP 自体は到達を保証しない</strong>：IP は「できる範囲で送る」（ベストエフォート，best effort）だけで、失われても関知しない。確実に届けるのは第4層の TCP の役割。</li>
+</ul>
+<h2>5. TCP と UDP：書留とはがき</h2>
+<p><strong>どんなものか</strong>：TCP と UDP はどちらも第4層のトランスポート層にあり、ポート番号を使って、相手のコンピュータの正しいプログラムにデータを渡します。違いは「届くことを保証するかどうか」です。</p>
+<p><strong>身近な例</strong>：</p>
+<ul>
+<li><strong>TCP = 電話 / 書留</strong>：まず電話をかけて、相手が聞いていることを確かめる（接続の確立）。こちらが話すたびに、相手が「はい」と答える（確認応答）。聞き取れなければ、もう一度言う（再送）。確実だが、確認のやり取りがある分だけ少し遅い。</li>
+<li><strong>UDP = はがき / 呼びかけ</strong>：相手がいるかどうかを確かめず、そのまま送る。途中でなくなっても、それきり。単純で速く、負荷も小さい。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>比較項目</th>
+<th>TCP</th>
+<th>UDP</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>接続</td>
+<td>コネクション型 (connection-oriented)：先に接続を確立する</td>
+<td>コネクションレス型 (connectionless)：接続を確立しない</td>
+</tr>
+<tr>
+<td>信頼性</td>
+<td>確認応答（ACK）、再送制御、順序制御がある</td>
+<td>なし。データが失われても、順序が入れ替わっても関知しない</td>
+</tr>
+<tr>
+<td>送信量の調節</td>
+<td>フロー制御 (flow control)：ウィンドウ (window) で送信量を調節する</td>
+<td>なし</td>
+</tr>
+<tr>
+<td>速度・負荷</td>
+<td>やや遅い。ヘッダが大きい（20 バイト以上）</td>
+<td>速い。ヘッダが小さい（8 バイト）</td>
+</tr>
+<tr>
+<td>主な用途</td>
+<td>Web（HTTP）、メール（SMTP/POP3/IMAP）、ファイル転送（FTP）、SSH</td>
+<td>DNS の問合せ、DHCP、NTP、ビデオ通話・IP 電話（VoIP）、ライブ配信</td>
+</tr>
+</tbody></table>
+<p><strong>ビデオ通話が UDP を使う理由</strong>：ビデオ通話で大切なのは「今」です。失われた1コマを送り直してもらっても、届いたときにはもう古くなっているので、飛ばしたほうがよいのです。全体が遅れるより、画面が一瞬乱れるほうがましです。</p>
+<h3>5.1 3ウェイハンドシェイク（3-way handshake）</h3>
+<p>TCP ではデータを送る前に、「こちらは送れる、そちらは受け取れる」ことを互いに確認します。</p>
+<ol>
+<li>クライアント → サーバ：<strong>SYN</strong>（接続したいです。こちらの開始番号は x です）</li>
+<li>サーバ → クライアント：<strong>SYN + ACK</strong>（x を受け取りました。こちらも接続します。開始番号は y です）</li>
+<li>クライアント → サーバ：<strong>ACK</strong>（y を受け取りました）</li>
+</ol>
+<p>この3回のやり取りで接続が確立し、ようやくデータを送り始めます。終わるときは FIN を互いに送ります。</p>
+<figure><svg viewBox="0 0 760 372" role="img" aria-label="TCP は最初の3回のやり取りで、双方が送受信できると確認してからデータを送る" font-size="13"><defs><marker id="hs-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-categorical-1)"></path></marker><marker id="hs-arrow-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-status-good)"></path></marker></defs><text x="24" y="30" font-size="15" font-weight="600" fill="var(--cds-text-primary)">TCP は最初の3回のやり取りで、双方が送受信できると確認してからデータを送る</text><g><rect x="100" y="52" width="160" height="40" rx="8" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="180" y="77" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">クライアント (client)</text><line x1="180" y1="92" x2="180" y2="352" stroke="var(--cds-chart-axis)" stroke-width="1.25" stroke-dasharray="4 4"></line></g><g><rect x="500" y="52" width="160" height="40" rx="8" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="580" y="77" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">サーバ (server)</text><line x1="580" y1="92" x2="580" y2="352" stroke="var(--cds-chart-axis)" stroke-width="1.25" stroke-dasharray="4 4"></line></g><g fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"><path d="M180 116L580 146" marker-end="url(#hs-arrow)"></path><path d="M580 166L180 196" marker-end="url(#hs-arrow)"></path><path d="M180 216L580 246" marker-end="url(#hs-arrow)"></path></g><text x="380" y="118" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">① SYN：接続したい（番号 x）</text><text x="380" y="168" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">② SYN+ACK：x を受信、こちらも（番号 y）</text><text x="380" y="218" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">③ ACK：y を受信</text><g fill="none" stroke="var(--cds-chart-status-good)" stroke-width="1.5"><path d="M180 290H580" marker-end="url(#hs-arrow-g)"></path><path d="M580 330H180" marker-end="url(#hs-arrow-g)"></path></g><text x="380" y="260" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">コネクション確立</text><text x="380" y="284" text-anchor="middle" fill="var(--cds-text-primary)">データを送るたびに ACK が返る</text><text x="380" y="324" text-anchor="middle" fill="var(--cds-text-primary)">ACK：受信した（ACK が来なければ時間切れで再送）</text><text x="676" y="120" font-size="11.5" fill="var(--cds-text-secondary)"><tspan x="676">UDP には</tspan><tspan x="676" dy="16">これがなく、</tspan><tspan x="676" dy="16">すぐ送る</tspan></text></svg><figcaption>TCP の3ウェイハンドシェイク · データはその後</figcaption></figure>
+<p><strong>問われ方</strong>：「コネクションレス型で、信頼性より即時性を重視する通信に用いられるのは？」→ UDP。「順序制御や再送制御を行うのは？」→ TCP。</p>
+<h2>6. よく使うアプリケーション層のプロトコルとポート番号</h2>
+<p><strong>どんなものか</strong>：プロトコル (protocol) とは、「通信する両者が前もって決めた話し方のルール」です。メールの送り方、Web ページの受け取り方など、それぞれにルールがあります。サーバでは、サービスごとに決まったポート番号で「窓口を開いて」いるので、クライアントはどの窓口に行けばよいかが分かります。</p>
+<p><strong>身近な例</strong>：大きなビル（サーバ）の中で、80番窓口は Web ページ、25番窓口は手紙の差出し、110番窓口は手紙の受取りを担当しています。窓口の番号さえ知っていれば、正しい担当者にたどり着けます。</p>
+<table>
+<thead>
+<tr>
+<th>プロトコル</th>
+<th>正式名称</th>
+<th>何をするか</th>
+<th>ポート</th>
+<th>TCP/UDP</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>HTTP</td>
+<td>HyperText Transfer Protocol</td>
+<td>ブラウザと Web サーバの間で Web ページをやり取りする</td>
+<td>80</td>
+<td>TCP</td>
+</tr>
+<tr>
+<td>HTTPS</td>
+<td>HTTP over TLS</td>
+<td>HTTP を暗号化したもの</td>
+<td>443</td>
+<td>TCP</td>
+</tr>
+<tr>
+<td>SMTP</td>
+<td>Simple Mail Transfer Protocol</td>
+<td>メールを<strong>送る</strong>（クライアント→サーバ、サーバ→サーバ）</td>
+<td>25（送信依頼は 587）</td>
+<td>TCP</td>
+</tr>
+<tr>
+<td>POP3</td>
+<td>Post Office Protocol version 3</td>
+<td>メールを<strong>受け取る</strong>：自分のコンピュータにダウンロードし、サーバからは通常削除する</td>
+<td>110</td>
+<td>TCP</td>
+</tr>
+<tr>
+<td>IMAP4</td>
+<td>Internet Message Access Protocol</td>
+<td>メールを<strong>受け取る</strong>：サーバに置いたまま管理し、複数の端末で同期する</td>
+<td>143</td>
+<td>TCP</td>
+</tr>
+<tr>
+<td>FTP</td>
+<td>File Transfer Protocol</td>
+<td>ファイルを転送する</td>
+<td>20（データ）/ 21（制御）</td>
+<td>TCP</td>
+</tr>
+<tr>
+<td>SSH</td>
+<td>Secure Shell</td>
+<td>暗号化された遠隔ログイン</td>
+<td>22</td>
+<td>TCP</td>
+</tr>
+<tr>
+<td>TELNET</td>
+<td>—</td>
+<td>暗号化されない遠隔ログイン（古い方式）</td>
+<td>23</td>
+<td>TCP</td>
+</tr>
+<tr>
+<td>DNS</td>
+<td>Domain Name System</td>
+<td>ドメイン名（example.com）を IP アドレスに変換する</td>
+<td>53</td>
+<td>主に UDP</td>
+</tr>
+<tr>
+<td>DHCP</td>
+<td>Dynamic Host Configuration Protocol</td>
+<td>IP アドレスなどの設定を自動で割り当てる</td>
+<td>67 / 68</td>
+<td>UDP</td>
+</tr>
+<tr>
+<td>NTP</td>
+<td>Network Time Protocol</td>
+<td>コンピュータどうしの時刻を合わせる</td>
+<td>123</td>
+<td>UDP</td>
+</tr>
+<tr>
+<td>SNMP</td>
+<td>Simple Network Management Protocol</td>
+<td>ルータなどのネットワーク機器を監視・管理する</td>
+<td>161 / 162</td>
+<td>UDP</td>
+</tr>
+</tbody></table>
+<h3>6.1 最も混同しやすいメールの3つ</h3>
+<ul>
+<li><strong>SMTP = 送る</strong>：ポストに手紙を入れると、相手のメールサーバまで順に転送される。</li>
+<li><strong>POP3 = 持ち帰る</strong>：郵便局から手紙を持ち帰ると、郵便局には残らない。1台のコンピュータだけで読むなら便利。</li>
+<li><strong>IMAP4 = 郵便局に置いたまま読む</strong>：手紙はずっとサーバにあるので、スマートフォンでもパソコンでも同じものが見え、既読の状態もそろう。</li>
+<li><strong>MIME（マイム，Multipurpose Internet Mail Extensions）</strong>：メールで添付ファイルや、日本語など英語以外の文字を扱えるようにする。<strong>S/MIME</strong> は、メールに暗号化とデジタル署名を付けるもの。</li>
+</ul>
+<h3>6.2 DHCP：「住所」を自動で配る</h3>
+<p><strong>どんな問題を解決するか</strong>：会社に何百台もコンピュータがあると、IP アドレスを1台ずつ手で設定すれば、重複や入力ミスが起きやすくなります。DHCP サーバはホテルのフロントのような役割です。コンピュータはネットワークにつながると「アドレスをください」と呼びかけ（ブロードキャスト）、フロントが用意してある中から1つ貸し出し、使い終わったら回収します。</p>
+<h3>6.3 層に関係する名前をあと2つ</h3>
+<ul>
+<li><strong>PPP（Point-to-Point Protocol）</strong>：第2層。2点間を直接つなぐときに使う（かつてのダイヤルアップ接続など）。</li>
+<li><strong>CSMA/CD</strong>：イーサネットの古くからの方式。「回線が空いているかを確かめ、空いていれば送る。衝突したら、ランダムな時間だけ待って送り直す」。無線 LAN が使うのは CSMA/CA（衝突をできるだけ避ける）。</li>
+</ul>
+<p><strong>問われ方</strong>：よく出るのは、「メール受信に使い、メールをサーバ上で管理するプロトコル」→ IMAP4、「時刻同期」→ NTP、「IPアドレスを自動割当て」→ DHCP、「ドメイン名とIPアドレスの対応」→ DNS。</p>
+<h2>7. 科目B：再帰</h2>
+<p><strong>どんなものか</strong>：再帰（さいき，recursion）とは、「関数が自分の中で自分自身を呼び出す」ことです。大きな問題を「形は同じで、一回り小さい問題」に変え、直接答えられる大きさになるまで縮めていきます。そこから、答えを1段ずつ持ち帰ります。</p>
+<p><strong>身近な例：映画館で自分が何列目かを尋ねる</strong></p>
+<p>暗くて列の番号が見えないので、前の列の人に「何列目ですか」と尋ねます。その人も分からないので、さらに前の人に尋ねます。これが続き、1列目の人が「1列目です」と答えます（これが<strong>終了条件</strong>）。すると答えが順に返ってきます。2列目の人が「2列目です」、3列目の人が「3列目です」……。最後に、自分が n 列目だと分かります。</p>
+<p><strong>再帰に必ず要るものは2つ</strong>：</p>
+<ol>
+<li><strong>終了条件（基底条件，base case）</strong>：直接答えられるほど問題が小さくなったら、もう自分を呼び出さない。これがないと際限なく呼び出しが続き、最後はスタックオーバフロー (stack overflow) になる。</li>
+<li><strong>問題を小さくして自分を呼び出す</strong>：呼び出すたびに、引数を終了条件に一歩近づける（n → n − 1 など）。</li>
+</ol>
+<h3>7.1 例1：階乗（factorial）</h3>
+<p>n の階乗は n! = n × (n−1) × … × 1 です。見方を変えると n! = n × (n−1)! で、これが「一回り小さい同じ問題」です。</p>
+<pre><code>○整数型: fact(整数型: n)
+  if (n ≤ 1)
+    return 1                  /* 終了条件 */
+  endif
+  return n × fact(n − 1)      /* 一回り小さくして自分を呼び出す */
+</code></pre>
+<p><strong>fact(4) を追ってみる</strong>：まず下へ下へと「尋ね」、底に着いたら上へ上へと「答え」を返します。</p>
+<figure><svg viewBox="0 0 760 340" role="img" aria-label="fact(4) は終了条件まで呼び出しを続け、答えを持って戻ってくる" font-size="13"><defs><marker id="rc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker><marker id="rc-arrow-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-status-good)"></path></marker></defs><text x="24" y="30" font-size="15" font-weight="600" fill="var(--cds-text-primary)">fact(4) は終了条件まで呼び出しを続け、答えを持って戻ってくる</text><g><rect x="24" y="60" width="260" height="40" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="154" y="85" text-anchor="middle" fill="var(--cds-text-primary)">fact(4) = 4 × fact(3)</text></g><g><rect x="154" y="132" width="260" height="40" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="284" y="157" text-anchor="middle" fill="var(--cds-text-primary)">fact(3) = 3 × fact(2)</text></g><g><rect x="284" y="204" width="260" height="40" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="414" y="229" text-anchor="middle" fill="var(--cds-text-primary)">fact(2) = 2 × fact(1)</text></g><g><rect x="414" y="276" width="260" height="40" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><text x="544" y="301" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">fact(1) = 1（終了条件）</text></g><g><path d="M184 100V132" stroke="var(--cds-chart-axis)" stroke-width="1.25" fill="none" marker-end="url(#rc-arrow)"></path><path d="M314 172V204" stroke="var(--cds-chart-axis)" stroke-width="1.25" fill="none" marker-end="url(#rc-arrow)"></path><path d="M444 244V276" stroke="var(--cds-chart-axis)" stroke-width="1.25" fill="none" marker-end="url(#rc-arrow)"></path></g><g><path d="M254 132V100" stroke="var(--cds-chart-status-good)" stroke-width="1.5" fill="none" marker-end="url(#rc-arrow-g)"></path><path d="M384 204V172" stroke="var(--cds-chart-status-good)" stroke-width="1.5" fill="none" marker-end="url(#rc-arrow-g)"></path><path d="M514 276V244" stroke="var(--cds-chart-status-good)" stroke-width="1.5" fill="none" marker-end="url(#rc-arrow-g)"></path></g><text x="176" y="120" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">呼出し</text><text x="306" y="192" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">呼出し</text><text x="436" y="264" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">呼出し</text><text x="262" y="120" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">6 を返す</text><text x="392" y="192" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">2 を返す</text><text x="522" y="264" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">1 を返す</text><text x="300" y="85" font-weight="600" fill="var(--cds-text-primary)">→ 4 × 6 = 24</text></svg><figcaption>fact(4) の呼出しと戻り · 4段</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>呼出し</th>
+<th>下りるとき：何を待っているか</th>
+<th>戻るとき：得られる値</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>fact(4)</td>
+<td>4 × fact(3)</td>
+<td>4 × 6 = 24</td>
+</tr>
+<tr>
+<td>fact(3)</td>
+<td>3 × fact(2)</td>
+<td>3 × 2 = 6</td>
+</tr>
+<tr>
+<td>fact(2)</td>
+<td>2 × fact(1)</td>
+<td>2 × 1 = 2</td>
+</tr>
+<tr>
+<td>fact(1)</td>
+<td>終了条件。そのまま返す</td>
+<td>1</td>
+</tr>
+</tbody></table>
+<h3>7.2 例2：出力の順序を問う問題（科目B で最頻出）</h3>
+<p>自分を呼び出す行が<strong>出力の前にあるか後にあるか</strong>で、結果は正反対になります。</p>
+<pre><code>○proc(整数型: n)
+  if (n &gt; 0)
+    proc(n − 1)
+    n を出力する
+  endif
+</code></pre>
+<p>proc(3) の流れ：proc(3) はまず proc(2) を呼び、proc(2) はまず proc(1) を呼び、proc(1) はまず proc(0) を呼びます。proc(0) は何もせずに戻ります。続いて proc(1) が 1 を出力し、proc(2) に戻って 2 を出力し、proc(3) に戻って 3 を出力します。<strong>結果：1 2 3</strong>。</p>
+<p>2行を入れ替えて「n を出力する」を先、「proc(n − 1)」を後にすると、出力してから下りていくので、<strong>結果：3 2 1</strong>。</p>
+<p><strong>覚え方</strong>：「呼出しが先、出力が後」= 戻り道で出力 = 小さいものから。「出力が先、呼出しが後」= 行き道で出力 = 大きいものから。</p>
+<h3>7.3 例3：各桁の数字の和</h3>
+<pre><code>○整数型: digitSum(整数型: n)
+  if (n &lt; 10)
+    return n
+  endif
+  return digitSum(n ÷ 10 の商) + (n mod 10)
+</code></pre>
+<p>digitSum(472) = digitSum(47) + 2 = (digitSum(4) + 7) + 2 = (4 + 7) + 2 = <strong>13</strong>。mod は余りです。472 mod 10 = 2 で末尾の桁が取り出せ、472 ÷ 10 の商 = 47 で末尾の桁が落とせます。</p>
+<h3>7.4 科目A でも問われる2つのポイント</h3>
+<ul>
+<li><strong>再帰はスタック（stack）で実現される</strong>：呼び出すたびに「引数、局所変数、戻り先」をスタックに積み、戻るときに取り出す。そのため、再帰が深すぎるとスタック領域を使い切ってしまう。</li>
+<li><strong>再帰的プログラムは必ず再入可能 (reentrant) でなければならない</strong>：実行が終わらないうちに同じプログラムがもう一度呼ばれるので、呼出しごとのデータが上書きし合ってはいけない。関連する用語：再使用可能 (reusable，実行が終われば繰り返し使える)、再入可能 (reentrant，同時に複数から呼ばれても正しく動く)、再配置可能 (relocatable，メモリのどこに置いても動く)、再帰的 (recursive，自分自身を呼び出せる)。</li>
+</ul>
+<p><strong>解き方</strong>：再帰の擬似言語が出たら、「1段呼び出すごとに右へ1マス字下げする」木を紙に書きます。終了条件まで書き下ろし、それから戻り値を書き込んでいきましょう。頭の中だけで計算しないことが大切です。</p>
+<h2>用語集（日本語・英語）</h2>
+<table>
+<thead>
+<tr>
+<th>用語</th>
+<th>読み方</th>
+<th>意味 / 英語</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>OSI基本参照モデル</td>
+<td>オーエスアイ きほんさんしょうモデル</td>
+<td>通信を7層に分けた標準の役割分担 (OSI reference model)</td>
+</tr>
+<tr>
+<td>物理層 / データリンク層 / ネットワーク層</td>
+<td>ぶつりそう / — / —</td>
+<td>信号を流す / 隣に渡す / 道を選ぶ (physical / data link / network)</td>
+</tr>
+<tr>
+<td>トランスポート層 / セッション層</td>
+<td>—</td>
+<td>端末間を確実に / 対話の管理 (transport / session)</td>
+</tr>
+<tr>
+<td>プレゼンテーション層 / アプリケーション層</td>
+<td>—</td>
+<td>データの表現形式 / 利用者向けサービス (presentation / application)</td>
+</tr>
+<tr>
+<td>プロトコル</td>
+<td>—</td>
+<td>通信のルール (protocol)</td>
+</tr>
+<tr>
+<td>カプセル化 / ヘッダ</td>
+<td>カプセルか</td>
+<td>ヘッダを付けて包むこと (encapsulation) / 先頭に付く情報 (header)</td>
+</tr>
+<tr>
+<td>セグメント / パケット / フレーム</td>
+<td>—</td>
+<td>第4層 / 第3層 / 第2層のデータ単位 (segment / packet / frame)</td>
+</tr>
+<tr>
+<td>中継装置</td>
+<td>ちゅうけいそうち</td>
+<td>ネットワークどうしをつなぎ、データを中継する装置</td>
+</tr>
+<tr>
+<td>リピータ / ハブ</td>
+<td>—</td>
+<td>信号を増幅する (repeater) / 口の多いリピータ (hub)</td>
+</tr>
+<tr>
+<td>ブリッジ / L2スイッチ</td>
+<td>—</td>
+<td>MAC を見て中継する (bridge / layer 2 switch)</td>
+</tr>
+<tr>
+<td>ルータ / L3スイッチ</td>
+<td>—</td>
+<td>IP を見て経路を選ぶ (router / layer 3 switch)</td>
+</tr>
+<tr>
+<td>ゲートウェイ / デフォルトゲートウェイ</td>
+<td>—</td>
+<td>プロトコルを変換する (gateway) / 外への出口になるルータ (default gateway)</td>
+</tr>
+<tr>
+<td>経路制御 / ルーティング</td>
+<td>けいろせいぎょ</td>
+<td>パケットの通り道を決めること (routing)</td>
+</tr>
+<tr>
+<td>ブロードキャスト</td>
+<td>—</td>
+<td>同じネットワークの全員に送ること (broadcast)</td>
+</tr>
+<tr>
+<td>ポート番号 / ウェルノウンポート</td>
+<td>ポートばんごう</td>
+<td>プログラムを表す番号 (port number) / 0〜1023 の決められた番号 (well-known port)</td>
+</tr>
+<tr>
+<td>コネクション型 / コネクションレス型</td>
+<td>—</td>
+<td>先に接続する (connection-oriented) / 接続しない (connectionless)</td>
+</tr>
+<tr>
+<td>確認応答 / 再送制御 / 順序制御</td>
+<td>かくにんおうとう / さいそうせいぎょ / じゅんじょせいぎょ</td>
+<td>受信を知らせる (ACK) / 送り直す / 順番どおりに並べる</td>
+</tr>
+<tr>
+<td>フロー制御 / ウィンドウ</td>
+<td>フローせいぎょ</td>
+<td>送信量の調節 (flow control) / 一度に送れる量 (window)</td>
+</tr>
+<tr>
+<td>3ウェイハンドシェイク</td>
+<td>スリーウェイ</td>
+<td>3回のやり取りで接続を確立する (3-way handshake)</td>
+</tr>
+<tr>
+<td>ベストエフォート</td>
+<td>—</td>
+<td>できる範囲で送り、保証はしない (best effort)</td>
+</tr>
+<tr>
+<td>再帰 / 再帰呼出し</td>
+<td>さいき / さいきよびだし</td>
+<td>自分自身を呼び出すこと (recursion)</td>
+</tr>
+<tr>
+<td>終了条件</td>
+<td>しゅうりょうじょうけん</td>
+<td>再帰を止める条件 (base case)</td>
+</tr>
+<tr>
+<td>階乗</td>
+<td>かいじょう</td>
+<td>1 から n までの積 (factorial)</td>
+</tr>
+<tr>
+<td>スタック / スタックオーバフロー</td>
+<td>—</td>
+<td>後入れ先出しの入れ物 (stack) / 使い切ってあふれること (stack overflow)</td>
+</tr>
+<tr>
+<td>再入可能 / 再使用可能 / 再配置可能</td>
+<td>さいにゅうかのう / さいしようかのう / さいはいちかのう</td>
+<td>同時に呼べる (reentrant) / 繰り返し使える (reusable) / どこに置いても動く (relocatable)</td>
+</tr>
+</tbody></table>
+<h2>間違えやすい点</h2>
+<ol>
+<li><strong>層の順序を逆に覚える</strong>：第1層は物理層（一番下）、第7層はアプリケーション層（一番上）。問題文の「下位層」は、番号の小さい層のこと。</li>
+<li><strong>ブリッジを第3層だと思う</strong>：ブリッジ / L2 スイッチは MAC アドレスを見るので第2層。IP アドレスを見るのがルータ（第3層）。</li>
+<li><strong>ルータが IP アドレスを変えると思う</strong>：中継の途中で区間ごとに変わるのは MAC アドレス（イーサネットヘッダ）。宛先 IP アドレスは変わらない（NAT は例外。「IPアドレス・サブネット・NAT」の解説を参照）。</li>
+<li><strong>ARP の向きを取り違える</strong>：ARP は「IP から MAC を調べる」。逆は RARP。</li>
+<li><strong>IP が到達を保証すると思う</strong>：IP はベストエフォート。到達の保証、順序制御、再送を行うのは TCP。</li>
+<li><strong>POP3 と IMAP4 を混同する</strong>：どちらもメールの「受信」用。メールをサーバに置いて管理するのは IMAP4。送信は SMTP だけ。</li>
+<li><strong>DNS、DHCP、NTP は UDP</strong>：1回の問いに1回答えるだけで、速さが大切なため、主に UDP を使う。</li>
+<li><strong>再帰の終了条件を忘れる</strong>：終了条件がない場合や、引数が終了条件に近づかない場合は、際限なく呼び出しが続き、スタックオーバフローになる。</li>
+<li><strong>出力順の問題を勘で解く</strong>：呼出しが先 → 小さいものから（1 2 3）。出力が先 → 大きいものから（3 2 1）。必ず呼出しの木を書く。</li>
+<li><strong>再入可能と再帰的を混同する</strong>：再帰的プログラムは必ず再入可能でなければならない。しかし、再入可能だからといって再帰的とは限らない。</li>
+</ol>
+<h2>混同しやすい用語の早見表</h2>
+<table>
+<thead>
+<tr>
+<th>混同しやすい用語</th>
+<th>違い</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>OSI vs TCP/IP</td>
+<td>OSI の7層は理論上の標準。TCP/IP の4層はインターネットで実際に使われているもの</td>
+</tr>
+<tr>
+<td>リピータ vs ブリッジ vs ルータ vs ゲートウェイ</td>
+<td>第1層で信号を増幅。第2層で MAC を見る。第3層で IP を見て経路を選ぶ。第4層以上でプロトコルを変換</td>
+</tr>
+<tr>
+<td>MAC vs IP vs ポート番号</td>
+<td>第2層でネットワークカードを識別（48 ビット）。第3層でコンピュータを識別（IPv4 は 32 ビット）。第4層でプログラムを識別（16 ビット）</td>
+</tr>
+<tr>
+<td>ARP vs RARP</td>
+<td>ARP：IP → MAC；RARP：MAC → IP</td>
+</tr>
+<tr>
+<td>TCP vs UDP</td>
+<td>TCP は先に接続し、確実だが遅い。UDP は接続せず、保証はないが速い</td>
+</tr>
+<tr>
+<td>セグメント vs パケット vs フレーム</td>
+<td>第4層の単位。第3層の単位。第2層の単位</td>
+</tr>
+<tr>
+<td>SMTP vs POP3 vs IMAP4</td>
+<td>送信（25）。受信してダウンロード（110）。受信するがサーバに残す（143）</td>
+</tr>
+<tr>
+<td>HTTP vs HTTPS</td>
+<td>80 は暗号化なし。443 は TLS で暗号化</td>
+</tr>
+<tr>
+<td>SSH vs TELNET</td>
+<td>22 は暗号化された遠隔ログイン。23 は暗号化なし</td>
+</tr>
+<tr>
+<td>DNS vs DHCP</td>
+<td>DNS は名前を IP アドレスに変換。DHCP は IP アドレスを自動で割り当てる</td>
+</tr>
+<tr>
+<td>呼出しが先 vs 出力が先</td>
+<td>戻り道で出力（小さいものから）。行き道で出力（大きいものから）</td>
+</tr>
+<tr>
+<td>再帰的 vs 再入可能</td>
+<td>自分自身を呼び出せる。同時に何度呼ばれても正しく動く（再帰的プログラムはこれを満たす必要がある）</td>
+</tr>
+</tbody></table>
+<p class="top"><a href="../../app/index.html#ch-5">読み終わったら、第 5 章の問題へ</a> · 次へ：<a href="05-2-ip-address.html">ネットワーク ②：IP アドレス・サブネット・NAT・DNS・無線 LAN</a></p>
+</body></html>

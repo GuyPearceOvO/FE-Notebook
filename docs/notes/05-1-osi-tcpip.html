@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FE 12/4 知识点详解：OSI参照モデル・TCP/IP・プロトコル</title>
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>网络 ①：OSI 参照モデル・TCP/IP・プロトコル</title>
 <link rel="stylesheet" href="../assets/katex/katex.min.css">
 <style>
 :root{--bg:#fff;--fg:#1a1a1a;--muted:#666;--bd:#ccc;--code:#f4f4f4;--acc:#2b6cb0;
@@ -11,12 +11,14 @@ table{border-collapse:collapse;width:100%;margin:10px 0;display:block;overflow-x
 pre{background:var(--code);padding:10px;border-radius:8px;overflow:auto;font-size:13px}code{font-family:ui-monospace,Menlo,Consolas,monospace}
 figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{font-size:12px;color:var(--muted);text-align:center}
 .top{font-size:13px;color:var(--muted)}.math{overflow-x:auto;padding:6px 0}
+blockquote{margin:14px 0;padding:2px 14px;border-left:4px solid var(--acc);background:var(--code)}
+code{overflow-wrap:anywhere}
 </style></head><body>
-<p class="top"><a href="../index.html">← 目录</a> · <a href="../quiz/2026-12-04.html">去做题（闪卡 / 小测）</a></p>
-<h1>FE 12/4 知识点详解：OSI参照モデル・TCP/IP・プロトコル（+科目B：再帰）</h1>
-<p>对应笔记第5章（ネットワーク）前半，外加科目B 的递归。先读这份再去做 12/4 的闪卡和小测。片假名术语都附了英文原词。</p>
+<p class="top"><a href="../app/index.html#learn">← 学习目录</a> · <a href="ja/05-1-osi-tcpip.html" lang="ja">日本語</a> · <a href="../quiz/2026-12-04.html">闪卡 / 小测</a></p>
+<h1>网络 ①：OSI 参照モデル・TCP/IP・プロトコル</h1>
+<p>这份讲ネットワーク前半，外加科目B 的递归。先读这份，再去做题。片假名术语都附了英文原词。</p>
 <h2>核心记忆（先背这几条）</h2>
-<p>今天就记下面 3 条规则和这张日语关键词表，其余内容是帮你理解它们的。</p>
+<p>先记住下面 3 条规则和这张日语关键词表，其余内容是帮你理解它们的。</p>
 <ol>
 <li><strong>OSI 7 层从下往上</strong>：物理 → 数据链路 → 网络 → 传输 → 会话 → 表示 → 应用（口诀「物数网传会表应」）。设备按层对应：リピータ (repeater) 1 层、ブリッジ (bridge)・L2スイッチ (L2 switch) 2 层、ルータ (router)・L3スイッチ 3 层、ゲートウェイ (gateway) 4 层及以上。</li>
 <li><strong>地址三兄弟</strong>：MACアドレス (MAC address) 在第 2 层，认「哪块网卡」；IPアドレス (IP address) 在第 3 层，认「哪台电脑」；ポート番号 (port number) 在第 4 层，认「电脑里哪个程序」。ARP 用 IP 地址查 MAC 地址。</li>
@@ -299,7 +301,7 @@ figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{
 <td>80（Web）</td>
 </tr>
 </tbody></table>
-<p>IP 地址的细节（サブネット、NAT 等）是 12/5 的内容，今天只要知道它在第 3 层、认「哪台电脑」。</p>
+<p>IP 地址的细节（サブネット、NAT 等）在「网络 ②」，这里只要知道它在第 3 层、认「哪台电脑」。</p>
 <h3>4.1 ARP：用 IP 地址查 MAC 地址</h3>
 <p><strong>解决什么问题</strong>：电脑知道对方的 IP 地址（比如 192.168.1.20），但真正在网线上发帧时，以太网头里要填对方的 MAC 地址。MAC 地址不知道怎么办？</p>
 <p><strong>做法</strong>：</p>
@@ -696,7 +698,7 @@ figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{
 <ol>
 <li><strong>层的顺序记反</strong>：第 1 层是物理层（最下面），第 7 层是应用层（最上面）。题目说「下位層」指的是编号小的层。</li>
 <li><strong>把ブリッジ当成第 3 层</strong>：ブリッジ / L2 スイッチ看 MAC 地址，是第 2 层；看 IP 地址的才是ルータ（第 3 层）。</li>
-<li><strong>以为路由器会改 IP 地址</strong>：转发途中每段换的是 MAC 地址（以太网头），收件 IP 地址不变（NAT 是例外，12/5 讲）。</li>
+<li><strong>以为路由器会改 IP 地址</strong>：转发途中每段换的是 MAC 地址（以太网头），收件 IP 地址不变（NAT 是例外，见「网络 ②」）。</li>
 <li><strong>ARP 方向搞反</strong>：ARP 是「知道 IP，查 MAC」。反过来的是 RARP。</li>
 <li><strong>以为 IP 保证送达</strong>：IP 是ベストエフォート，保证送达、顺序、重发的是 TCP。</li>
 <li><strong>POP3 和 IMAP4 混</strong>：两个都是「收」邮件。邮件留在服务器上管理的是 IMAP4。发邮件只有 SMTP。</li>
@@ -762,4 +764,5 @@ figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{
 <td>能调用自己；被同时多次调用也不乱（再帰的程序必须满足）</td>
 </tr>
 </tbody></table>
+<p class="top"><a href="../app/index.html#ch-5">读完了，做第 5 章的题</a> · 下一篇：<a href="05-2-ip-address.html">网络 ②：IP アドレス・サブネット・NAT・DNS・無線 LAN</a></p>
 </body></html>

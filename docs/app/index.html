@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>FE 刷题本</title>
+<meta name="claude:search" content="基本情報技術者試験（FE）的学习和刷题网站，界面和内容可切换中文、日语。先在学习页按章节读带图详解，再做四选一练习题、做不计时的模拟考、背中日英术语卡，错题自动进错题本，可收藏、搜索、写笔记。首页是一张地铁线路图，每一站是一章，圆环显示进度。类似 MOJiTest 或过去问道场。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="logo" href="#home">FE 刷题本</a>
+  <nav id="nav" aria-label="主导航"></nav>
+  <div id="lang" role="group" aria-label="界面语言"><button type="button" data-lang="zh" lang="zh-CN">中文</button><button type="button" data-lang="ja" lang="ja">日本語</button></div>
+</header>
+<p id="warn" hidden></p>
+<main id="app" tabindex="-1"><p>题库载入中…</p></main>
+<script src="data/bank.js"></script>
+<script src="data/extra.js"></script>
+<script src="data/ja/bank.js"></script>
+<script src="data/more.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

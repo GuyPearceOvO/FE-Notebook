@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FE 11/27 知识点详解：CPU・記憶階層・RAID・入出力</title>
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>硬件：CPU・記憶階層・RAID・入出力</title>
 <link rel="stylesheet" href="../assets/katex/katex.min.css">
 <style>
 :root{--bg:#fff;--fg:#1a1a1a;--muted:#666;--bd:#ccc;--code:#f4f4f4;--acc:#2b6cb0;
@@ -11,9 +11,11 @@ table{border-collapse:collapse;width:100%;margin:10px 0;display:block;overflow-x
 pre{background:var(--code);padding:10px;border-radius:8px;overflow:auto;font-size:13px}code{font-family:ui-monospace,Menlo,Consolas,monospace}
 figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{font-size:12px;color:var(--muted);text-align:center}
 .top{font-size:13px;color:var(--muted)}.math{overflow-x:auto;padding:6px 0}
+blockquote{margin:14px 0;padding:2px 14px;border-left:4px solid var(--acc);background:var(--code)}
+code{overflow-wrap:anywhere}
 </style></head><body>
-<p class="top"><a href="../index.html">← 目录</a> · <a href="../quiz/2026-11-27.html">去做题（闪卡 / 小测）</a></p>
-<h1 id="fe-1127-知识点详解cpu記憶階層raid入出力">FE 11/27 知识点详解：CPU・記憶階層・RAID・入出力</h1>
+<p class="top"><a href="../app/index.html#learn">← 学习目录</a> · <a href="ja/02-cpu-memory.html" lang="ja">日本語</a> · <a href="../quiz/2026-11-27.html">闪卡 / 小测</a></p>
+<h1>硬件：CPU・記憶階層・RAID・入出力</h1>
 <h2 id="1-cpu-性能クロックcpimips">1. CPU 性能：クロック・CPI・MIPS</h2>
 <p>FE 的 CPU 性能题几乎都是一条链：周波数 → 1クロック時間 → 平均 CPI → 平均命令実行時間 → MIPS。把这条链走通，所有变形题都能解。</p>
 <table><thead><tr><th>日语</th><th>中文</th><th>含义</th></tr></thead><tbody><tr><td>クロック周波数</td><td>时钟频率</td><td>每秒的时钟数，单位 Hz。1GHz = 10⁹ 次/秒</td></tr><tr><td>クロック（サイクル）時間</td><td>时钟周期</td><td>1 ÷ 周波数。1GHz → 1ns，2GHz → 0.5ns</td></tr><tr><td>CPI（Cycles Per Instruction）</td><td>每条指令时钟数</td><td>一条指令平均要几个时钟</td></tr><tr><td>MIPS（Million Instructions Per Second）</td><td>每秒百万条指令</td><td>每秒执行多少个 10⁶ 条指令</td></tr><tr><td>命令ミックス</td><td>指令混合</td><td>各类指令的占比和各自 CPI</td></tr></tbody></table>
@@ -68,8 +70,21 @@ figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{
 <p><strong>インタフェース</strong>：</p>
 <table><thead><tr><th>名称</th><th>串/并/无线</th><th>特点</th></tr></thead><tbody><tr><td>USB</td><td>シリアル</td><td>ホットプラグ（热插拔）、バスパワー（总线供电）、ハブ可扩展至 127 台</td></tr><tr><td>SATA（シリアルATA）</td><td>シリアル</td><td>连接硬盘/SSD</td></tr><tr><td>PCI Express</td><td>シリアル</td><td>扩展卡、显卡、NVMe SSD；用多条レーン提速</td></tr><tr><td>HDMI / DisplayPort</td><td>シリアル（数字）</td><td>影像与声音</td></tr><tr><td>Bluetooth</td><td>无线（电波）</td><td>近距离，配对（ペアリング）</td></tr><tr><td>IrDA</td><td>无线（红外线）</td><td>需要直线对准，距离短</td></tr><tr><td>NFC</td><td>无线（近距离）</td><td>几厘米，卡、支付</td></tr></tbody></table>
 <p>近年的接口几乎全是串行：并行线在高频下各信号线的到达时间会错开（スキュー），反而快不起来。所以题目问「并行接口」，答案多是旧的 IEEE 1284（打印机口）或 SCSI。</p>
+<h2>补充：电脑的基本组成和外设</h2>
+<p>电脑由<strong>五大装置</strong>组成，用厨房来想：<strong>制御装置 (control unit)</strong> 是厨师长，读菜谱、下指令；<strong>演算装置 (arithmetic logic unit, ALU)</strong> 是切菜炒菜的人；<strong>記憶装置 (storage)</strong> 是操作台和冰箱；<strong>入力装置 (input)</strong> 是收进来的订单；<strong>出力装置 (output)</strong> 是端出去的菜。前两个合起来就是 <strong>CPU</strong>。</p>
+<ul>
+<li><strong>プログラム内蔵方式 (stored program)</strong>：程序和数据一样先放进主存，CPU 再去取。<strong>逐次制御方式 (sequential control)</strong>：一条一条按顺序取出来执行。这两条是<strong>ノイマン型コンピュータ (von Neumann architecture)</strong> 的特征。</li>
+<li><strong>命令レジスタ (instruction register)</strong> 存「现在这条指令本身」，<strong>プログラムカウンタ (program counter)</strong> 存「下一条指令的地址」，这两个常互相当干扰项。</li>
+<li>硬盘的位置：盘面上的一圈是<strong>トラック (track)</strong>，一圈切成几段，每段是<strong>セクタ (sector)</strong>，各盘面同一位置的圈叠起来是<strong>シリンダ (cylinder)</strong>。同一シリンダ里读写不用移动磁头，所以快。</li>
+<li><strong>VRAM (video RAM)</strong>：存放要显示的画面的内存。需要的容量 = 横 × 纵 × 每个点的位数 ÷ 8。</li>
+<li><strong>dpi (dots per inch)</strong> 是每英寸几个点，表示精细度；<strong>ppm (pages per minute)</strong> 是每分钟印几页，表示速度。</li>
+<li><strong>ホットプラグ (hot plug)</strong>：开着机就能插拔。<strong>プラグアンドプレイ (plug and play)</strong>：插上后自动认出并设置好。</li>
+</ul>
+<blockquote>
+<p>排除法：「次に実行する命令のアドレス」是プログラムカウンタ；「命令そのもの」是命令レジスタ。</p>
+</blockquote>
 <h2 id="7-易混点速查">7. 易混点速查</h2>
 <table><thead><tr><th>容易混的两个</th><th>区别</th></tr></thead><tbody><tr><td>指標 vs 基底</td><td>指標 = index（变址，遍历数组）；基底 = base（基址，程序再配置）</td></tr><tr><td>相対 vs 基底</td><td>相対加プログラムカウンタ；基底加ベースレジスタ</td></tr><tr><td>即値 vs 直接</td><td>即値的アドレス部是数据；直接的アドレス部是地址</td></tr><tr><td>スーパスカラ vs VLIW</td><td>并行由硬件运行时决定 vs 由编译器决定</td></tr><tr><td>ライトスルー vs ライトバック</td><td>每次写主存 vs 替换时才写</td></tr><tr><td>キャッシュ vs メモリインタリーブ vs 仮想記憶</td><td>加一层快存储 vs 主存分バンク并行 vs 用辅存扩大地址空间</td></tr><tr><td>RAID5 vs RAID6</td><td>坏 1 台 (n−1) vs 坏 2 台 (n−2)</td></tr><tr><td>DMA vs ポーリング</td><td>不经 CPU 直接传送 vs CPU 定期去问完成没</td></tr><tr><td>内部 vs 外部割込み</td><td>程序自身引起（ゼロ除算、ページフォールト、SVC）vs 程序之外（タイマ、入出力完了、電源異常）</td></tr></tbody></table>
 <p>必背公式只有三条：MIPS = 周波数 ÷ CPI ÷ 10⁶；パイプライン = k + (n − 1)；実効アクセス時間 = h × 缓存 + (1 − h) × 主存。</p>
-<p class="top"><a href="../index.html">← 目录</a> · <a href="../quiz/2026-11-27.html">去做题（闪卡 / 小测）</a></p>
+<p class="top"><a href="../app/index.html#ch-2">读完了，做第 2 章的题</a> · 下一篇：<a href="03-1-task.html">操作系统 ①：タスク管理・スケジューリング・割込み</a></p>
 </body></html>

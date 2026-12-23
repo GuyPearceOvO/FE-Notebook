@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FE 11/25 応用数学 详解</title>
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>基础理论 ②：応用数学（確率・統計・待ち行列）</title>
 <link rel="stylesheet" href="../assets/katex/katex.min.css">
 <style>
 :root{--bg:#fff;--fg:#1a1a1a;--muted:#666;--bd:#ccc;--code:#f4f4f4;--acc:#2b6cb0;
@@ -11,12 +11,14 @@ table{border-collapse:collapse;width:100%;margin:10px 0;display:block;overflow-x
 pre{background:var(--code);padding:10px;border-radius:8px;overflow:auto;font-size:13px}code{font-family:ui-monospace,Menlo,Consolas,monospace}
 figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{font-size:12px;color:var(--muted);text-align:center}
 .top{font-size:13px;color:var(--muted)}.math{overflow-x:auto;padding:6px 0}
+blockquote{margin:14px 0;padding:2px 14px;border-left:4px solid var(--acc);background:var(--code)}
+code{overflow-wrap:anywhere}
 </style></head><body>
-<p class="top"><a href="../index.html">← 目录</a> · <a href="../quiz/2026-11-25.html">去做题（闪卡 / 小测）</a></p>
-<h1 id="fe-1125-応用数学-详解">FE 11/25 応用数学 详解</h1>
+<p class="top"><a href="../app/index.html#learn">← 学习目录</a> · <a href="ja/01-2-applied-math.html" lang="ja">日本語</a> · <a href="../quiz/2026-11-25.html">闪卡 / 小测</a></p>
+<h1>基础理论 ②：応用数学（確率・統計・待ち行列）</h1>
 <h2 id="出题占比">出题占比</h2>
 <p>占比不大，但分数很稳。科目A 60 题里，応用数学（確率・統計・待ち行列）一般只有 1–3 题，约占 2–5%。IPA 不公布每个领域的题数，这个数字是按历年公开问题估的。</p>
-<table><thead><tr><th>范围</th><th>科目A 估计题数（共 60）</th><th>说明</th></tr></thead><tbody><tr><td>テクノロジ系 全体</td><td>约 41</td><td>基礎理論、アルゴリズム、コンピュータ構成、DB、ネットワーク、セキュリティ等</td></tr><tr><td>其中 基礎理論</td><td>约 3–5</td><td>基数・論理演算（11/24）＋応用数学（11/25）＋情報理論等</td></tr><tr><td>其中 応用数学</td><td>约 1–3</td><td>期待値、組合せ、待ち行列最常见；正規分布・標準偏差偶尔出</td></tr><tr><td>科目B</td><td>0 道直接考</td><td>但期待値・確率常作为算法题的背景（如模拟、随机抽样）</td></tr></tbody></table>
+<table><thead><tr><th>范围</th><th>科目A 估计题数（共 60）</th><th>说明</th></tr></thead><tbody><tr><td>テクノロジ系 全体</td><td>约 41</td><td>基礎理論、アルゴリズム、コンピュータ構成、DB、ネットワーク、セキュリティ等</td></tr><tr><td>其中 基礎理論</td><td>约 3–5</td><td>基数・論理演算＋応用数学＋情報理論等</td></tr><tr><td>其中 応用数学</td><td>约 1–3</td><td>期待値、組合せ、待ち行列最常见；正規分布・標準偏差偶尔出</td></tr><tr><td>科目B</td><td>0 道直接考</td><td>但期待値・確率常作为算法题的背景（如模拟、随机抽样）</td></tr></tbody></table>
 <p>怎么用这个结论：这部分是「会算就拿分」的题，计算量小，你有 CS 基础，背熟下面 8 个公式就够，不必多刷。时间更应该投在科目B（擬似言語）和セキュリティ上。待ち行列偶尔会和システム性能评价（稼働率、レスポンスタイム）一起出，12 月复习システム構成时会再遇到。</p>
 <p>参考：<a href="https://www.ipa.go.jp/shiken/kubun/fe.html">IPA 基本情報技術者試験</a></p>
 <h2 id="核心公式">核心公式</h2>
@@ -58,5 +60,5 @@ endfor</code></pre>
 <table><thead><tr><th>i</th><th>i mod 2</th><th>执行</th><th>s</th></tr></thead><tbody><tr><td>1</td><td>1</td><td>s − 1</td><td>−1</td></tr><tr><td>2</td><td>0</td><td>s + 4</td><td>3</td></tr><tr><td>3</td><td>1</td><td>s − 3</td><td>0</td></tr><tr><td>4</td><td>0</td><td>s + 16</td><td>16</td></tr><tr><td>5</td><td>1</td><td>s − 5</td><td>11</td></tr></tbody></table>
 <p>容易错的地方：</p>
 <ul><li><p>「1 から 5 まで」两端都包含，少跑 i=5 会得到 16；多跑或把减号看成加号会得到 ウ 15 / エ 20 这类数。</p></li><li><p>判断条件是「i mod 2 = 0」，即偶数走 if 分支，奇数走 else，不要弄反。</p></li><li><p>科目B 里这种题最稳的做法就是如上画变量表，每行一次循环，写清 i、分支、s。心算容易在负数那一步出错。</p></li></ul>
-<p class="top"><a href="../index.html">← 目录</a> · <a href="../quiz/2026-11-25.html">去做题（闪卡 / 小测）</a></p>
+<p class="top"><a href="../app/index.html#ch-1">读完了，做第 1 章的题</a> · 下一篇：<a href="01-3-information-theory.html">基础理论 ③：情報理論・誤り検出・言語理論</a></p>
 </body></html>

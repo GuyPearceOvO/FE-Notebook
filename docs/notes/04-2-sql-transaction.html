@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FE 12/3 知识点详解：SQL・トランザクション・排他制御・障害回復</title>
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>数据库 ②：SQL・トランザクション・障害回復</title>
 <link rel="stylesheet" href="../assets/katex/katex.min.css">
 <style>
 :root{--bg:#fff;--fg:#1a1a1a;--muted:#666;--bd:#ccc;--code:#f4f4f4;--acc:#2b6cb0;
@@ -11,12 +11,14 @@ table{border-collapse:collapse;width:100%;margin:10px 0;display:block;overflow-x
 pre{background:var(--code);padding:10px;border-radius:8px;overflow:auto;font-size:13px}code{font-family:ui-monospace,Menlo,Consolas,monospace}
 figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{font-size:12px;color:var(--muted);text-align:center}
 .top{font-size:13px;color:var(--muted)}.math{overflow-x:auto;padding:6px 0}
+blockquote{margin:14px 0;padding:2px 14px;border-left:4px solid var(--acc);background:var(--code)}
+code{overflow-wrap:anywhere}
 </style></head><body>
-<p class="top"><a href="../index.html">← 目录</a> · <a href="../quiz/2026-12-03.html">去做题（闪卡 / 小测）</a></p>
-<h1>FE 12/3 知识点详解：SQL・トランザクション・排他制御・障害回復</h1>
-<p>对应笔记第4章（データベース）后半，外加 NoSQL・大数据和科目B 的快速排序/归并排序。先读这份再去做 12/3 的闪卡和小测。片假名术语都附了英文原词。</p>
+<p class="top"><a href="../app/index.html#learn">← 学习目录</a> · <a href="ja/04-2-sql-transaction.html" lang="ja">日本語</a> · <a href="../quiz/2026-12-03.html">闪卡 / 小测</a></p>
+<h1>数据库 ②：SQL・トランザクション・障害回復</h1>
+<p>这份讲データベース后半，外加 NoSQL・大数据和科目B 的快速排序/归并排序。先读这份，再去做题。片假名术语都附了英文原词。</p>
 <h2>核心记忆（先背这几条）</h2>
-<p>今天就记住下面 3 条规则和 6 对日语关键词，其余内容是帮你理解它们的。</p>
+<p>先记住下面 3 条规则和 6 对日语关键词，其余内容是帮你理解它们的。</p>
 <ol>
 <li><strong>SQL 的执行顺序</strong>：FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY。WHERE 筛「行」，HAVING 筛「分组」。</li>
 <li><strong>锁的兼容</strong>：共有ロック（读锁）和共有ロック能并存；只要有一方是専有ロック（写锁），就必须等。</li>
@@ -539,6 +541,40 @@ WHERE 給与 &gt; (SELECT AVG(給与) FROM 社員)
   return qsort(left), pivot, qsort(right) を順に連結した配列
 </code></pre>
 <p><strong>考法</strong>：科目B 会给出这样的伪代码，挖掉一行（比如 <code>a[i] ≤ b[j]</code> 或 <code>i ← i + 1</code>）让你选；或者给一个输入，问第 2 轮分割后数组的样子、递归调用了几次。做法：拿题目给的小数组，在纸上一行一行跟踪变量（トレース, trace）。</p>
+<h2>补充：AI、机器学习、深度学习</h2>
+<p>三个词是大圈套小圈：<strong>AI (artificial intelligence, 人工知能)</strong> 最大，里面有<strong>機械学習 (machine learning)</strong>，再里面有<strong>ディープラーニング (deep learning, 深層学習)</strong>。机器学习是「不写规则，让它从数据里自己找规则」，按怎么教分三种：</p>
+<table>
+<thead>
+<tr>
+<th>种类</th>
+<th>怎么教</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>教師あり学習 (supervised)</td>
+<td>题目和正确答案一起给</td>
+<td>垃圾邮件判断、房价预测</td>
+</tr>
+<tr>
+<td>教師なし学習 (unsupervised)</td>
+<td>只给数据，让它自己分组</td>
+<td>把顾客分成几类（クラスタリング, clustering）</td>
+</tr>
+<tr>
+<td>強化学習 (reinforcement)</td>
+<td>不给答案，做得好就加分</td>
+<td>下棋、机器人走路</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>分類 (classification)</strong> 猜是哪一类，<strong>回帰 (regression)</strong> 猜一个数字，两者都是教師あり。</li>
+<li><strong>ディープラーニング</strong> 用很多层的<strong>ニューラルネットワーク (neural network)</strong>，连「看哪些特征」都自己学。</li>
+<li><strong>過学習 (overfitting)</strong>：把练习题背下来了，换新题就不会。</li>
+</ul>
+<blockquote>
+<p>排除法：「正解付きのデータ」是教師あり；「報酬」是強化学習；「グループ分け」且没有答案的是教師なし。</p>
+</blockquote>
 <h2>7. 中日术语表</h2>
 <table>
 <thead>
@@ -778,4 +814,5 @@ WHERE 給与 &gt; (SELECT AVG(給与) FROM 社員)
 <td>快排：先分割（选基准）再递归，最坏 n²，不稳定；归并：先对半分再合并，永远 n log n，稳定</td>
 </tr>
 </tbody></table>
+<p class="top"><a href="../app/index.html#ch-4">读完了，做第 4 章的题</a> · 下一篇：<a href="05-1-osi-tcpip.html">网络 ①：OSI 参照モデル・TCP/IP・プロトコル</a></p>
 </body></html>

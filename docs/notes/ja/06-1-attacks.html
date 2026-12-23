@@ -1,0 +1,861 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>情報セキュリティ ①：脅威・マルウェア・攻撃手法</title>
+<link rel="stylesheet" href="../../assets/katex/katex.min.css">
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--muted:#666;--bd:#ccc;--code:#f4f4f4;--acc:#2b6cb0;
+--cds-text-primary:#1a1a1a;--cds-text-secondary:#666;--cds-chart-axis:#777;--cds-chart-grid:#e2e2e2;--cds-chart-categorical-1:#2b6cb0;--cds-chart-categorical-2:#c05621;--cds-chart-categorical-3:#2f855a;--cds-chart-status-critical:#c53030;--cds-chart-status-good:#2f855a;--cds-chart-reference-tint:#f2f4f7}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1b1b;--fg:#eee;--muted:#aaa;--bd:#555;--code:#262626;--acc:#63b3ed;
+--cds-text-primary:#eee;--cds-text-secondary:#aaa;--cds-chart-axis:#999;--cds-chart-grid:#3a3a3a;--cds-chart-categorical-1:#63b3ed;--cds-chart-categorical-2:#f6ad55;--cds-chart-categorical-3:#68d391;--cds-chart-status-critical:#fc8181;--cds-chart-status-good:#68d391;--cds-chart-reference-tint:#252a31}}
+html{background:var(--bg)}body{font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI",Meiryo,"Noto Sans JP",sans-serif;max-width:780px;margin:0 auto;padding:16px;line-height:1.7;color:var(--fg);background:var(--bg)}
+a{color:var(--acc)}h1{font-size:1.5em;line-height:1.35}h2{margin-top:1.8em;border-bottom:1px solid var(--bd);padding-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:10px 0;display:block;overflow-x:auto}td,th{border:1px solid var(--bd);padding:6px 8px;text-align:left;font-size:14px;vertical-align:top}th{background:var(--code)}
+pre{background:var(--code);padding:10px;border-radius:8px;overflow:auto;font-size:13px}code{font-family:ui-monospace,Menlo,Consolas,monospace}
+figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{font-size:12px;color:var(--muted);text-align:center}
+.top{font-size:13px;color:var(--muted)}.math{overflow-x:auto;padding:6px 0}
+blockquote{margin:14px 0;padding:2px 14px;border-left:4px solid var(--acc);background:var(--code)}
+code{overflow-wrap:anywhere}
+</style></head><body>
+<p class="top"><a href="../../app/index.html#learn">← 学習の目次</a> · <a href="../06-1-attacks.html" lang="zh">中文</a> · <a href="../../quiz/2026-12-07.html">カード / 小テスト</a></p>
+<h1>情報セキュリティ ①：脅威・マルウェア・攻撃手法</h1>
+<p>情報セキュリティのうち、脅威・マルウェア・攻撃手法を扱います。科目B では連結リストを練習します。まずここを読んでから、暗記カードと小テストに進んでください。カタカナの用語には英語の原語を添えてあります。</p>
+<h2>核になる暗記事項（まずここから）</h2>
+<p>ここで学ぶのは、「悪意のある人がコンピュータや Web サイトをどう攻撃するか」です。まず次の用語を覚えましょう。それぞれ後の節で詳しく説明します。</p>
+<ul>
+<li><strong>リスク = 脅威 × 脆弱性 × 資産価値</strong>：脅威 (threat) は「悪い人や悪い出来事」、脆弱性 (vulnerability) は「自分側の弱点」。両方がそろって初めてリスクになる。</li>
+<li><strong>CIA</strong>：機密性 (confidentiality) = 許可のない人に見せない。完全性 (integrity) = 勝手に書き換えさせない。可用性 (availability) = 使いたいときに使える。</li>
+<li><strong>ウイルス (virus) は宿主が必要、ワーム (worm) は自力で広がる、トロイの木馬 (Trojan horse) は便利なソフトに化ける、ランサムウェア (ransomware) は暗号化して金銭を要求する</strong>。</li>
+<li><strong>パスワードリスト攻撃 (password list attack)</strong> = ほかのサイトから漏れた「ID+パスワード」を試す → 原因は「複数のサイトで同じパスワードを使うこと」。</li>
+<li><strong>SQLインジェクション (SQL injection)</strong> はデータベースを狙う → プレースホルダ (placeholder)。<strong>XSS</strong> は他人のブラウザでスクリプトを動かす → エスケープ (escape)。<strong>CSRF</strong> は利用者のログイン状態を悪用して勝手に要求を送る → トークン (token)。</li>
+<li><strong>DoS / DDoS</strong> = サーバに大量の要求を送って使えなくする（狙いは可用性）。<strong>ゼロデイ攻撃 (zero-day attack)</strong> = 修正プログラムが出る前に攻撃する。</li>
+<li>科目B の<strong>連結リスト (linked list)</strong>：追加や削除は「次は誰か」というポインタを変えるだけで、データをずらさなくてよい。</li>
+</ul>
+<h2>1 セキュリティの基本：脅威・脆弱性・リスク</h2>
+<p><strong>情報セキュリティ (information security) とは</strong>：「情報」をのぞき見られないように、勝手に書き換えられないように、必要なときに使えるように守ることです。ここで学ぶ攻撃はどれも、この3つのどれかを壊すものです。</p>
+<p><strong>身近な例</strong>：家に現金があり（資産）、外には泥棒がいて（脅威）、窓の鍵が開いている（脆弱性）とします。「値打ちのあるもの + 泥棒 + 開いた窓」の3つがそろって初めて、本当に盗まれるおそれが生まれます。この「盗まれるかもしれない」がリスク (risk) です。</p>
+<h3>1.1 3つの言葉の関係</h3>
+<figure><svg viewBox="0 0 760 296" role="img" aria-label="脅威が脆弱性を突くと資産に被害が出る：これがリスク" font-size="13"><defs><marker id="risk-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker></defs><text x="24" y="34" font-size="15" font-weight="600" fill="var(--cds-text-primary)">脅威が脆弱性を突くと資産に被害が出る：これがリスク</text><g><rect x="24" y="64" width="208" height="72" rx="8" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="128" y="88" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">脅威 (threat)</text><text x="128" y="106" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">悪いことを引き起こすもの</text><text x="128" y="122" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">ウイルス、攻撃者、地震、誤操作</text></g><g><rect x="276" y="64" width="208" height="72" rx="8" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="380" y="88" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">脆弱性 (vulnerability)</text><text x="380" y="106" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">自分側の弱点</text><text x="380" y="122" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">未更新、弱いパスワード、無施錠</text></g><g><rect x="528" y="64" width="208" height="72" rx="8" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="632" y="88" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">情報資産 (asset)</text><text x="632" y="106" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">守るべき価値のあるもの</text><text x="632" y="122" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">顧客データ、サーバ、PC</text></g><text x="254" y="105" text-anchor="middle" font-size="18" fill="var(--cds-text-secondary)">×</text><text x="506" y="105" text-anchor="middle" font-size="18" fill="var(--cds-text-secondary)">×</text><g fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"><path d="M128 136V160H300V196" marker-end="url(#risk-arrow)"></path><path d="M380 136V196" marker-end="url(#risk-arrow)"></path><path d="M632 136V160H460V196" marker-end="url(#risk-arrow)"></path></g><g><rect x="190" y="198" width="380" height="72" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><text x="380" y="222" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">リスク (risk)：3つがそろって初めて生じる</text><text x="380" y="242" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">対策：脆弱性をふさぐのが最も直接的</text><text x="380" y="258" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">（脅威そのものは、たいてい制御できない）</text></g></svg><figcaption>リスク · 脅威が脆弱性を突くと資産に被害が出る</figcaption></figure>
+<div class="math"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>リスク</mtext><mo>=</mo><mtext>情報資産の価値</mtext><mo>×</mo><mtext>脅威</mtext><mo>×</mo><mtext>脆弱性</mtext></mrow><annotation encoding="application/x-tex">\text{リスク} = \text{情報資産の価値} \times \text{脅威} \times \text{脆弱性}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">リスク</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord text"><span class="mord cjk_fallback">情報資産の価値</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord text"><span class="mord cjk_fallback">脅威</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">脆弱性</span></span></span></span></span></span></div>
+<ul>
+<li><strong>脅威 (threat)</strong>：悪いことを引き起こすもの。3種類に分かれる。人的脅威（誤操作、内部の人によるデータの持出し、だまされてパスワードを教えること）、技術的脅威（ウイルス、不正侵入）、物理的脅威（地震、火災、パソコンの盗難）。</li>
+<li><strong>脆弱性 (vulnerability)</strong>：自分側の弱点。プログラムのバグ (bug)、セキュリティホール (security hole)、セキュリティパッチ (security patch，修正プログラム) の未適用、弱いパスワード、従業員の意識の低さなど。</li>
+<li>試験では「次のうち脆弱性に当たるもの」がよく問われます。「パッチを当てていない OS」「弱いパスワード」のような<strong>自分側の問題</strong>を選びましょう。「ウイルス」「攻撃者」「地震」は<strong>脅威</strong>です。</li>
+</ul>
+<h3>1.2 CIA：守るべき3つのこと</h3>
+<table>
+<thead>
+<tr>
+<th>要素</th>
+<th>意味</th>
+<th>損なわれた例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>機密性 (confidentiality)</td>
+<td>許可された人だけが見られる</td>
+<td>顧客名簿が漏れた</td>
+</tr>
+<tr>
+<td>完全性 (integrity)</td>
+<td>内容が正しく、勝手に書き換えられていない</td>
+<td>Web ページの改ざん、送金額の書換え</td>
+</tr>
+<tr>
+<td>可用性 (availability)</td>
+<td>必要なときにいつでも使える</td>
+<td>DoS 攻撃でサイトが開けない</td>
+</tr>
+</tbody></table>
+<p>規格では、CIA のほかにさらに4つの性質が挙げられています。<strong>真正性 (authenticity)</strong>「確かに本人・本物である」、<strong>責任追跡性 (accountability)</strong>「誰がしたのかを後から追える」、<strong>否認防止 (non-repudiation)</strong>「後から『自分ではない』と言い逃れできない」、<strong>信頼性 (reliability)</strong>「意図したとおりに安定して動く」です。試験では、場面を示して「どの性質に当たるか」を問います。上の表の「損なわれた例」と照らし合わせましょう。</p>
+<h2>2 マルウェア：悪意のあるソフトウェアの仲間</h2>
+<p><strong>どんなものか</strong>：マルウェア (malware) = malicious（悪意のある）+ software で、「悪いソフトウェア」の総称です。「ウイルス」はその一種にすぎません。ふだんは何でも「ウイルス感染」と呼びがちですが、試験ではもっと細かく区別します。</p>
+<p><strong>身近な例</strong>：ウイルスはインフルエンザのように、ほかのもの（宿主となるファイル）に取り付かないと活動できません。ワームは自力ではい回る虫のようなもので、運び手が要りません。トロイの木馬は、贈り物に見せかけて城内に運び込ませたという伝説そのものです。</p>
+<figure><svg viewBox="0 0 760 384" role="img" aria-label="マルウェアは「どう広がるか」と「侵入後に何をするか」で分ける" font-size="13"><text x="24" y="34" font-size="15" font-weight="600" fill="var(--cds-text-primary)">マルウェアは「どう広がるか」と「侵入後に何をするか」で分ける</text><g><rect x="24" y="56" width="240" height="304" rx="8" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"></rect><text x="144" y="80" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">どう入り、どう広がるか</text><rect x="40" y="96" width="208" height="72" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.08" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25"></rect><text x="144" y="120" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">ウイルス</text><text x="144" y="136" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">virus</text><text x="144" y="152" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">ほかのファイルに寄生。宿主が必要</text><rect x="40" y="184" width="208" height="72" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.08" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25"></rect><text x="144" y="208" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">ワーム</text><text x="144" y="224" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">worm</text><text x="144" y="240" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">自分を複製し、ネットワークで広がる</text><rect x="40" y="272" width="208" height="72" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.08" stroke="var(--cds-chart-categorical-1)" stroke-width="1.25"></rect><text x="144" y="296" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">トロイの木馬</text><text x="144" y="312" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">Trojan horse</text><text x="144" y="328" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">便利なソフトに化ける。自己複製しない</text></g><g><rect x="280" y="56" width="456" height="304" rx="8" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"></rect><text x="508" y="80" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">侵入した後に何をするか</text><rect x="296" y="96" width="204" height="72" rx="8" fill="var(--cds-chart-categorical-2)" fill-opacity="0.08" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></rect><text x="398" y="120" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">ランサムウェア</text><text x="398" y="136" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">ransomware</text><text x="398" y="152" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">ファイルを暗号化し、身代金を要求</text><rect x="516" y="96" width="204" height="72" rx="8" fill="var(--cds-chart-categorical-2)" fill-opacity="0.08" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></rect><text x="618" y="120" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">スパイウェア</text><text x="618" y="136" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">spyware</text><text x="618" y="152" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">こっそり情報を集めて外へ送る</text><rect x="296" y="184" width="204" height="72" rx="8" fill="var(--cds-chart-categorical-2)" fill-opacity="0.08" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></rect><text x="398" y="208" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">キーロガー</text><text x="398" y="224" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">keylogger</text><text x="398" y="240" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">キー入力を記録し、パスワードを盗む</text><rect x="516" y="184" width="204" height="72" rx="8" fill="var(--cds-chart-categorical-2)" fill-opacity="0.08" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></rect><text x="618" y="208" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">ボット</text><text x="618" y="224" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">bot</text><text x="618" y="240" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">乗っ取られ、遠隔から操られる</text><rect x="296" y="272" width="204" height="72" rx="8" fill="var(--cds-chart-categorical-2)" fill-opacity="0.08" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></rect><text x="398" y="296" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">バックドア</text><text x="398" y="312" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">backdoor</text><text x="398" y="328" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">また入れるように裏口を残す</text><rect x="516" y="272" width="204" height="72" rx="8" fill="var(--cds-chart-categorical-2)" fill-opacity="0.08" stroke="var(--cds-chart-categorical-2)" stroke-width="1.25"></rect><text x="618" y="296" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">ルートキット</text><text x="618" y="312" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">rootkit</text><text x="618" y="328" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">侵入の痕跡を隠す道具一式</text></g></svg><figcaption>マルウェア · 左は「どう広がるか」、右は「侵入後に何をするか」</figcaption></figure>
+<h3>2.1 最もよく比較される3つ：ウイルス・ワーム・トロイの木馬</h3>
+<table>
+<thead>
+<tr>
+<th>種類</th>
+<th>宿主が必要か</th>
+<th>自己複製するか</th>
+<th>覚え方</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ウイルス (virus)</td>
+<td>必要。プログラムや文書に寄生する</td>
+<td>する</td>
+<td>インフルエンザのように、ほかに取り付く</td>
+</tr>
+<tr>
+<td>ワーム (worm)</td>
+<td>不要。それ自体が独立したプログラム</td>
+<td>する。ネットワークを通じて自力で広がる</td>
+<td>自分ではい回る虫</td>
+</tr>
+<tr>
+<td>トロイの木馬 (Trojan horse)</td>
+<td>不要</td>
+<td><strong>しない</strong></td>
+<td>普通のソフトに見せかけてインストールさせる</td>
+</tr>
+</tbody></table>
+<h3>2.2 ほかによく出るもの</h3>
+<ul>
+<li><strong>マクロウイルス (macro virus)</strong>：Word / Excel のマクロ (macro，自動実行される小さなプログラム) に潜み、文書を開くと実行される。</li>
+<li><strong>ランサムウェア (ransomware)</strong>：ファイルを暗号化したり画面をロックしたりして、「身代金」(ransom) を要求する。最も有効な対策は、<strong>ネットワークから切り離して保管したバックアップ (backup)</strong>。</li>
+<li><strong>ボット (bot)</strong>：感染したコンピュータが、攻撃者の <strong>C&amp;Cサーバ (command and control server)</strong> の指示で動く。多数がつながったものをボットネット (botnet) といい、DDoS 攻撃や迷惑メールの送信に使われる。</li>
+<li><strong>ルートキット (rootkit)</strong>：侵入後に痕跡を隠し、管理者権限を保ち続けるための道具一式。</li>
+<li><strong>ファイルレスマルウェア (fileless malware)</strong>：ディスクにファイルを残さず、メモリ上で PowerShell などの正規の道具を悪用する。従来のウイルス対策ソフトでは見つけにくい。</li>
+<li><strong>スケアウェア (scareware)</strong>：「ウイルスに感染しています！」と表示して怖がらせ、偽の対策ソフトを買わせる。</li>
+</ul>
+<h3>2.3 どう見つけ、どう対処するか</h3>
+<ul>
+<li><strong>パターンマッチング方式 (pattern matching)</strong>：パターンファイル (pattern file，既知のウイルスの特徴を集めたもの) と照合する。見つけられるのは<strong>既知</strong>のウイルスだけなので、パターンファイルをこまめに更新する必要がある。</li>
+<li><strong>ビヘイビア法 (behavior method)</strong>：見た目ではなく「振る舞い」が怪しいか（急に大量のファイルを暗号化するなど）を見るので、<strong>未知</strong>のウイルスも見つけられる。動的ヒューリスティック法 (heuristic method) ともいう。</li>
+<li><strong>サンドボックス (sandbox)</strong>：隔離した環境で怪しいプログラムを先に動かし、何をするかを観察する。</li>
+<li>感染に気付いたら、最初にすることは<strong>ネットワークからの切離し</strong>です。それから管理者に報告します。自分でファイルを消したり電源を切ったりすると、調査の手掛かりが失われるので避けましょう。「最初に行うべきこと」は試験によく出ます。</li>
+</ul>
+<h2>3 人をだます攻撃：ソーシャルエンジニアリング</h2>
+<p><strong>どんなものか</strong>：ソーシャルエンジニアリング (social engineering) とは、技術ではなく<strong>人をだまして</strong>パスワードや情報を手に入れることです。セキュリティで最も弱いのは、たいてい人です。</p>
+<p><strong>身近な例</strong>：「情報システム部の者ですが、システム更新のためにパスワードを教えてください」と電話がかかってきます。教えてしまえば、どんなに強力なファイアウォールも役に立ちません。</p>
+<table>
+<thead>
+<tr>
+<th>手法</th>
+<th>どうだますか</th>
+<th>覚え方</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>なりすまし電話 (pretexting)</td>
+<td>上司や情報システム部を装い、電話でパスワードを聞き出す</td>
+<td>偽の身分</td>
+</tr>
+<tr>
+<td>ショルダーハッキング (shoulder hacking)</td>
+<td>パスワードの入力を背後からのぞき見る</td>
+<td>肩越しに見る</td>
+</tr>
+<tr>
+<td>トラッシング (trashing)</td>
+<td>ごみ箱をあさり、パスワードや顧客情報の書かれた紙を探す</td>
+<td>trash = ごみ</td>
+</tr>
+<tr>
+<td>フィッシング (phishing)</td>
+<td>偽のメールで<strong>偽サイト</strong>に誘導し、ID・パスワードやクレジットカード番号を入力させる</td>
+<td>釣り</td>
+</tr>
+<tr>
+<td>スピアフィッシング (spear phishing)</td>
+<td>特定の人や会社に合わせて作り込んだフィッシングメール</td>
+<td>spear = もり。1匹を狙う</td>
+</tr>
+<tr>
+<td>標的型攻撃 (targeted attack)</td>
+<td>特定の組織を狙い、長く潜んで情報を盗む。取引先を装ったメールがよく使われる</td>
+<td>標的があり、期間が長い</td>
+</tr>
+<tr>
+<td>水飲み場型攻撃 (watering hole attack)</td>
+<td>先に<strong>標的がよく見るサイト</strong>を改ざんし、標的がアクセスしたときに感染させる</td>
+<td>ライオンが水場で獲物を待つ</td>
+</tr>
+<tr>
+<td>ビジネスメール詐欺 (BEC, business email compromise)</td>
+<td>社長や取引先を装ったメールを送り、経理担当者に偽の口座へ送金させる</td>
+<td>送金をだまし取る</td>
+</tr>
+<tr>
+<td>ワンクリック詐欺 (one-click fraud)</td>
+<td>リンクを1回押しただけで「登録完了。料金を支払ってください」と表示する</td>
+<td>1回押すと請求される</td>
+</tr>
+</tbody></table>
+<p><strong>対策</strong>：従業員への教育、パスワードを紙に書かない、書類はシュレッダー (shredder) にかける、電話でパスワードを聞かれても絶対に教えない、送金は別の連絡手段でもう一度確認する。</p>
+<blockquote>
+<p>標的型攻撃 vs 水飲み場型攻撃：どちらも「標的」が決まっています。違いは、<strong>自分から近づく（メールを送る）</strong>か、<strong>標的がよく行く場所で待つ</strong>かです。</p>
+</blockquote>
+<h2>4 パスワードを破る攻撃</h2>
+<p><strong>どんなものか</strong>：ID とパスワードは、最もよく使われる「鍵」です。ここで紹介する攻撃はどれも、それを当てるか手に入れようとします。</p>
+<p><strong>身近な例</strong>：泥棒が4桁の暗証番号の鍵を開けようとしています。0000 から 9999 まで試すのが「総当たり」、誕生日や 1234 のようなよくある番号から試すのが「辞書攻撃」、別のマンションから盗んだ「部屋番号+暗証番号」の一覧を試すのが「パスワードリスト攻撃」です。</p>
+<table>
+<thead>
+<tr>
+<th>攻撃</th>
+<th>何を固定し、何を変えるか</th>
+<th>対策</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ブルートフォース攻撃 (brute force) / 総当たり攻撃</td>
+<td>ID を固定し、<strong>あり得るパスワードをすべて</strong>試す</td>
+<td>続けて失敗したらアカウントをロック (アカウントロック，account lockout)、パスワードを長くする</td>
+</tr>
+<tr>
+<td>辞書攻撃 (dictionary attack)</td>
+<td>ID を固定し、<strong>よく使われる単語やパスワード</strong>だけを試す</td>
+<td>単語や誕生日をパスワードにしない</td>
+</tr>
+<tr>
+<td>リバースブルートフォース攻撃 (reverse brute force)</td>
+<td><strong>よくあるパスワードを1つ固定</strong>し（123456 など）、ID を変えながら試す</td>
+<td>アカウントロックでは<strong>防げない</strong>（各 ID の失敗は1回だけ）→ 弱いパスワードを禁止する</td>
+</tr>
+<tr>
+<td>パスワードスプレー攻撃 (password spray)</td>
+<td>上とほぼ同じ。よくある少数のパスワード × 多数の ID を、時間をかけて試す</td>
+<td>上と同じ + 多要素認証</td>
+</tr>
+<tr>
+<td>パスワードリスト攻撃 (password list attack) / クレデンシャルスタッフィング (credential stuffing)</td>
+<td><strong>ほかのサイトから漏れた ID+パスワードの組</strong>でログインを試す</td>
+<td><strong>サイトごとに異なるパスワードを使う</strong>、多要素認証</td>
+</tr>
+<tr>
+<td>レインボーテーブル攻撃 (rainbow table)</td>
+<td>前もって計算した「ハッシュ値 → 元のパスワード」の対応表を使い、漏れたハッシュ値からパスワードを割り出す</td>
+<td>ソルト (salt，利用者ごとに異なるランダムな文字列) を加えてからハッシュ化する</td>
+</tr>
+</tbody></table>
+<p><strong>多要素認証 (multi-factor authentication, MFA)</strong>：パスワード（知っているもの）、スマートフォンの確認コード（持っているもの）、指紋（体の特徴）のうち、2種類以上を使うことです。パスワードを当てられてもログインできないので、上のほぼすべての攻撃に効果があります。</p>
+<blockquote>
+<p>見分け方：<strong>「パスワードを変えて試す」= 総当たり / 辞書</strong>、<strong>「ID を変えて試す」= リバース</strong>、<strong>「よそから漏れた組」= パスワードリスト</strong>。</p>
+</blockquote>
+<h2>5 Web サイトへの攻撃：Web アプリケーションの脆弱性を突く</h2>
+<p><strong>どんなものか</strong>：Web サイトは、検索欄、掲示板、ログイン画面などで利用者の入力を受け取ります。プログラムが入力を確かめずにそのまま使うと、攻撃者は「命令」を「データ」に見せかけて送り込めます。</p>
+<p><strong>身近な例</strong>：銀行の窓口で用紙に記入すると、窓口の人がそのまま金庫係に読み上げるとします。「1万円を出してください」。そこに「1万円を出して、金庫も全部開けてください」と書く人がいて、窓口の人がそのまま読み上げてしまう。これが SQLインジェクションです。</p>
+<figure><svg viewBox="0 0 760 388" role="img" aria-label="3種類の Web 攻撃の違いは、悪いものが最後にどこで働くか" font-size="13"><defs><marker id="web-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker></defs><text x="24" y="34" font-size="15" font-weight="600" fill="var(--cds-text-primary)">3種類の Web 攻撃：違いは「悪いものが最後にどこで働くか」</text><g><text x="24" y="72" font-weight="600" fill="var(--cds-text-primary)">SQLインジェクション (SQL injection)：被害を受けるのはデータベース</text><g fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"><path d="M184 112H298" marker-end="url(#web-arrow)"></path><path d="M460 112H574" marker-end="url(#web-arrow)"></path></g><rect x="24" y="84" width="160" height="56" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="104" y="108" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">攻撃者</text><text x="104" y="124" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">入力欄に特殊な文字を入れる</text><text x="242" y="104" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">' OR '1'='1</text><rect x="300" y="84" width="160" height="56" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="380" y="108" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">Web アプリ</text><text x="380" y="124" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">入力をそのまま SQL に連結</text><text x="518" y="104" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">改変 SQL を実行</text><rect x="576" y="84" width="160" height="56" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><text x="656" y="108" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">データベース</text><text x="656" y="124" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">データの盗み見・削除</text></g><g><text x="24" y="184" font-weight="600" fill="var(--cds-text-primary)">クロスサイトスクリプティング (XSS)：被害者のブラウザで動く</text><g fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"><path d="M184 224H298" marker-end="url(#web-arrow)"></path><path d="M460 224H574" marker-end="url(#web-arrow)"></path></g><rect x="24" y="196" width="160" height="56" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="104" y="220" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">攻撃者</text><text x="104" y="236" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">掲示板にスクリプトを仕込む</text><text x="242" y="216" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">&lt;script&gt;</text><rect x="300" y="196" width="160" height="56" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="380" y="220" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">脆弱な Web サイト</text><text x="380" y="236" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">書込みをそのまま表示</text><text x="518" y="216" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">ページと一緒に届く</text><rect x="576" y="196" width="160" height="56" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><text x="656" y="220" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">利用者のブラウザ</text><text x="656" y="236" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">スクリプトが Cookie を盗む</text></g><g><text x="24" y="296" font-weight="600" fill="var(--cds-text-primary)">CSRF (cross-site request forgery)：ログイン中の利用者になりすます</text><g fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"><path d="M184 336H298" marker-end="url(#web-arrow)"></path><path d="M460 336H574" marker-end="url(#web-arrow)"></path></g><rect x="24" y="308" width="160" height="56" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="104" y="332" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">攻撃者</text><text x="104" y="348" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">わなのリンクを用意</text><text x="242" y="328" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">クリックさせる</text><rect x="300" y="308" width="160" height="56" rx="8" fill="none" fill-opacity="1" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="380" y="332" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">ログイン中の利用者</text><text x="380" y="348" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">ログイン状態のまま</text><text x="518" y="328" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">自動で要求を送信</text><rect x="576" y="308" width="160" height="56" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><text x="656" y="332" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">正規の Web サイト</text><text x="656" y="348" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">本人の操作扱い：送金など</text></g></svg><figcaption>3種類の Web 攻撃 · 強調した四角が最後に被害を受ける場所</figcaption></figure>
+<h3>5.1 SQLインジェクション (SQL injection)</h3>
+<ul>
+<li>例：ログインのとき、プログラムが <code>SELECT * FROM users WHERE id=&#39;入力&#39; AND pw=&#39;入力&#39;</code> という SQL を組み立てるとします。攻撃者が id の欄に <code>&#39; OR &#39;1&#39;=&#39;1&#39; --</code> と入れると、条件は常に真になり、<code>--</code> より後ろはコメント扱いになるので、パスワードなしでログインできてしまいます。</li>
+<li>対策：<strong>プレースホルダ (placeholder)</strong>。バインド機構 (bind mechanism) ともいいます。先に SQL の形を確定させ、入力は「データ」として空欄に入れるだけにするので、SQL として実行されることがありません。次善の策はエスケープ処理 (escape) です。</li>
+</ul>
+<h3>5.2 クロスサイトスクリプティング (XSS, cross-site scripting)</h3>
+<ul>
+<li>掲示板のように「入力をそのまま表示する」ページに、攻撃者が <code>&lt;script&gt;</code> を仕込みます。ほかの利用者がページを開くと、スクリプトが<strong>その人自身のブラウザで</strong>動いて Cookie (cookie，ログイン状態を保存する小さなデータ) を盗み、攻撃者はその人になりすませます。</li>
+<li>対策：ページに出力するときに<strong>エスケープ (escape)</strong> を行い、<code>&lt;</code> を <code>&amp;lt;</code> に変えます。こうすると、ただの文字として表示され、実行されません。Cookie に HttpOnly 属性を付け、スクリプトから読めないようにするのも有効です。</li>
+</ul>
+<h3>5.3 CSRF (cross-site request forgery，クロスサイトリクエストフォージェリ)</h3>
+<ul>
+<li>利用者が銀行のサイトにログインしたまま、攻撃者のわなのリンクを押したとします。わなのページは、ブラウザから銀行へ「送金」の要求を自動で送らせます。ブラウザはログイン中の Cookie を自動で付けるので、銀行は本人の操作だと思ってしまいます。</li>
+<li>対策：フォームに<strong>毎回異なるランダムなトークン (token)</strong> を入れ、正しいトークンのない要求は拒否します。送金のような重要な操作では、もう一度パスワードを入力させます。</li>
+<li><strong>XSS と CSRF の違い</strong>：XSS は「<strong>スクリプト</strong>が被害者のブラウザで動く」、CSRF は「<strong>要求</strong>が被害者の名義で送られる」。CSRF では、攻撃者は Cookie を手に入れる必要すらありません。</li>
+</ul>
+<h3>5.4 その他の Web 攻撃</h3>
+<table>
+<thead>
+<tr>
+<th>攻撃</th>
+<th>一言でいうと</th>
+<th>対策</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ディレクトリトラバーサル (directory traversal)</td>
+<td>ファイル名に <code>../../</code> を入れ、本来見せないディレクトリのファイルを読む</td>
+<td>利用者にパスを直接指定させない、<code>../</code> を検査する</td>
+</tr>
+<tr>
+<td>OSコマンドインジェクション (OS command injection)</td>
+<td>入力に OS コマンドを紛れ込ませ、サーバに実行させる</td>
+<td>入力をシェルに渡して実行しない</td>
+</tr>
+<tr>
+<td>セッションハイジャック (session hijacking)</td>
+<td>他人のセッションID (session ID) を盗むか推測し、その人になりすます</td>
+<td>セッション ID を長いランダムな値にする、ログイン後に発行し直す、HTTPS を使う</td>
+</tr>
+<tr>
+<td>バッファオーバフロー (buffer overflow)</td>
+<td>用意したメモリより長い入力で別の領域を上書きし、悪意のあるコードを実行させる</td>
+<td>入力の長さを検査する</td>
+</tr>
+<tr>
+<td>クリックジャッキング (clickjacking)</td>
+<td>本物のサイトを透明にして偽のボタンに重ね、押させる</td>
+<td>ほかのサイトへのページの埋込みを禁止する</td>
+</tr>
+</tbody></table>
+<p><strong>WAF (web application firewall)</strong>：Web サーバの手前に置き、要求の<strong>内容</strong>を検査して、SQLインジェクションや XSS などの攻撃を防ぎます。普通のファイアウォール (firewall) が見るのは IP アドレスとポート番号だけで、要求の内容までは見ません。</p>
+<h2>6 ネットワークやシステムへの攻撃</h2>
+<p><strong>どんなものか</strong>：特定の Web ページではなく、通信経路やサーバそのものを狙う攻撃です。「脆弱性は見つかったが、修正プログラムがまだない」という時間差を突くものもあります。</p>
+<p><strong>身近な例</strong>：DoS 攻撃は、大勢が一斉に電話をかけて回線をふさぎ、本当の客がつながらなくなるようなものです。中間者攻撃は、出した手紙を途中で誰かが開けて読み、書き換えて封をし直してから送るようなものです。</p>
+<h3>6.1 よく出るネットワーク攻撃</h3>
+<table>
+<thead>
+<tr>
+<th>攻撃</th>
+<th>一言でいうと</th>
+<th>対策</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DoS攻撃 (denial of service)</td>
+<td>大量の要求でサーバをふさぎ、正規の利用者が使えないようにする（<strong>可用性</strong>を損なう）</td>
+<td>同じ送信元からの要求数を制限する</td>
+</tr>
+<tr>
+<td>DDoS攻撃 (distributed DoS)</td>
+<td>多数のコンピュータ（多くはボットネット）から一斉に送る。送信元が分散しているので防ぎにくい</td>
+<td>DDoS 対策の専用サービス、CDN</td>
+</tr>
+<tr>
+<td>SYNフラッド攻撃 (SYN flood)</td>
+<td>TCP の最初の SYN だけを送って応答せず、サーバを待たせ続けて接続用の資源を使い切らせる</td>
+<td>SYN cookie など</td>
+</tr>
+<tr>
+<td>中間者攻撃 (man-in-the-middle, MITM)</td>
+<td>通信する両者の間に気付かれずに割り込み、盗み見や改ざんをする</td>
+<td>TLS で暗号化 + 証明書 (certificate) で相手を確認</td>
+</tr>
+<tr>
+<td>DNSキャッシュポイズニング (DNS cache poisoning)</td>
+<td>DNS サーバのキャッシュに偽の「ドメイン → IP」を入れ、利用者を偽サイトへ誘導する</td>
+<td>DNSSEC、送信元ポートのランダム化</td>
+</tr>
+<tr>
+<td>IPスプーフィング (IP spoofing)</td>
+<td>送信元の IP アドレスを偽る</td>
+<td>あり得ない送信元アドレスを入口で遮断する</td>
+</tr>
+<tr>
+<td>リプレイ攻撃 (replay attack)</td>
+<td>正規の認証の通信を記録し、そのまま送り直してなりすます</td>
+<td>毎回異なる値を使う（ワンタイムパスワード，one-time password など）</td>
+</tr>
+<tr>
+<td>ポートスキャン (port scan)</td>
+<td>攻撃前の下調べ。ポートを順に試し、どのサービスが動いているかを調べる</td>
+<td>使わないポートを閉じる</td>
+</tr>
+<tr>
+<td>ゼロデイ攻撃 (zero-day attack)</td>
+<td>脆弱性が見つかり、<strong>修正プログラムがまだ出ていない</strong>うちに悪用する</td>
+<td>多層防御、WAF、振る舞い検知</td>
+</tr>
+<tr>
+<td>サイドチャネル攻撃 (side-channel attack)</td>
+<td>アルゴリズムを解読せず、処理時間・消費電力・電磁波を測って鍵を推測する</td>
+<td>処理時間や消費電力がデータによって変わらないようにする</td>
+</tr>
+<tr>
+<td>サプライチェーン攻撃 (supply chain attack)</td>
+<td>守りの弱い取引先やソフトウェアの更新経路を先に破り、そこから標的に入り込む</td>
+<td>委託先のセキュリティ水準を管理する</td>
+</tr>
+<tr>
+<td>クリプトジャッキング (cryptojacking)</td>
+<td>他人のコンピュータで、ひそかに暗号資産を採掘する</td>
+<td>CPU の異常な使用率を監視する</td>
+</tr>
+</tbody></table>
+<h3>6.2 内部不正：不正のトライアングル (fraud triangle)</h3>
+<p>脅威は外部の攻撃者だけではありません。<strong>内部の従業員</strong>も脅威になり得ます。「機会・動機・正当化」の3つがそろうと、人は不正をしやすくなるとされています。</p>
+<ul>
+<li><strong>機会</strong> (opportunity)：実行できる状況にあること。権限が大きすぎる、誰も確認していないなど。</li>
+<li><strong>動機</strong> (motive / pressure)：したいと思う理由。借金がある、会社に不満があるなど。</li>
+<li><strong>正当化</strong> (rationalization)：自分への言い訳。「会社に貸しがある」「みんなやっている」など。</li>
+</ul>
+<p>対策は、このうちの1つを取り除くことです。最も管理しやすいのは<strong>機会</strong>です。権限を最小限にする（最小権限，least privilege）、操作ログ (log) を残して確認する、重要な操作は2人で確認する、といった方法があります。</p>
+<h2>7 科目B：連結リスト (linked list)</h2>
+<p><strong>どんなものか</strong>：データを1つずつつなげた構造です。<strong>要素</strong> (element) には、<strong>値</strong> (val) と<strong>次の要素がどこにあるか</strong> (next，参照 / ポインタ) の2つが入っています。先頭の要素の場所は <code>listHead</code> に入れます。最後の要素の next は「未定義」（何も指していない）です。</p>
+<p><strong>どんな問題を解決するか</strong>：配列 (array) の途中に追加するには、後ろの要素をすべて1つずつずらさなければなりません。連結リストなら、next を2つ変えるだけです。その代わり、i 番目へ直接行くことはできず、先頭から順にたどる必要があります。</p>
+<p><strong>身近な例</strong>：宝探しゲームです。どの紙にも、手掛かりと「次の紙はどこに隠してあるか」が書かれています。途中に新しい紙を加えるには、1つ前の紙の「次の場所」を直すだけでよく、ほかの紙はそのままで済みます。</p>
+<figure><svg viewBox="0 0 760 452" role="img" aria-label="連結リスト：追加と削除は next ポインタを変えるだけ" font-size="13"><defs><marker id="ll-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker><marker id="ll-arrow-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-categorical-1)"></path></marker></defs><text x="24" y="34" font-size="15" font-weight="600" fill="var(--cds-text-primary)">連結リスト：追加も削除も next を変えるだけで、データはずらさない</text><g><text x="24" y="68" font-weight="600" fill="var(--cds-text-primary)">① 構造：要素 = 値 (val) + 次の場所 (next)</text><text x="24" y="104" fill="var(--cds-text-primary)">listHead</text><path d="M90 100L128 100" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25" marker-end="url(#ll-arrow)"></path><g><rect x="130" y="80" width="48" height="40" rx="4" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="178" y="80" width="32" height="40" rx="4" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><circle cx="194" cy="100" r="3" fill="var(--cds-chart-axis)"></circle></g><path d="M194 100L248 100" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25" marker-end="url(#ll-arrow)"></path><g><rect x="250" y="80" width="48" height="40" rx="4" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="298" y="80" width="32" height="40" rx="4" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><circle cx="314" cy="100" r="3" fill="var(--cds-chart-axis)"></circle></g><path d="M314 100L368 100" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25" marker-end="url(#ll-arrow)"></path><g><rect x="370" y="80" width="48" height="40" rx="4" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="418" y="80" width="32" height="40" rx="4" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><circle cx="434" cy="100" r="3" fill="var(--cds-chart-axis)"></circle></g><text x="154" y="105" text-anchor="middle" fill="var(--cds-text-primary)">A</text><text x="274" y="105" text-anchor="middle" fill="var(--cds-text-primary)">B</text><text x="394" y="105" text-anchor="middle" fill="var(--cds-text-primary)">C</text><text x="470" y="104" font-size="11.5" fill="var(--cds-text-secondary)">最後の next = 未定義</text><path d="M454 100H436" stroke="var(--cds-chart-grid)" stroke-width="1"></path></g><g><text x="24" y="184" font-weight="600" fill="var(--cds-text-primary)">② 追加：C を B の後ろに入れる</text><g><rect x="130" y="196" width="48" height="40" rx="4" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="178" y="196" width="32" height="40" rx="4" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><circle cx="194" cy="216" r="3" fill="var(--cds-chart-axis)"></circle></g><path d="M194 216L248 216" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25" marker-end="url(#ll-arrow)"></path><g><rect x="250" y="196" width="48" height="40" rx="4" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="298" y="196" width="32" height="40" rx="4" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><circle cx="314" cy="216" r="3" fill="var(--cds-chart-axis)"></circle></g><path d="M314 216L488 216" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25" stroke-dasharray="4 3" marker-end="url(#ll-arrow)"></path><g><rect x="490" y="196" width="48" height="40" rx="4" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="538" y="196" width="32" height="40" rx="4" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><circle cx="554" cy="216" r="3" fill="var(--cds-chart-axis)"></circle></g><g><rect x="370" y="276" width="48" height="40" rx="4" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="418" y="276" width="32" height="40" rx="4" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><circle cx="434" cy="296" r="3" fill="var(--cds-chart-axis)"></circle></g><path d="M434 296L520 238" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="2" marker-end="url(#ll-arrow-a)"></path><path d="M314 236L382 274" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="2" marker-end="url(#ll-arrow-a)"></path><text x="154" y="221" text-anchor="middle" fill="var(--cds-text-primary)">A</text><text x="274" y="221" text-anchor="middle" fill="var(--cds-text-primary)">B</text><text x="514" y="221" text-anchor="middle" fill="var(--cds-text-primary)">D</text><text x="394" y="301" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">C</text><text x="486" y="280" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">① C.next ← B.next</text><text x="256" y="272" text-anchor="end" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">② B.next ← C</text><text x="400" y="208" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">元の B→D（上書き）</text><text x="486" y="300" font-size="11.5" fill="var(--cds-text-secondary)">順番を逆にすると、D の場所が分からなくなる</text></g><g><text x="24" y="336" font-weight="600" fill="var(--cds-text-primary)">③ 削除：A の後ろの B を取り除く</text><g><rect x="130" y="372" width="48" height="40" rx="4" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="178" y="372" width="32" height="40" rx="4" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><circle cx="194" cy="392" r="3" fill="var(--cds-chart-axis)"></circle></g><path d="M194 392L248 392" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25" stroke-dasharray="4 3" marker-end="url(#ll-arrow)"></path><g><rect x="250" y="372" width="48" height="40" rx="4" fill="none" stroke="var(--cds-chart-grid)" stroke-width="1.25" stroke-dasharray="4 3"></rect><rect x="298" y="372" width="32" height="40" rx="4" fill="none" stroke="var(--cds-chart-grid)" stroke-width="1.25" stroke-dasharray="4 3"></rect><circle cx="314" cy="392" r="3" fill="var(--cds-chart-grid)"></circle></g><path d="M314 392L368 392" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25" stroke-dasharray="4 3" marker-end="url(#ll-arrow)"></path><g><rect x="370" y="372" width="48" height="40" rx="4" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><rect x="418" y="372" width="32" height="40" rx="4" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><circle cx="434" cy="392" r="3" fill="var(--cds-chart-axis)"></circle></g><path d="M194 384Q194 350 300 350Q406 350 406 370" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="2" marker-end="url(#ll-arrow-a)"></path><text x="154" y="397" text-anchor="middle" fill="var(--cds-text-primary)">A</text><text x="274" y="397" text-anchor="middle" fill="var(--cds-text-secondary)">B</text><text x="394" y="397" text-anchor="middle" fill="var(--cds-text-primary)">C</text><text x="470" y="386" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">A.next ← A.next.next</text><text x="470" y="404" font-size="11.5" fill="var(--cds-text-secondary)">B はどこからも指されず、リストから外れる</text></g></svg><figcaption>連結リスト · 構造、追加、削除（太線は変更した next）</figcaption></figure>
+<h3>7.1 3つの基本操作（試験の擬似言語での書き方）</h3>
+<pre><code class="language-text">// 先頭から最後までたどる（走査）
+p ← listHead
+while (p が 未定義でない)
+    p.val を出力する
+    p ← p.next            // 次へ進む
+endwhile
+
+// p の後ろに新しい要素 q を追加する
+q.next ← p.next           // ① 先に q を、p の元の次につなぐ
+p.next ← q                // ② 次に p が q を指すようにする
+
+// p の後ろの要素を削除する
+p.next ← p.next.next      // 飛び越す
+</code></pre>
+<p><strong>ポイント</strong>：追加のとき、①と②の順番を逆にしてはいけません。先に <code>p.next ← q</code> とすると、p の後ろにあった要素を二度と見つけられなくなります。</p>
+<h3>7.2 IPA のサンプル問題の形：末尾への追加 (append)</h3>
+<pre><code class="language-text">大域: ListElement: listHead ← 未定義の値
+
+○append(文字型: qVal)
+  ListElement: prev, curr
+  curr ← ListElement(qVal)          // 新しい要素を作る。next は未定義
+  if (listHead が 未定義)
+    listHead ← curr                 // 空のリスト：これが先頭になる
+  else
+    prev ← listHead
+    while (prev.next が 未定義でない)
+      prev ← prev.next              // 最後の要素まで進む
+    endwhile
+    prev.next ← curr                // 最後の要素に新しい要素をつなぐ
+  endif
+</code></pre>
+<p><strong>手で追ってみる</strong>：<code>append(&quot;A&quot;)</code>、<code>append(&quot;B&quot;)</code>、<code>append(&quot;C&quot;)</code> を順に実行します。</p>
+<ol>
+<li>A を追加：リストは空なので、<code>listHead</code> → A。</li>
+<li>B を追加：prev は A から始まる。A.next は未定義なので、繰返しは一度も実行されない。<code>A.next ← B</code>。リスト：A → B。</li>
+<li>C を追加：prev = A。A.next = B は未定義ではないので、prev は B へ進む。B.next は未定義なので止まる。<code>B.next ← C</code>。リスト：A → B → C。</li>
+</ol>
+<p><strong>引っ掛かりやすい点</strong>：while の条件で見るのは、<code>prev</code> 自身ではなく <code>prev.next</code>（次）です。「<code>prev が 未定義でない</code>」と書くと進みすぎて prev が未定義になり、新しい要素をつなげなくなります。</p>
+<h3>7.3 変種と比較</h3>
+<ul>
+<li><strong>双方向リスト (doubly linked list)</strong>：各要素に prev（前の要素）のポインタもあり、後戻りできる。途中に追加するときは、4つのポインタを設定する。</li>
+<li><strong>循環リスト (circular list)</strong>：最後の要素の next が先頭を指し、輪になっている。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>i 番目を読む</th>
+<th>分かっている位置への追加・削除</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>配列 (array)</td>
+<td>速い。場所を直接計算 O(1)</td>
+<td>遅い。後ろの要素をすべてずらす O(n)</td>
+</tr>
+<tr>
+<td>連結リスト (linked list)</td>
+<td>遅い。先頭からたどる O(n)</td>
+<td>速い。ポインタを変えるだけ O(1)</td>
+</tr>
+</tbody></table>
+<h2>補足：自分から入り込んでしまう二つの攻撃</h2>
+<ul>
+<li><strong>ドライブバイダウンロード (drive-by download)</strong>：細工された Web ページを<strong>見ただけ</strong>で、気付かないうちにマルウェアがダウンロードされ、実行される。対策は、ブラウザと OS をすぐに更新し、悪用される脆弱性をふさぐこと。</li>
+<li><strong>SEO ポイズニング (SEO poisoning)</strong>：悪意のあるサイトを検索結果の上位に表示させ、クリックを待つ。一番上にあるから安全とは限らない。</li>
+</ul>
+<blockquote>
+<p>消去法：「閲覧しただけで」ならドライブバイダウンロード、「検索結果の上位」なら SEO ポイズニング、「メールで誘導」ならフィッシング。</p>
+</blockquote>
+<h2>用語集（日本語・英語）</h2>
+<table>
+<thead>
+<tr>
+<th>用語</th>
+<th>読み方</th>
+<th>英語</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>脅威</td>
+<td>きょうい</td>
+<td>threat</td>
+<td>悪いことを引き起こすもの</td>
+</tr>
+<tr>
+<td>脆弱性</td>
+<td>ぜいじゃくせい</td>
+<td>vulnerability</td>
+<td>自分側の弱点</td>
+</tr>
+<tr>
+<td>情報資産</td>
+<td>じょうほうしさん</td>
+<td>information asset</td>
+<td>守るべき情報や機器</td>
+</tr>
+<tr>
+<td>機密性</td>
+<td>きみつせい</td>
+<td>confidentiality</td>
+<td>許可された人だけが見られる</td>
+</tr>
+<tr>
+<td>完全性</td>
+<td>かんぜんせい</td>
+<td>integrity</td>
+<td>正しく、改ざんされていない</td>
+</tr>
+<tr>
+<td>可用性</td>
+<td>かようせい</td>
+<td>availability</td>
+<td>可用性</td>
+</tr>
+<tr>
+<td>真正性</td>
+<td>しんせいせい</td>
+<td>authenticity</td>
+<td>本人・本物である</td>
+</tr>
+<tr>
+<td>責任追跡性</td>
+<td>せきにんついせきせい</td>
+<td>accountability</td>
+<td>誰がしたのかを追える</td>
+</tr>
+<tr>
+<td>否認防止</td>
+<td>ひにんぼうし</td>
+<td>non-repudiation</td>
+<td>後から否定できない</td>
+</tr>
+<tr>
+<td>マルウェア</td>
+<td></td>
+<td>malware</td>
+<td>悪意のあるソフトの総称</td>
+</tr>
+<tr>
+<td>ウイルス</td>
+<td></td>
+<td>virus</td>
+<td>ほかのファイルに寄生する</td>
+</tr>
+<tr>
+<td>ワーム</td>
+<td></td>
+<td>worm</td>
+<td>自力で広がる</td>
+</tr>
+<tr>
+<td>トロイの木馬</td>
+<td>トロイのもくば</td>
+<td>Trojan horse</td>
+<td>便利なソフトに化ける</td>
+</tr>
+<tr>
+<td>ランサムウェア</td>
+<td></td>
+<td>ransomware</td>
+<td>暗号化して身代金を要求する</td>
+</tr>
+<tr>
+<td>スパイウェア</td>
+<td></td>
+<td>spyware</td>
+<td>こっそり情報を集める</td>
+</tr>
+<tr>
+<td>キーロガー</td>
+<td></td>
+<td>keylogger</td>
+<td>キー入力を記録する</td>
+</tr>
+<tr>
+<td>ボット / ボットネット</td>
+<td></td>
+<td>bot / botnet</td>
+<td>遠隔から操られる端末 / その集まり</td>
+</tr>
+<tr>
+<td>バックドア</td>
+<td></td>
+<td>backdoor</td>
+<td>再侵入のための裏口</td>
+</tr>
+<tr>
+<td>ルートキット</td>
+<td></td>
+<td>rootkit</td>
+<td>侵入の痕跡を隠す道具一式</td>
+</tr>
+<tr>
+<td>ファイルレスマルウェア</td>
+<td></td>
+<td>fileless malware</td>
+<td>ファイルを残さないマルウェア</td>
+</tr>
+<tr>
+<td>パターンファイル</td>
+<td></td>
+<td>pattern file</td>
+<td>既知のウイルスの特徴を集めたもの</td>
+</tr>
+<tr>
+<td>ビヘイビア法</td>
+<td>ビヘイビアほう</td>
+<td>behavior method</td>
+<td>振る舞いで見つける方法</td>
+</tr>
+<tr>
+<td>サンドボックス</td>
+<td></td>
+<td>sandbox</td>
+<td>隔離した実行環境</td>
+</tr>
+<tr>
+<td>ソーシャルエンジニアリング</td>
+<td></td>
+<td>social engineering</td>
+<td>人をだまして情報を得ること</td>
+</tr>
+<tr>
+<td>ショルダーハッキング</td>
+<td></td>
+<td>shoulder hacking</td>
+<td>肩越しにのぞき見ること</td>
+</tr>
+<tr>
+<td>トラッシング</td>
+<td></td>
+<td>trashing</td>
+<td>ごみから情報を探すこと</td>
+</tr>
+<tr>
+<td>フィッシング</td>
+<td></td>
+<td>phishing</td>
+<td>偽サイトへ誘導して情報を盗むこと</td>
+</tr>
+<tr>
+<td>標的型攻撃</td>
+<td>ひょうてきがたこうげき</td>
+<td>targeted attack</td>
+<td>特定の組織を狙う攻撃</td>
+</tr>
+<tr>
+<td>水飲み場型攻撃</td>
+<td>みずのみばがたこうげき</td>
+<td>watering hole attack</td>
+<td>標的がよく見るサイトで待つ攻撃</td>
+</tr>
+<tr>
+<td>ビジネスメール詐欺</td>
+<td>ビジネスメールさぎ</td>
+<td>business email compromise (BEC)</td>
+<td>メールで送金をだまし取ること</td>
+</tr>
+<tr>
+<td>ブルートフォース攻撃 / 総当たり攻撃</td>
+<td>そうあたりこうげき</td>
+<td>brute force attack</td>
+<td>すべての組合せを試す</td>
+</tr>
+<tr>
+<td>辞書攻撃</td>
+<td>じしょこうげき</td>
+<td>dictionary attack</td>
+<td>よくある言葉を試す</td>
+</tr>
+<tr>
+<td>リバースブルートフォース攻撃</td>
+<td></td>
+<td>reverse brute force attack</td>
+<td>パスワードを固定し ID を変える</td>
+</tr>
+<tr>
+<td>パスワードリスト攻撃</td>
+<td></td>
+<td>password list attack (credential stuffing)</td>
+<td>漏れた ID+パスワードの組を試す</td>
+</tr>
+<tr>
+<td>レインボーテーブル</td>
+<td></td>
+<td>rainbow table</td>
+<td>ハッシュ値から逆引きする表</td>
+</tr>
+<tr>
+<td>ソルト</td>
+<td></td>
+<td>salt</td>
+<td>ハッシュ化の前に加えるランダムな値</td>
+</tr>
+<tr>
+<td>多要素認証</td>
+<td>たようそにんしょう</td>
+<td>multi-factor authentication</td>
+<td>2種類以上の要素で確かめる認証</td>
+</tr>
+<tr>
+<td>SQLインジェクション</td>
+<td></td>
+<td>SQL injection</td>
+<td>入力で SQL を書き換える攻撃</td>
+</tr>
+<tr>
+<td>プレースホルダ</td>
+<td></td>
+<td>placeholder</td>
+<td>SQL の形を先に決め、値を後で入れる仕組み</td>
+</tr>
+<tr>
+<td>クロスサイトスクリプティング</td>
+<td></td>
+<td>cross-site scripting (XSS)</td>
+<td>他人のブラウザでスクリプトを動かす攻撃</td>
+</tr>
+<tr>
+<td>エスケープ</td>
+<td></td>
+<td>escape</td>
+<td>特別な文字を無害な表記に変えること</td>
+</tr>
+<tr>
+<td>クロスサイトリクエストフォージェリ</td>
+<td></td>
+<td>cross-site request forgery (CSRF)</td>
+<td>本人の名義で要求を送らせる攻撃</td>
+</tr>
+<tr>
+<td>ディレクトリトラバーサル</td>
+<td></td>
+<td>directory traversal</td>
+<td>../ で別の場所のファイルを読む攻撃</td>
+</tr>
+<tr>
+<td>セッションハイジャック</td>
+<td></td>
+<td>session hijacking</td>
+<td>セッション ID を盗んでなりすます攻撃</td>
+</tr>
+<tr>
+<td>バッファオーバフロー</td>
+<td></td>
+<td>buffer overflow</td>
+<td>長すぎる入力でメモリを上書きする攻撃</td>
+</tr>
+<tr>
+<td>中間者攻撃</td>
+<td>ちゅうかんしゃこうげき</td>
+<td>man-in-the-middle attack</td>
+<td>通信の間に割り込む攻撃</td>
+</tr>
+<tr>
+<td>DNSキャッシュポイズニング</td>
+<td></td>
+<td>DNS cache poisoning</td>
+<td>DNS のキャッシュに偽の情報を入れる攻撃</td>
+</tr>
+<tr>
+<td>リプレイ攻撃</td>
+<td></td>
+<td>replay attack</td>
+<td>記録した通信を送り直す攻撃</td>
+</tr>
+<tr>
+<td>ゼロデイ攻撃</td>
+<td></td>
+<td>zero-day attack</td>
+<td>修正プログラムが出る前の攻撃</td>
+</tr>
+<tr>
+<td>サイドチャネル攻撃</td>
+<td></td>
+<td>side-channel attack</td>
+<td>処理時間や電力から鍵を推測する攻撃</td>
+</tr>
+<tr>
+<td>不正のトライアングル</td>
+<td>ふせいのトライアングル</td>
+<td>fraud triangle</td>
+<td>不正の3条件（機会・動機・正当化）</td>
+</tr>
+<tr>
+<td>連結リスト</td>
+<td>れんけつリスト</td>
+<td>linked list</td>
+<td>ポインタでつないだデータの列</td>
+</tr>
+<tr>
+<td>双方向リスト</td>
+<td>そうほうこうリスト</td>
+<td>doubly linked list</td>
+<td>前にも後ろにもたどれるリスト</td>
+</tr>
+<tr>
+<td>未定義</td>
+<td>みていぎ</td>
+<td>undefined / null</td>
+<td>何も指していない状態</td>
+</tr>
+</tbody></table>
+<h2>間違えやすい点</h2>
+<ol>
+<li><strong>脅威と脆弱性を逆にする</strong>：攻撃者、ウイルス、地震 = 脅威。パッチの未適用、弱いパスワード = 脆弱性。「脆弱性はどれか」と問われたら、「自分側の問題」を選ぶ。</li>
+<li><strong>トロイの木馬は自己複製しない</strong>：自己複製するのはウイルスとワーム。ワームは宿主のファイルが要らない。</li>
+<li><strong>リバースブルートフォースはアカウントロックでは防げない</strong>：「パスワードを固定し、ID を変える」ので、各 ID の失敗は1〜2回だけ。ロックの条件に達しない。</li>
+<li><strong>パスワードリスト攻撃の根本原因は「パスワードの使い回し」</strong>で、短すぎることではない。対策は「サービスごとに異なるパスワード」を選ぶ。</li>
+<li><strong>SQLインジェクションの第一の対策はプレースホルダ</strong>、XSS は<strong>出力時のエスケープ</strong>、CSRF は<strong>トークン</strong>。組合せを間違えないこと。</li>
+<li><strong>XSS のスクリプトが動くのは「被害者のブラウザ」</strong>で、サーバではない。</li>
+<li><strong>DoS が損なうのは可用性</strong>で、機密性ではない。情報漏えいが機密性、改ざんが完全性。</li>
+<li><strong>水飲み場型攻撃は「標的がよく見るサイトで待つ」</strong>もので、メールは送らない。作り込んだメールを送るのは、標的型攻撃 / スピアフィッシング。</li>
+<li><strong>感染後、最初にするのはネットワークからの切離し</strong>。電源を切ったり、ウイルスを消したりするのが先ではない。</li>
+<li><strong>ゼロデイ = 修正プログラムが出る前</strong>。すでに出ているのに適用していない場合は「脆弱性の放置」であり、厳密な意味でのゼロデイではない。</li>
+<li><strong>連結リストへの追加の順番</strong>：先に <code>q.next ← p.next</code>、後に <code>p.next ← q</code>。</li>
+<li><strong>append の while の条件は <code>prev.next</code> を見る</strong>。最後の要素で止まるため。<code>prev</code> を見ると進みすぎる。</li>
+</ol>
+<h2>混同しやすい用語の早見表</h2>
+<table>
+<thead>
+<tr>
+<th>混同しやすい用語</th>
+<th>違いを一言で</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ウイルス vs ワーム</td>
+<td>宿主が必要かどうか：ウイルスは寄生が必要。ワームは単独で動き、自力で広がる</td>
+</tr>
+<tr>
+<td>ワーム vs トロイの木馬</td>
+<td>自己複製するかどうか：ワームはする。トロイの木馬はしない（見せかけてインストールさせる）</td>
+</tr>
+<tr>
+<td>スパイウェア vs キーロガー</td>
+<td>キーロガーは、キー入力の記録に特化したスパイウェアの一種</td>
+</tr>
+<tr>
+<td>ボット vs バックドア</td>
+<td>ボットは指示を待って働く。バックドアは入口を残しておくだけ</td>
+</tr>
+<tr>
+<td>総当たり vs 辞書</td>
+<td>すべての組合せを試す vs よくある言葉だけを試す</td>
+</tr>
+<tr>
+<td>リバースブルートフォース vs パスワードリスト</td>
+<td>パスワードを固定して ID を変える vs よそから漏れた「ID+パスワード」の組を試す</td>
+</tr>
+<tr>
+<td>フィッシング vs スピアフィッシング</td>
+<td>不特定多数を狙う vs 特定の人を狙う</td>
+</tr>
+<tr>
+<td>標的型攻撃 vs 水飲み場型攻撃</td>
+<td>自分からメールを送る vs 標的がよく見るサイトで待ち伏せる</td>
+</tr>
+<tr>
+<td>SQLインジェクション vs OSコマンドインジェクション</td>
+<td>送り込むのは SQL（データベースを攻撃）vs OS コマンド（サーバを攻撃）</td>
+</tr>
+<tr>
+<td>XSS vs CSRF</td>
+<td>スクリプトが被害者のブラウザで動く vs 被害者の名義で要求を送る</td>
+</tr>
+<tr>
+<td>中間者攻撃 vs リプレイ攻撃</td>
+<td>その場で割り込んで盗み見・改ざん vs 記録しておき後から送り直す</td>
+</tr>
+<tr>
+<td>DoS vs DDoS</td>
+<td>1台から送る vs 多数（ボットネット）から一斉に送る</td>
+</tr>
+<tr>
+<td>DNSキャッシュポイズニング vs フィッシング</td>
+<td>どちらも偽サイトへ誘導する。前者は DNS のキャッシュを書き換える（正しい URL を入力してもだまされる）、後者は偽のリンクを使う</td>
+</tr>
+<tr>
+<td>ファイアウォール vs WAF</td>
+<td>IP とポートを見る vs Web の要求の内容を見る</td>
+</tr>
+<tr>
+<td>パターンマッチング vs ビヘイビア法</td>
+<td>既知の特徴と照合（既知だけ）vs 振る舞いを見る（未知も見つかる）</td>
+</tr>
+<tr>
+<td>配列 vs 連結リスト</td>
+<td>番号で読むのが速く、追加は遅い vs 番号で読むのは遅く、追加は速い</td>
+</tr>
+</tbody></table>
+<p class="top"><a href="../../app/index.html#ch-6">読み終わったら、第 6 章の問題へ</a> · 次へ：<a href="06-2-crypto-auth.html">情報セキュリティ ②：暗号・デジタル署名・PKI・認証</a></p>
+</body></html>

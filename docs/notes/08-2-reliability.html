@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FE 12/1 知识点详解：RASIS・MTBF/MTTR・稼働率・信頼性設計</title>
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>系统构成 ②：RASIS・稼働率・信頼性設計</title>
 <link rel="stylesheet" href="../assets/katex/katex.min.css">
 <style>
 :root{--bg:#fff;--fg:#1a1a1a;--muted:#666;--bd:#ccc;--code:#f4f4f4;--acc:#2b6cb0;
@@ -11,15 +11,17 @@ table{border-collapse:collapse;width:100%;margin:10px 0;display:block;overflow-x
 pre{background:var(--code);padding:10px;border-radius:8px;overflow:auto;font-size:13px}code{font-family:ui-monospace,Menlo,Consolas,monospace}
 figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{font-size:12px;color:var(--muted);text-align:center}
 .top{font-size:13px;color:var(--muted)}.math{overflow-x:auto;padding:6px 0}
+blockquote{margin:14px 0;padding:2px 14px;border-left:4px solid var(--acc);background:var(--code)}
+code{overflow-wrap:anywhere}
 </style></head><body>
-<p class="top"><a href="../index.html">← 目录</a> · <a href="../quiz/2026-12-01.html">去做题（闪卡 / 小测）</a></p>
-<h1 id="fe-121-知识点详解rasismtbfmttr稼働率信頼性設計">FE 12/1 知识点详解：RASIS・MTBF/MTTR・稼働率・信頼性設計</h1>
-<p>这份详解按「第一次接触」来写：每一节先讲这个概念是什么、解决什么问题，再讲公式，最后才讲考试怎么问。片假名术语都附了英文原词。读完再去做 12/1 的闪卡和小测。</p>
-<h2 id="0-先建立直觉今天在讲什么">0. 先建立直觉：今天在讲什么</h2>
-<p>任何系统都会坏：ATM、网站、电车的信号机、你家楼下的自动售货机。今天的内容只回答三个问题：</p>
+<p class="top"><a href="../app/index.html#learn">← 学习目录</a> · <a href="ja/08-2-reliability.html" lang="ja">日本語</a> · <a href="../quiz/2026-12-01.html">闪卡 / 小测</a></p>
+<h1>系统构成 ②：RASIS・稼働率・信頼性設計</h1>
+<p>这份详解按「第一次接触」来写：每一节先讲这个概念是什么、解决什么问题，再讲公式，最后才讲考试怎么问。片假名术语都附了英文原词。</p>
+<h2 id="0-先建立直觉这份在讲什么">0. 先建立直觉：这份在讲什么</h2>
+<p>任何系统都会坏：ATM、网站、电车的信号机、你家楼下的自动售货机。这份只回答三个问题：</p>
 <ol><li><p>从哪些角度<strong>描述</strong>一个系统好不好？→ RASIS（五个角度）</p></li><li><p>怎么<strong>用数字衡量</strong>它有多可靠？→ MTBF、MTTR、稼働率（かどうりつ）</p></li><li><p>怎么<strong>设计</strong>才能让它少坏、坏了也不出大事？→ 冗長化（redundancy，多准备几台）和几种设计思路</p></li></ol>
 <p>最后附带一个科目B 要用的概念：計算量，用来衡量一个程序<strong>跑得多快</strong>。</p>
-<p>下面很多地方用「自动售货机」打比方：它会坏、会被修好、可以多放几台备用，正好对应今天所有的概念。</p>
+<p>下面很多地方用「自动售货机」打比方：它会坏、会被修好、可以多放几台备用，正好对应这份里所有的概念。</p>
 <h2 id="1-rasisラシス系统好不好的五个评价角度">1. RASIS（ラシス）：系统好不好的五个评价角度</h2>
 <p><strong>这是什么</strong>：评价一辆车好不好，你会从几个角度看：不容易坏吗？想开的时候能开吗？坏了好修吗？零件会不会出错？会不会被偷？</p>
 <p>评价计算机系统也是一样。日本的 IT 考试把这五个角度合称 <strong>RASIS</strong>，取五个英文词的首字母。前三个能用数字衡量（下一节讲怎么算），后两个只能定性描述：</p>
@@ -89,5 +91,5 @@ figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{
 <ol><li><p><strong>并联公式忘了「1 −」</strong>：0.1 × 0.1 = 0.01 是「全坏」的概率，答案是 0.99。</p></li><li><p><strong>MTBF 用「全部时间 ÷ 次数」</strong>：分子只算稼働的时间，不含修理时间。</p></li><li><p><strong>保守性 ≠ 信頼性</strong>：保守性 = 修得快（MTTR），信頼性 = 不容易坏（MTBF）。</p></li><li><p><strong>フェールセーフ和フェールソフト搞反</strong>：セーフ（safe）= 安全地停，ソフト（soft）= 软着陆、降级继续。</p></li><li><p><strong>フールプルーフ不是故障对策</strong>：它管的是人的误操作。</p></li><li><p><strong>2-out-of-3 漏掉系数 3</strong>：「恰好 1 台坏」有 3 种情况。</p></li><li><p><strong>O(n²) 的 n 翻倍是 4 倍</strong>，不是 2 倍；n 变 10 倍就是 100 倍。</p></li></ol>
 <h2 id="8-易混点速查">8. 易混点速查</h2>
 <table><thead><tr><th>容易混的</th><th>区别</th></tr></thead><tbody><tr><td>MTBF vs MTTR</td><td>B = Between（两次故障之间，长好）；R = Repair（修理，短好）</td></tr><tr><td>信頼性 vs 可用性</td><td>信頼性 = 不坏（MTBF）；可用性 = 能用（稼働率）</td></tr><tr><td>フォールトアボイダンス (fault avoidance) vs フォールトトレランス (fault tolerance)</td><td>前者不让坏；后者坏了也能跑</td></tr><tr><td>フェールセーフ (fail-safe) vs フェールソフト (fail-soft)</td><td>停在安全状态；缩小功能继续</td></tr><tr><td>フールプルーフ (foolproof) vs フェールセーフ (fail-safe)</td><td>人的错；机器的错</td></tr><tr><td>予防保守 vs 遠隔保守</td><td>予防 → MTBF ↑；遠隔 → MTTR ↓</td></tr><tr><td>直列 vs 並列</td><td>直列乘 A；並列乘「1−A」再用 1 减</td></tr><tr><td>クイックソート (quick sort) 平均 vs 最悪</td><td>O(n log n) vs O(n²)</td></tr></tbody></table>
-
+<p class="top"><a href="../app/index.html#ch-8">读完了，做第 8 章的题</a> · 下一篇：<a href="09-software-development.html">软件开发：開発モデル・モジュール設計・テスト・構成管理</a></p>
 </body></html>

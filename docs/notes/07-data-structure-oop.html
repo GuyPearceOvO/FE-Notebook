@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FE 12/6 知识点详解：データ構造・ハッシュ・二分探索木・オブジェクト指向・UML</title>
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>算法：データ構造・ハッシュ・オブジェクト指向・UML</title>
 <link rel="stylesheet" href="../assets/katex/katex.min.css">
 <style>
 :root{--bg:#fff;--fg:#1a1a1a;--muted:#666;--bd:#ccc;--code:#f4f4f4;--acc:#2b6cb0;
@@ -11,12 +11,14 @@ table{border-collapse:collapse;width:100%;margin:10px 0;display:block;overflow-x
 pre{background:var(--code);padding:10px;border-radius:8px;overflow:auto;font-size:13px}code{font-family:ui-monospace,Menlo,Consolas,monospace}
 figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{font-size:12px;color:var(--muted);text-align:center}
 .top{font-size:13px;color:var(--muted)}.math{overflow-x:auto;padding:6px 0}
+blockquote{margin:14px 0;padding:2px 14px;border-left:4px solid var(--acc);background:var(--code)}
+code{overflow-wrap:anywhere}
 </style></head><body>
-<p class="top"><a href="../index.html">← 目录</a> · <a href="../quiz/2026-12-06.html">去做题（闪卡 / 周测）</a></p>
-<h1>FE 12/6 知识点详解：データ構造・ハッシュ・二分探索木・オブジェクト指向・UML</h1>
-<p>对应笔记第7章（アルゴリズムとプログラミング）的数据结构部分和面向对象・UML，外加官方考点里的ハッシュ法和二分探索木。先读这份再去做 12/6 的闪卡和周测。片假名术语都附了英文原词。</p>
+<p class="top"><a href="../app/index.html#learn">← 学习目录</a> · <a href="ja/07-data-structure-oop.html" lang="ja">日本語</a> · <a href="../quiz/2026-12-06.html">闪卡 / 小测</a></p>
+<h1>算法：データ構造・ハッシュ・オブジェクト指向・UML</h1>
+<p>这份讲アルゴリズムとプログラミング的数据结构部分和面向对象・UML，外加官方考点里的ハッシュ法和二分探索木。先读这份，再去做题。片假名术语都附了英文原词。</p>
 <h2>核心记忆（先背这几条）</h2>
-<p>今天讲的是「数据怎么摆放」和「程序怎么组织」：数据结构决定存取快慢，面向对象和 UML 决定代码和设计怎么分工、怎么画出来。</p>
+<p>这份讲的是「数据怎么摆放」和「程序怎么组织」：数据结构决定存取快慢，面向对象和 UML 决定代码和设计怎么分工、怎么画出来。</p>
 <ul>
 <li><strong>スタック (stack) = 后进先出 LIFO</strong>（叠盘子）；<strong>キュー (queue) = 先进先出 FIFO</strong>（排队）。push/pop 是栈，enqueue/dequeue 是队列。</li>
 <li><strong>二分探索木 (binary search tree)</strong>：左 &lt; 根 &lt; 右。<strong>中間順（中序）走査</strong>得到从小到大的顺序。</li>
@@ -50,7 +52,7 @@ figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{
 <ul>
 <li><strong>是什么</strong>：只能从「顶上」放入和取出的结构。放入叫 <strong>プッシュ (push)</strong>，取出叫 <strong>ポップ (pop)</strong>。</li>
 <li><strong>LIFO</strong> = Last In, First Out，最后放进去的最先出来。</li>
-<li><strong>用在哪</strong>：函数调用（12/4 讲的再帰就靠它记住「回到哪里」）、浏览器「返回」按钮、撤销 (undo)、逆ポーランド記法的计算。</li>
+<li><strong>用在哪</strong>：函数调用（「网络 ①」末尾讲的再帰就靠它记住「回到哪里」）、浏览器「返回」按钮、撤销 (undo)、逆ポーランド記法的计算。</li>
 <li>生活例子：一摞盘子，只能从最上面拿和放。</li>
 </ul>
 <h3>1.4 キュー (queue / 待ち行列)：先进先出 FIFO</h3>
@@ -219,7 +221,7 @@ figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{
 </tr>
 </tbody></table>
 <p>哈希的弱点：数据在表里是「打散」的，所以 <strong>不能按顺序取出</strong>，也不擅长「找 10 到 20 之间的所有数」这类范围查找；这时用二分探索木。</p>
-<p>顺带一提，12/9 的安全部分也会出现「ハッシュ」：那里指 SHA-256 之类的密码哈希（用于防篡改），和这里的「放进表里」目的不同，但都是「把数据算成一个固定的号」。</p>
+<p>顺带一提，信息安全部分也会出现「ハッシュ」：那里指 SHA-256 之类的密码哈希（用于防篡改），和这里的「放进表里」目的不同，但都是「把数据算成一个固定的号」。</p>
 <h2>4 オブジェクト指向 (object-oriented)：把数据和操作打包</h2>
 <p><strong>是什么</strong>：以前写程序是「一堆数据 + 一堆函数」分开放，改一处容易牵连别处。面向对象把 <strong>数据（属性）</strong> 和 <strong>对这些数据的操作（方法）</strong> 装进同一个「盒子」，这个盒子叫 <strong>オブジェクト (object，对象)</strong>。</p>
 <p><strong>解决什么问题</strong>：程序变大后好维护、好复用。每个盒子管好自己的事，别人只通过它开放的按钮来用它。</p>
@@ -342,7 +344,7 @@ figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{
 <p>看符号时先问两件事：是三角还是菱形（is-a 还是 part-of）？菱形空心还是实心（部分能不能独立存在）？</p>
 <h3>5.3 多重度 (multiplicity)</h3>
 <p>关联线两端的数字，表示「对方有几个」。写法：<code>1</code>（恰好 1 个）、<code>0..1</code>（0 或 1 个）、<code>*</code> 或 <code>0..*</code>（0 个以上）、<code>1..*</code>（1 个以上）。</p>
-<p>读法的关键：<strong>数字写在「被数的那一头」</strong>。例：「顾客 1 —— 0..* 订单」读成：一个顾客有 0 个以上订单；一个订单属于恰好 1 个顾客。这和 12/2 学的 E-R 图（一对多）是同一个思路。</p>
+<p>读法的关键：<strong>数字写在「被数的那一头」</strong>。例：「顾客 1 —— 0..* 订单」读成：一个顾客有 0 个以上订单；一个订单属于恰好 1 个顾客。这和「数据库 ①」的 E-R 图（一对多）是同一个思路。</p>
 <h3>5.4 类的方框和可见性</h3>
 <p>一个类画成分三格的方框：类名 / 属性 / 方法。属性和方法前面的符号表示谁能看见：<strong>+ public</strong>（谁都能用）、<strong>− private</strong>（只有自己）、<strong># protected</strong>（自己和子类）。「属性用 −、方法用 +」就是封装的画法。</p>
 <h2>6 例题和考法</h2>
@@ -385,6 +387,49 @@ figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{
   return v
 </code></pre>
 <p>空格填 <strong>top − 1</strong>：取出顶上的值后，栈顶往下退一格。追踪 push(5), push(8), pop() 时：top 0→1（放 5）→2（放 8），pop 取 stack[2]=8，top 变 1。队列版则需要「队头」和「队尾」两个变量，常用「到了末尾绕回开头」的 <strong>リングバッファ (ring buffer，环形缓冲)</strong>，写法是 <code>(tail mod n) + 1</code>。</p>
+<h2>补充：流程图、程序的性质和翻译方式</h2>
+<h3>流程图和三种基本结构</h3>
+<p><strong>フローチャート (flowchart, 流れ図)</strong> 的符号：两头圆的是<strong>端子</strong>（开始、结束），长方形是<strong>処理</strong>，菱形是<strong>判断</strong>，一对缺角的长方形夹住的是<strong>ループ (loop)</strong>。再复杂的程序也只由三种结构拼成：<strong>順次</strong>（从上往下）、<strong>選択</strong>（分支）、<strong>繰返し</strong>（循环）。</p>
+<h3>程序的四种性质</h3>
+<table>
+<thead>
+<tr>
+<th>性质</th>
+<th>一句话</th>
+<th>生活例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>再配置可能 リロケータブル (relocatable)</td>
+<td>放在内存哪里都能跑</td>
+<td>折叠桌，摆哪个房间都行</td>
+</tr>
+<tr>
+<td>再使用可能 リユーザブル (reusable)</td>
+<td>用完不用重新载入就能再用</td>
+<td>洗过的盘子</td>
+</tr>
+<tr>
+<td>再入可能 リエントラント (reentrant)</td>
+<td><strong>几个任务同时用</strong>也互不干扰</td>
+<td>菜谱大家一起看，各用各的锅</td>
+</tr>
+<tr>
+<td>再帰的 リカーシブ (recursive)</td>
+<td>自己可以调用自己</td>
+<td>套娃</td>
+</tr>
+</tbody></table>
+<p>再入可能的关键：每个任务的数据（变量）分开放，只共用程序本身。</p>
+<h3>从源代码到能运行</h3>
+<p>源程序要翻译成机器语言。<strong>コンパイラ (compiler)</strong> 像笔译，先整本翻完再运行，跑得快；<strong>インタプリタ (interpreter)</strong> 像同声传译，一句一句边翻边跑，方便调试但慢。</p>
+<p>用编译器时的步骤：源程序 →（コンパイラ）→ 目标程序 →（<strong>リンカ (linker)</strong> 把几个目标程序和<strong>ライブラリ (library)</strong> 连成一个）→ 可执行程序 →（<strong>ローダ (loader)</strong> 放进内存）→ 运行。</p>
+<p><strong>マークアップ言語 (markup language)</strong> 如 HTML、XML，用标签说明「这是标题」，描述结构，不是命令电脑做事的编程语言。</p>
+<h3>再认识一种排序</h3>
+<p><strong>シェルソート (shell sort)</strong>：插入排序的改良版。先隔几个取一个分组排序，间隔越来越小，最后间隔为 1 时已经基本有序，所以很快。</p>
+<blockquote>
+<p>排除法：「複数のタスクから同時に」一定是再入可能（reentrant），不是再使用可能（一个用完才轮到下一个）。</p>
+</blockquote>
 <h2>中日术语表</h2>
 <table>
 <thead>
@@ -703,4 +748,5 @@ figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{
 <td>谁用系统做什么（外部视角）vs 内部有哪些类（结构）</td>
 </tr>
 </tbody></table>
+<p class="top"><a href="../app/index.html#ch-7">读完了，做第 7 章的题</a> · 下一篇：<a href="08-1-system-structure.html">系统构成 ①：処理形態・冗長化・仮想化・クラウド</a></p>
 </body></html>

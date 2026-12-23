@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FE 12/7 知识点详解：脅威・マルウェア・攻撃手法 + 連結リスト</title>
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>信息安全 ①：脅威・マルウェア・攻撃手法</title>
 <link rel="stylesheet" href="../assets/katex/katex.min.css">
 <style>
 :root{--bg:#fff;--fg:#1a1a1a;--muted:#666;--bd:#ccc;--code:#f4f4f4;--acc:#2b6cb0;
@@ -11,12 +11,14 @@ table{border-collapse:collapse;width:100%;margin:10px 0;display:block;overflow-x
 pre{background:var(--code);padding:10px;border-radius:8px;overflow:auto;font-size:13px}code{font-family:ui-monospace,Menlo,Consolas,monospace}
 figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{font-size:12px;color:var(--muted);text-align:center}
 .top{font-size:13px;color:var(--muted)}.math{overflow-x:auto;padding:6px 0}
+blockquote{margin:14px 0;padding:2px 14px;border-left:4px solid var(--acc);background:var(--code)}
+code{overflow-wrap:anywhere}
 </style></head><body>
-<p class="top"><a href="../index.html">← 目录</a> · <a href="../quiz/2026-12-07.html">去做题（闪卡 / 小测）</a></p>
-<h1>FE 12/7 知识点详解：脅威・マルウェア・攻撃手法 + 連結リスト</h1>
-<p>对应笔记第6章（情報セキュリティ）的脅威・マルウェア・攻撃手法，科目B 练連結リスト（链表）。先读这份再去做 12/7 的闪卡和小测。片假名术语都附了英文原词。</p>
+<p class="top"><a href="../app/index.html#learn">← 学习目录</a> · <a href="ja/06-1-attacks.html" lang="ja">日本語</a> · <a href="../quiz/2026-12-07.html">闪卡 / 小测</a></p>
+<h1>信息安全 ①：脅威・マルウェア・攻撃手法</h1>
+<p>这份讲情報セキュリティ的脅威・マルウェア・攻撃手法，科目B 练連結リスト（链表）。先读这份，再去做题。片假名术语都附了英文原词。</p>
 <h2>核心记忆（先背这几条）</h2>
-<p>今天讲的是「坏人怎么攻击电脑和网站」。先记住下面这些词，后面每一节都会展开。</p>
+<p>这份讲的是「坏人怎么攻击电脑和网站」。先记住下面这些词，后面每一节都会展开。</p>
 <ul>
 <li><strong>リスク = 脅威 × 脆弱性 × 資産価値</strong>：脅威 (threat) 是「坏人/坏事」，脆弱性 (vulnerability) 是「自己的漏洞」，两个碰上才有风险。</li>
 <li><strong>CIA</strong>：機密性 (confidentiality) = 不让别人看；完全性 (integrity) = 不让别人改；可用性 (availability) = 想用的时候能用。</li>
@@ -27,7 +29,7 @@ figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{
 <li>科目B <strong>連結リスト (linked list)</strong>：插入/删除只改「下一个是谁」的指针，不用挪数据。</li>
 </ul>
 <h2>1 安全的基本账本：脅威・脆弱性・リスク</h2>
-<p><strong>情報セキュリティ (information security) 是什么</strong>：保护「信息」不被偷看、不被乱改、需要时能用。今天要学的所有攻击，本质上都是在破坏这三件事中的某一件。</p>
+<p><strong>情報セキュリティ (information security) 是什么</strong>：保护「信息」不被偷看、不被乱改、需要时能用。这份里的所有攻击，本质上都是在破坏这三件事中的某一件。</p>
 <p><strong>生活例子</strong>：家里有现金（資産），外面有小偷（脅威），窗户没锁（脆弱性）。只有「值钱的东西 + 小偷 + 没锁的窗」三个同时存在，才真的可能被偷，这个「可能被偷」就是リスク (risk)。</p>
 <h3>1.1 三个词的关系</h3>
 <figure><svg viewBox="0 0 760 296" role="img" aria-label="脅威碰上脆弱性，资产才会受损：这就是リスク" font-size="13"><defs><marker id="risk-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--cds-chart-axis)"></path></marker></defs><text x="24" y="34" font-size="15" font-weight="600" fill="var(--cds-text-primary)">脅威碰上脆弱性，资产才会受损：这就是リスク</text><g><rect x="24" y="64" width="208" height="72" rx="8" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="128" y="88" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">脅威 (threat)</text><text x="128" y="106" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">会带来坏事的东西</text><text x="128" y="122" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">病毒、黑客、地震、误操作</text></g><g><rect x="276" y="64" width="208" height="72" rx="8" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="380" y="88" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">脆弱性 (vulnerability)</text><text x="380" y="106" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">自己身上的弱点</text><text x="380" y="122" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">没打补丁、弱密码、没上锁</text></g><g><rect x="528" y="64" width="208" height="72" rx="8" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"></rect><text x="632" y="88" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">情報資産 (asset)</text><text x="632" y="106" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">值得保护的东西</text><text x="632" y="122" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">客户数据、服务器、电脑</text></g><text x="254" y="105" text-anchor="middle" font-size="18" fill="var(--cds-text-secondary)">×</text><text x="506" y="105" text-anchor="middle" font-size="18" fill="var(--cds-text-secondary)">×</text><g fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.25"><path d="M128 136V160H300V196" marker-end="url(#risk-arrow)"></path><path d="M380 136V196" marker-end="url(#risk-arrow)"></path><path d="M632 136V160H460V196" marker-end="url(#risk-arrow)"></path></g><g><rect x="190" y="198" width="380" height="72" rx="8" fill="var(--cds-chart-categorical-1)" fill-opacity="0.12" stroke="var(--cds-chart-categorical-1)" stroke-width="2"></rect><text x="380" y="222" text-anchor="middle" font-weight="600" fill="var(--cds-text-primary)">リスク (risk)：三者同时存在才发生</text><text x="380" y="242" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">对策：最直接的是堵住脆弱性</text><text x="380" y="258" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">（脅威往往控制不了）</text></g></svg><figcaption>リスク · 脅威碰上脆弱性，资产才会受损</figcaption></figure>
@@ -424,6 +426,14 @@ p.next ← p.next.next      // 跳过它
 <td>快，只改指针 O(1)</td>
 </tr>
 </tbody></table>
+<h2>补充：两种让你「自己走进去」的攻击</h2>
+<ul>
+<li><strong>ドライブバイダウンロード (drive-by download)</strong>：只是<strong>打开</strong>一个被动过手脚的网页，恶意软件就在你不知道的时候下载并运行。对策是及时更新浏览器和 OS，堵住被利用的漏洞。</li>
+<li><strong>SEO ポイズニング (SEO poisoning)</strong>：攻击者让恶意网站排在搜索结果前面，等人点进来。排在第一位不等于可信。</li>
+</ul>
+<blockquote>
+<p>排除法：题干强调「閲覧しただけで」选ドライブバイダウンロード；强调「検索結果の上位」选 SEO ポイズニング；是「メールで誘導」的话选フィッシング。</p>
+</blockquote>
 <h2>中日术语表</h2>
 <table>
 <thead>
@@ -847,4 +857,5 @@ p.next ← p.next.next      // 跳过它
 <td>随机访问快、插入慢 vs 随机访问慢、插入快</td>
 </tr>
 </tbody></table>
+<p class="top"><a href="../app/index.html#ch-6">读完了，做第 6 章的题</a> · 下一篇：<a href="06-2-crypto-auth.html">信息安全 ②：暗号・デジタル署名・PKI・認証</a></p>
 </body></html>

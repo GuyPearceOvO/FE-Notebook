@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FE 11/26 知识点详解：情報理論・誤り検出・言語理論</title>
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>基础理论 ③：情報理論・誤り検出・言語理論</title>
 <link rel="stylesheet" href="../assets/katex/katex.min.css">
 <style>
 :root{--bg:#fff;--fg:#1a1a1a;--muted:#666;--bd:#ccc;--code:#f4f4f4;--acc:#2b6cb0;
@@ -11,10 +11,12 @@ table{border-collapse:collapse;width:100%;margin:10px 0;display:block;overflow-x
 pre{background:var(--code);padding:10px;border-radius:8px;overflow:auto;font-size:13px}code{font-family:ui-monospace,Menlo,Consolas,monospace}
 figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{font-size:12px;color:var(--muted);text-align:center}
 .top{font-size:13px;color:var(--muted)}.math{overflow-x:auto;padding:6px 0}
+blockquote{margin:14px 0;padding:2px 14px;border-left:4px solid var(--acc);background:var(--code)}
+code{overflow-wrap:anywhere}
 </style></head><body>
-<p class="top"><a href="../index.html">← 目录</a> · <a href="../quiz/2026-11-26.html">去做题（闪卡 / 小测）</a></p>
-<h1 id="fe-1126-知识点详解情報理論誤り検出言語理論">FE 11/26 知识点详解：情報理論・誤り検出・言語理論</h1>
-<p>这一天分两块：情報理論（信息量、编码、检错纠错）和言語理論（BNF、逆波兰、自动机）。科目A 常考计算，逆波兰的栈计算也会出现在科目B。</p>
+<p class="top"><a href="../app/index.html#learn">← 学习目录</a> · <a href="ja/01-3-information-theory.html" lang="ja">日本語</a> · <a href="../quiz/2026-11-26.html">闪卡 / 小测</a></p>
+<h1>基础理论 ③：情報理論・誤り検出・言語理論</h1>
+<p>这份分两块：情報理論（信息量、编码、检错纠错）和言語理論（BNF、逆波兰、自动机）。科目A 常考计算，逆波兰的栈计算也会出现在科目B。</p>
 <h2 id="1-情報量信息量">1. 情報量（信息量）</h2>
 <p>一件事越不可能发生，知道它发生了就带来越多信息。FE 只考这条公式的直接计算和它的变体「需要几位」。</p>
 <table><thead><tr><th>日语</th><th>中文</th><th>含义</th></tr></thead><tbody><tr><td>情報量（じょうほうりょう）</td><td>信息量</td><td>概率 P 的事件的信息量 = −log₂P ビット</td></tr><tr><td>平均情報量（エントロピー）</td><td>平均信息量（熵）</td><td>各事件信息量按概率加权平均</td></tr><tr><td>等確率</td><td>等概率</td><td>N 种结果概率都是 1/N</td></tr><tr><td>必要ビット数</td><td>所需位数</td><td>区分 N 种东西最少要几位</td></tr></tbody></table>
@@ -113,5 +115,5 @@ A = 0   B = 10   C = 110   D = 111</code></pre>
 <h2 id="7-易混点速查">7. 易混点速查</h2>
 <table><thead><tr><th>容易混的两个</th><th>区别</th></tr></thead><tbody><tr><td>検出 vs 訂正</td><td>发现有错 vs 定位并改正</td></tr><tr><td>パリティ vs 水平垂直パリティ</td><td>只检测奇数位错 vs 能纠正 1 位</td></tr><tr><td>CRC vs ハミング符号</td><td>只检测、擅长バースト誤り vs 1 位纠正、2 位检测</td></tr><tr><td>偶数パリティ vs 奇数パリティ</td><td>含校验位 1 的个数为偶 vs 为奇</td></tr><tr><td>ハフマン vs ランレングス</td><td>按频率分配可变长码 vs 把连续重复写成「值+次数」</td></tr><tr><td>前置 vs 後置記法</td><td>+AB（ポーランド）vs AB+（逆ポーランド）</td></tr><tr><td>非終端記号 vs 終端記号</td><td>&lt;…&gt; 还要展开 vs 最终字符</td></tr><tr><td>正規表現 * vs +</td><td>0 次以上 vs 1 次以上</td></tr><tr><td>初期状態 vs 受理状態</td><td>起点（箭头指入）vs 双圆圈（读完停这里才算接受）</td></tr></tbody></table>
 <p>必背公式：情報量 = −log₂P；平均符号長 = Σ 概率×码长；ハミング校验位 2^r ≧ m + r + 1。</p>
-<p class="top"><a href="../index.html">← 目录</a> · <a href="../quiz/2026-11-26.html">去做题（闪卡 / 小测）</a></p>
+<p class="top"><a href="../app/index.html#ch-1">读完了，做第 1 章的题</a> · 下一篇：<a href="02-cpu-memory.html">硬件：CPU・記憶階層・RAID・入出力</a></p>
 </body></html>

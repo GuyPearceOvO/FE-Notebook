@@ -1,0 +1,705 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>マネジメント：工程・見積り・EVM・サービス管理・監査</title>
+<link rel="stylesheet" href="../../assets/katex/katex.min.css">
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--muted:#666;--bd:#ccc;--code:#f4f4f4;--acc:#2b6cb0;
+--cds-text-primary:#1a1a1a;--cds-text-secondary:#666;--cds-chart-axis:#777;--cds-chart-grid:#e2e2e2;--cds-chart-categorical-1:#2b6cb0;--cds-chart-categorical-2:#c05621;--cds-chart-categorical-3:#2f855a;--cds-chart-status-critical:#c53030;--cds-chart-status-good:#2f855a;--cds-chart-status-warning:#b7791f;--cds-chart-reference-tint:#f2f4f7}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1b1b;--fg:#eee;--muted:#aaa;--bd:#555;--code:#262626;--acc:#63b3ed;
+--cds-text-primary:#eee;--cds-text-secondary:#aaa;--cds-chart-axis:#999;--cds-chart-grid:#3a3a3a;--cds-chart-categorical-1:#63b3ed;--cds-chart-categorical-2:#f6ad55;--cds-chart-categorical-3:#68d391;--cds-chart-status-critical:#fc8181;--cds-chart-status-good:#68d391;--cds-chart-status-warning:#f6e05e;--cds-chart-reference-tint:#252a31}}
+html{background:var(--bg)}body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans CJK SC",sans-serif;max-width:780px;margin:0 auto;padding:16px;line-height:1.7;color:var(--fg);background:var(--bg)}
+a{color:var(--acc)}h1{font-size:1.5em;line-height:1.35}h2{margin-top:1.8em;border-bottom:1px solid var(--bd);padding-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:10px 0;display:block;overflow-x:auto}td,th{border:1px solid var(--bd);padding:6px 8px;text-align:left;font-size:14px;vertical-align:top}th{background:var(--code)}
+pre{background:var(--code);padding:10px;border-radius:8px;overflow:auto;font-size:13px}code{font-family:ui-monospace,Menlo,Consolas,monospace}
+figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{font-size:12px;color:var(--muted);text-align:center}
+.top{font-size:13px;color:var(--muted)}.math{overflow-x:auto;padding:6px 0}
+figure svg{max-width:620px;margin:0 auto}blockquote{margin:14px 0;padding:2px 14px;border-left:4px solid var(--acc);background:var(--code)}
+code{overflow-wrap:anywhere}
+</style></head><body>
+<p class="top"><a href="../../app/index.html#learn">← 学習の目次</a> · <a href="../10-management.html" lang="zh">中文</a></p>
+<h1>マネジメント：工程・見積り・EVM・サービス管理・監査</h1>
+<p>三つのことを説明します。プロジェクトを期限と予算の中で終わらせる方法（プロジェクトマネジメント）、公開したシステムを安定して提供する方法（サービスマネジメント）、そしてそれらが正しく行われているかを誰が確かめるか（システム監査）。計算問題は第 3〜5 節に集まっており、どれも数字の例を付けました。</p>
+<h2 id="s0">最初に覚えること</h2>
+<ul>
+<li>プロジェクトには<strong>明確な始まりと終わり</strong>があり、<strong>一度きりのもの</strong>を作る。日常の運用は繰り返し。</li>
+<li><strong>WBS は範囲、ガントチャートは進捗、アローダイアグラムは依存関係</strong>。</li>
+<li>アローダイアグラム：<strong>前から足すときは最大、後ろから引くときは最小</strong>。最早 = 最遅の道がクリティカルパス。</li>
+<li>EVM：<strong>どれも EV から引く</strong>。SV = EV − PV、CV = EV − AC。負の値は悪い知らせ。</li>
+<li><strong>インシデント管理 = まず復旧、問題管理 = 根本原因を探す</strong>。</li>
+<li><strong>RTO = いつまでに復旧、RPO = データをどの時点に戻すか</strong>。</li>
+<li>監査人は<strong>独立</strong>が条件。改善するのは<strong>被監査部門</strong>で、監査人は提案と確認まで。</li>
+</ul>
+<h2 id="s1">1 プロジェクトとは</h2>
+<p><strong>何か</strong>：<strong>プロジェクト (project)</strong> は「期限の中で、特定の目的のために一度だけ行う活動」。結婚式を開くのはプロジェクト、店を毎日開けるのは違う。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>プロジェクト</th>
+<th>定常業務 (operations)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>時間</td>
+<td>始まりと終わりがある</td>
+<td>ずっと繰り返す</td>
+</tr>
+<tr>
+<td>目的</td>
+<td>独自の成果を作る</td>
+<td>通常の状態を保つ</td>
+</tr>
+<tr>
+<td>このページ</td>
+<td>第 1〜6 節</td>
+<td>第 7〜9 節</td>
+</tr>
+</tbody></table>
+<p><strong>何を解決するか</strong>：まとめ役がいない結婚式では、会場は予約したのに招待状が出ておらず、費用は倍になる。プロジェクトマネジメントは、先に考え、ずれを早く見つけるための方法。代表的な知識体系が <strong>PMBOK (project management body of knowledge, ピンボック)</strong>、日本の規格が <strong>JIS Q 21500</strong>。</p>
+<figure><svg viewBox="0 0 480 160" role="img" aria-label="五つのプロセス群：監視は最初から最後まで"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><rect x="20" y="22" width="95" height="46" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="67.5" y="41" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">立ち上げ</text><text x="67.5" y="58" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">開始の承認</text><rect x="135" y="22" width="95" height="46" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="182.5" y="41" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">計画</text><text x="182.5" y="58" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">進め方を決める</text><rect x="250" y="22" width="95" height="46" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="297.5" y="41" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">実行</text><text x="297.5" y="58" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">作業する</text><rect x="365" y="22" width="95" height="46" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="412.5" y="41" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">終結</text><text x="412.5" y="58" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">検収と総括</text><path d="M116 45L133 45" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M231 45L248 45" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M346 45L363 45" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><rect x="20" y="92" width="440" height="44" rx="7" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.4"/><text x="240" y="110" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">監視・コントロール</text><text x="240" y="127" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">全期間で計画と実績を比べ、ずれを直す</text></svg><figcaption>五つのプロセス群：監視は最初から最後まで</figcaption></figure>
+<p>始める前に<strong>フィージビリティスタディ (FS, feasibility study)</strong> で、技術的にできるか、採算が合うかを調べる。やると決めたら<strong>プロジェクト憲章 (project charter)</strong> を出す。正式な任命書のようなもので、プロジェクトを承認し、マネージャに権限を与える。</p>
+<p>十の知識エリアは丸暗記せず、名前から意味が分かれば十分。</p>
+<table>
+<thead>
+<tr>
+<th>エリア（英語）</th>
+<th>管理するもの</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>統合 (integration)</td>
+<td>ほかの九つの調整</td>
+</tr>
+<tr>
+<td>スコープ (scope)</td>
+<td>やること、やらないこと</td>
+</tr>
+<tr>
+<td>スケジュール (schedule)</td>
+<td>いつ終わるか</td>
+</tr>
+<tr>
+<td>コスト (cost)</td>
+<td>幾ら掛かるか</td>
+</tr>
+<tr>
+<td>品質 (quality)</td>
+<td>出来は十分か</td>
+</tr>
+<tr>
+<td>資源 (resource)</td>
+<td>人と設備</td>
+</tr>
+<tr>
+<td>コミュニケーション (communication)</td>
+<td>情報を誰にどう伝えるか</td>
+</tr>
+<tr>
+<td>リスク (risk)</td>
+<td>何が起こり得るか</td>
+</tr>
+<tr>
+<td>調達 (procurement)</td>
+<td>外注と購入</td>
+</tr>
+<tr>
+<td>ステークホルダ (stakeholder)</td>
+<td>利害関係者。反対する人も含む</td>
+</tr>
+</tbody></table>
+<p>PMBOK 第 7 版は「原則」と「パフォーマンス領域」を中心とする構成に変わったが、上の概念は IPA の出題範囲として引き続き使われる。</p>
+<ul>
+<li><strong>PMO (project management office)</strong>：社内の複数のプロジェクトを支援する部門。ひな型の提供や要員の調整をする。</li>
+<li><strong>テーラリング (tailoring)</strong>：規模に合わせて方法を調整すること。小さなプロジェクトに全てを当てはめなくてよい。</li>
+</ul>
+<blockquote>
+<p>消去法：「プロジェクトの特徴」を問われたら、「繰り返し」「継続的」を含む選択肢を消す。</p>
+</blockquote>
+<h2 id="s2">2 スコープ：やること、やらないこと</h2>
+<p><strong>何を解決するか</strong>：「ついでに小さな機能を」が十回続くと終わらなくなる。範囲が少しずつ膨らむことを<strong>スコープクリープ (scope creep)</strong> という。</p>
+<p><strong>WBS (work breakdown structure, 作業分解構成図)</strong>：成果物を階層的に分け、見積もれて担当を決められる大きさにする。最下層が<strong>ワークパッケージ (work package)</strong>。</p>
+<figure><svg viewBox="0 0 480 200" role="img" aria-label="WBS：大きな仕事を、人に任せられる大きさまで分ける"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><rect x="180" y="8" width="120" height="34" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="240" y="29.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">通販サイト</text><path d="M240 43V58H80V72" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6"/><rect x="30" y="72" width="100" height="32" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="80" y="92.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">設計</text><path d="M80 105V118H45V130" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6"/><rect x="12" y="130" width="64" height="32" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="44" y="150.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">画面設計</text><path d="M80 105V118H115V130" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6"/><rect x="82" y="130" width="64" height="32" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="114" y="150.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">DB設計</text><path d="M240 43V58H240V72" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6"/><rect x="190" y="72" width="100" height="32" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="240" y="92.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">開発</text><path d="M240 105V118H205V130" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6"/><rect x="172" y="130" width="64" height="32" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="204" y="150.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">注文機能</text><path d="M240 105V118H275V130" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6"/><rect x="242" y="130" width="64" height="32" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="274" y="150.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">決済機能</text><path d="M240 43V58H400V72" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6"/><rect x="350" y="72" width="100" height="32" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="400" y="92.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">移行</text><path d="M400 105V118H365V130" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6"/><rect x="332" y="130" width="64" height="32" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="364" y="150.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">データ移行</text><path d="M400 105V118H435V130" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6"/><rect x="402" y="130" width="64" height="32" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="434" y="150.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">利用者教育</text><text x="240" y="186" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">最下層 = ワークパッケージ。見積もれて、担当を決められる大きさ</text></svg><figcaption>WBS：大きな仕事を、人に任せられる大きさまで分ける</figcaption></figure>
+<ul>
+<li>下の層を足すと、ちょうど上の層になる。<strong>漏れなく、重複なく</strong>。</li>
+<li>順序も時間も表さない。</li>
+<li><strong>WBS 辞書 (WBS dictionary)</strong> に各ワークパッケージの内容と完了条件を書く。</li>
+<li>範囲を変えるには正式な手続きが要る。変更要求 → 影響の評価 → <strong>変更管理委員会 (CCB, change control board)</strong> の承認。</li>
+<li>担当は<strong>責任分担マトリックス (RAM, responsibility assignment matrix)</strong> で示す。代表例が RACI：実行 (R)、説明責任 (A)、相談 (C)、報告 (I)。</li>
+</ul>
+<blockquote>
+<p>消去法：WBS の説明で「作業の順序関係」はアローダイアグラム、「横棒で日程」はガントチャート。</p>
+</blockquote>
+<h2 id="s3">3 スケジュール：いつ終わるか</h2>
+<h3>3.1 二つの図の得意分野</h3>
+<ul>
+<li><strong>ガントチャート (Gantt chart)</strong>：横棒の長さが期間。計画と実績のずれが一目で分かる。作業どうしの依存関係は見えにくい。</li>
+<li><strong>アローダイアグラム (arrow diagram)</strong>：<strong>PERT (program evaluation and review technique)</strong> 図とも呼ぶ。矢印が作業、丸が結合点。依存関係を示し、所要日数を計算する。</li>
+<li><strong>マイルストーン (milestone)</strong>：「設計レビュー合格」のような節目。それ自体に期間はない。</li>
+</ul>
+<h3>3.2 クリティカルパスを順に計算する</h3>
+<p><strong>例え</strong>：夕食を作る。ご飯を炊くのに 40 分、炒め物に 15 分。同時に進めるなら、食べ始める時刻は<strong>遅いご飯</strong>で決まる。炒め物は 20 分遅く始めてもよいが、ご飯が 1 分遅れれば夕食も 1 分遅れる。ご飯が<strong>クリティカルパス (critical path)</strong>。</p>
+<p>下の図の作業：A 3 日、B 4 日（A の後）、C 2 日（A の後）、D 5 日（B の後）、E 6 日（C の後）、F 2 日（D と E の両方の後）。結合点のそばの箱は、上が最早、下が最遅の時刻。</p>
+<figure><svg viewBox="0 0 480 235" role="img" aria-label="2 段の箱：上下が同じ点をつなぐとクリティカルパス"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><path d="M46 110L107 110" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="3" marker-end="url(#ar)"/><text x="77.5" y="102" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-2)">A 3</text><path d="M138.89189027399135 102.06177698629065L214.37162344175974 58.93050089042301" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="3" marker-end="url(#ar)"/><text x="163.5" y="72" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-2)">B 4</text><path d="M138.89189027399135 117.93822301370935L214.37162344175974 161.06949910957698" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><text x="163.5" y="160" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">C 2</text><path d="M244.04632916663016 57.66163409088917L324.1978796875411 101.38066164774968" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="3" marker-end="url(#ar)"/><text x="299" y="72" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-2)">D 5</text><path d="M244.04632916663016 162.33836590911082L324.1978796875411 118.61933835225032" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><text x="299" y="160" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">E 6</text><path d="M356 110L427 110" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="3" marker-end="url(#ar)"/><text x="392.5" y="102" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-2)">F 2</text><circle cx="30" cy="110" r="15" fill="none" fill-opacity=".13" stroke="var(--cds-chart-axis)" stroke-width="1.5"/><text x="30" y="114.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">1</text><rect x="15" y="130" width="30" height="15" rx="0" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1"/><rect x="15" y="145" width="30" height="15" rx="0" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1"/><text x="30" y="142" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">0</text><text x="30" y="157" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">0</text><circle cx="125" cy="110" r="15" fill="none" fill-opacity=".13" stroke="var(--cds-chart-axis)" stroke-width="1.5"/><text x="125" y="114.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">2</text><rect x="110" y="130" width="30" height="15" rx="0" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1"/><rect x="110" y="145" width="30" height="15" rx="0" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1"/><text x="125" y="142" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">3</text><text x="125" y="157" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">3</text><circle cx="230" cy="50" r="15" fill="none" fill-opacity=".13" stroke="var(--cds-chart-axis)" stroke-width="1.5"/><text x="230" y="54.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">3</text><rect x="215" y="2" width="30" height="15" rx="0" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1"/><rect x="215" y="17" width="30" height="15" rx="0" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1"/><text x="230" y="14" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">7</text><text x="230" y="29" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">7</text><circle cx="230" cy="170" r="15" fill="none" fill-opacity=".13" stroke="var(--cds-chart-axis)" stroke-width="1.5"/><text x="230" y="174.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">4</text><rect x="215" y="190" width="30" height="15" rx="0" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1"/><rect x="215" y="205" width="30" height="15" rx="0" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="230" y="202" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">5</text><text x="230" y="217" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">6</text><circle cx="340" cy="110" r="15" fill="none" fill-opacity=".13" stroke="var(--cds-chart-axis)" stroke-width="1.5"/><text x="340" y="114.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">5</text><rect x="325" y="130" width="30" height="15" rx="0" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1"/><rect x="325" y="145" width="30" height="15" rx="0" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1"/><text x="340" y="142" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">12</text><text x="340" y="157" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">12</text><circle cx="445" cy="110" r="15" fill="none" fill-opacity=".13" stroke="var(--cds-chart-axis)" stroke-width="1.5"/><text x="445" y="114.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">6</text><rect x="430" y="130" width="30" height="15" rx="0" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1"/><rect x="430" y="145" width="30" height="15" rx="0" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1"/><text x="445" y="142" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">14</text><text x="445" y="157" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">14</text><text x="8" y="226" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-2)">太線 = クリティカルパス</text><text x="470" y="226" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">上が最早、下が最遅</text></svg><figcaption>2 段の箱：上下が同じ点をつなぐとクリティカルパス</figcaption></figure>
+<ol>
+<li><strong>前から（最早結合点時刻）</strong>：0 から右へ足し、合流では<strong>最大</strong>を取る。結合点 5 は、B・D 経由が 7 + 5 = 12、C・E 経由が 5 + 6 = 11。遅い方を待つので 12。終点は 12 + 2 = 14 日。</li>
+<li><strong>後ろから（最遅結合点時刻）</strong>：14 から左へ引き、分岐では<strong>最小</strong>を取る。結合点 4 は 12 − 6 = 6。結合点 2 は、B 側が 7 − 4 = 3、C 側が 6 − 2 = 4 なので 3。</li>
+<li><strong>上下が同じ点</strong>：1 → 2 → 3 → 5 → 6、つまり <strong>A → B → D → F</strong> の 14 日。</li>
+<li>結合点 4 は 5 と 6 で差が 1 日。これが<strong>余裕 (float / slack)</strong> で、C・E の道は合わせて 1 日遅れてもよい。</li>
+</ol>
+<p>破線の矢印は<strong>ダミー作業 (dummy activity)</strong>。所要時間 0 で、「待つ必要がある」ことだけを示す。</p>
+<h3>3.3 期間を縮めたいとき</h3>
+<p>効果があるのは<strong>クリティカルパス上</strong>の作業だけ。しかも縮めると別の道が新しいクリティカルパスになることがある。上の例で D を 3 日縮めても、C・E の道が 13 日掛かるので、全体は 1 日しか縮まない。</p>
+<ul>
+<li><strong>クラッシング (crashing)</strong>：人や費用を足す。1 日縮める費用が最も安い作業から選ぶ。</li>
+<li><strong>ファストトラッキング (fast tracking)</strong>：順番に行う予定の作業を一部重ねる。費用は増えにくいが、手戻りのリスクがある。</li>
+</ul>
+<p>作業の関係は <strong>PDM (precedence diagramming method, プレシデンスダイアグラム法)</strong> では四種類：完了−開始 (FS)、開始−開始 (SS)、完了−完了 (FF)、開始−完了 (SF)。<strong>リード (lead)</strong> は前倒し、<strong>ラグ (lag)</strong> は意図した待ち時間（塗装が乾くまで 1 日待つなど）。</p>
+<h3>3.4 三点見積り</h3>
+<p>順調な場合（楽観値）、普通（最頻値）、不運な場合（悲観値）の三つを見積もり、普通の重みを 4 倍にする。</p>
+<div class="math"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>期待値</mtext><mo>=</mo><mfrac><mrow><mtext>楽観値</mtext><mo>+</mo><mn>4</mn><mo>×</mo><mtext>最頻値</mtext><mo>+</mo><mtext>悲観値</mtext></mrow><mn>6</mn></mfrac></mrow><annotation encoding="application/x-tex">\text{期待値} = \frac{\text{楽観値} + 4 \times  \text{最頻値} + \text{悲観値}}{6}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">期待値</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0463em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">6</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">楽観値</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord text"><span class="mord cjk_fallback">最頻値</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord text"><span class="mord cjk_fallback">悲観値</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></div>
+<p>例：4 日、6 日、14 日 → (4 + 24 + 14) ÷ 6 = <strong>7 日</strong>。</p>
+<blockquote>
+<p>消去法：「工期を短縮するには」と問われたら、クリティカルパス上にない作業を縮める選択肢を消す。</p>
+</blockquote>
+<h2 id="s4">4 規模と費用の見積り</h2>
+<p><strong>何を解決するか</strong>：ソフトウェアは重さを量れないが、見積りは出さなければならない。まず「大きさ」を見積もり、「何人で何か月」に換算する。</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>見積り方</th>
+<th>特徴</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ファンクションポイント法 (FP, function point)</td>
+<td>入力、出力、ファイルなどの機能を数え、難しさで重み付け</td>
+<td>利用者から見える機能が基準。言語に左右されない</td>
+</tr>
+<tr>
+<td>LOC 法 (lines of code)</td>
+<td>コードの行数</td>
+<td>簡単だが言語の影響を受ける</td>
+</tr>
+<tr>
+<td>COCOMO (constructive cost model)</td>
+<td>規模を式に入れ、補正係数を掛ける</td>
+<td>過去のデータが要る</td>
+</tr>
+<tr>
+<td>類推見積り (analogous)</td>
+<td>似た過去のプロジェクトを参考にする</td>
+<td>速いが粗い</td>
+</tr>
+<tr>
+<td>パラメトリック見積り (parametric)</td>
+<td>単価 × 数量のような統計的な関係</td>
+<td>データがあれば正確</td>
+</tr>
+<tr>
+<td>ボトムアップ見積り (bottom-up)</td>
+<td>WBS の要素ごとに見積もって合計</td>
+<td>正確だが時間が掛かる</td>
+</tr>
+</tbody></table>
+<p><strong>FP の例題</strong>：外部入力 5 個（重み 4）、外部出力 4 個（重み 5）、内部ファイル 2 個（重み 10）、補正係数 0.9。
+5×4 + 4×5 + 2×10 = 60、60 × 0.9 = <strong>54 FP</strong>。1 人月で 6 FP 作れるなら 54 ÷ 6 = <strong>9 人月</strong>。</p>
+<p><strong>人月 (にんげつ, man-month)</strong>：1 人が 1 か月働く量。12 人月 = 3 人で 4 か月 = 4 人で 3 か月、というのは紙の上の話。</p>
+<p><strong>ブルックスの法則 (Brooks&#39;s law)</strong>：遅れているプロジェクトに人を足すと、もっと遅れる。新人に教える手間が増え、連絡経路も急増する。n 人が 1 対 1 で連絡し合うと n(n − 1) ÷ 2 本。</p>
+<figure><svg viewBox="0 0 480 180" role="img" aria-label="人数が 2 倍になると、連絡経路は 2 倍では済まない"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><path d="M120,25L175,80" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><path d="M120,25L120,135" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><path d="M120,25L65,80.00000000000001" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><path d="M175,80L120,135" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><path d="M175,80L65,80.00000000000001" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><path d="M120,135L65,80.00000000000001" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><circle cx="120" cy="25" r="8" fill="var(--cds-chart-categorical-1)"/><circle cx="175" cy="80" r="8" fill="var(--cds-chart-categorical-1)"/><circle cx="120" cy="135" r="8" fill="var(--cds-chart-categorical-1)"/><circle cx="65" cy="80.00000000000001" r="8" fill="var(--cds-chart-categorical-1)"/><path d="M350,18L393.84062043356596,36.15937956643405" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><path d="M350,18L412,80" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><path d="M350,18L393.84062043356596,123.84062043356595" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><path d="M350,18L350,142" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><path d="M350,18L306.15937956643404,123.84062043356596" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><path d="M350,18L288,80.00000000000001" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><path d="M350,18L306.15937956643404,36.15937956643406" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><path d="M393.84062043356596,36.15937956643405L412,80" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><path d="M393.84062043356596,36.15937956643405L393.84062043356596,123.84062043356595" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><path d="M393.84062043356596,36.15937956643405L350,142" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><path d="M393.84062043356596,36.15937956643405L306.15937956643404,123.84062043356596" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><path d="M393.84062043356596,36.15937956643405L288,80.00000000000001" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><path d="M393.84062043356596,36.15937956643405L306.15937956643404,36.15937956643406" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><path d="M412,80L393.84062043356596,123.84062043356595" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><path d="M412,80L350,142" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><path d="M412,80L306.15937956643404,123.84062043356596" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><path d="M412,80L288,80.00000000000001" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><path d="M412,80L306.15937956643404,36.15937956643406" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><path d="M393.84062043356596,123.84062043356595L350,142" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><path d="M393.84062043356596,123.84062043356595L306.15937956643404,123.84062043356596" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><path d="M393.84062043356596,123.84062043356595L288,80.00000000000001" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><path d="M393.84062043356596,123.84062043356595L306.15937956643404,36.15937956643406" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><path d="M350,142L306.15937956643404,123.84062043356596" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><path d="M350,142L288,80.00000000000001" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><path d="M350,142L306.15937956643404,36.15937956643406" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><path d="M306.15937956643404,123.84062043356596L288,80.00000000000001" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><path d="M306.15937956643404,123.84062043356596L306.15937956643404,36.15937956643406" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><path d="M288,80.00000000000001L306.15937956643404,36.15937956643406" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1"/><circle cx="350" cy="18" r="8" fill="var(--cds-chart-categorical-1)"/><circle cx="393.84062043356596" cy="36.15937956643405" r="8" fill="var(--cds-chart-categorical-1)"/><circle cx="412" cy="80" r="8" fill="var(--cds-chart-categorical-1)"/><circle cx="393.84062043356596" cy="123.84062043356595" r="8" fill="var(--cds-chart-categorical-1)"/><circle cx="350" cy="142" r="8" fill="var(--cds-chart-categorical-1)"/><circle cx="306.15937956643404" cy="123.84062043356596" r="8" fill="var(--cds-chart-categorical-1)"/><circle cx="288" cy="80.00000000000001" r="8" fill="var(--cds-chart-categorical-1)"/><circle cx="306.15937956643404" cy="36.15937956643406" r="8" fill="var(--cds-chart-categorical-1)"/><text x="120" y="170" text-anchor="middle" font-size="12.5" fill="var(--cds-text-primary)">4 人：6 本</text><text x="350" y="170" text-anchor="middle" font-size="12.5" fill="var(--cds-text-primary)">8 人：28 本</text></svg><figcaption>人数が 2 倍になると、連絡経路は 2 倍では済まない</figcaption></figure>
+<p>4 人なら 6 本、8 人なら 28 本。この式自体も出題される。</p>
+<blockquote>
+<p>消去法：FP 法を「プログラムの行数を基に」と説明していたら消す。それは LOC。</p>
+</blockquote>
+<h2 id="s5">5 EVM：費用と進捗を一緒に見る</h2>
+<p><strong>何を解決するか</strong>：予算の半分を使った。良いのか悪いのか。どれだけ進んだかを見ないと分からない。<strong>EVM (earned value management, アーンドバリューマネジメント)</strong> は進捗も金額に直し、費用と並べて比べる。</p>
+<p><strong>例え</strong>：10 面の壁を塗ってもらう。1 面 1 万円、1 日 1 面の計画。5 日目に見ると、塗れたのは 4 面なのに、もう 6 万円使っていた。</p>
+<ul>
+<li><strong>PV (planned value, 計画価値)</strong>：計画では今までに終わるはずの分 → 5 面 = 5 万円</li>
+<li><strong>EV (earned value, 出来高)</strong>：実際に終わった分を計画の単価で → 4 面 = 4 万円</li>
+<li><strong>AC (actual cost, 実コスト)</strong>：実際に使った額 → 6 万円</li>
+</ul>
+<figure><svg viewBox="0 0 480 220" role="img" aria-label="EV が二本の線より下：遅れていて、しかも予算超過"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><path d="M50 190H460" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M50 190V15" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M50 190L440 45" fill="none" stroke="var(--cds-chart-axis)" stroke-width="2.4"/><path d="M50 190L245 146" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="2.8"/><path d="M50 190L245 73" fill="none" stroke="var(--cds-chart-status-critical)" stroke-width="2.8"/><path d="M245 190V62" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" stroke-dasharray="5 4"/><text x="245" y="208" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">5 日目</text><text x="235" y="66" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--cds-chart-status-critical)">AC 6 万</text><text x="252" y="134" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">PV 5 万</text><text x="252" y="158" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-1)">EV 4 万</text><text x="330" y="134" text-anchor="start" font-size="11.5" fill="var(--cds-text-primary)">SV = −1（遅れ）</text><text x="330" y="158" text-anchor="start" font-size="11.5" fill="var(--cds-chart-status-critical)">CV = −2（超過）</text><text x="58" y="20" text-anchor="start" font-size="11.5" fill="var(--cds-text-primary)">金額</text><text x="460" y="208" text-anchor="end" font-size="11.5" fill="var(--cds-text-primary)">時間</text></svg><figcaption>EV が二本の線より下：遅れていて、しかも予算超過</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>指標</th>
+<th>式</th>
+<th>例</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SV（スケジュール差異）</td>
+<td>EV − PV</td>
+<td>4 − 5 = −1</td>
+<td>負 → 遅れ</td>
+</tr>
+<tr>
+<td>CV（コスト差異）</td>
+<td>EV − AC</td>
+<td>4 − 6 = −2</td>
+<td>負 → 予算超過</td>
+</tr>
+<tr>
+<td>SPI（スケジュール効率）</td>
+<td>EV ÷ PV</td>
+<td>0.8</td>
+<td>1 未満 → 遅い</td>
+</tr>
+<tr>
+<td>CPI（コスト効率）</td>
+<td>EV ÷ AC</td>
+<td>0.67</td>
+<td>1 未満 → 費用が掛かり過ぎ</td>
+</tr>
+</tbody></table>
+<p>このまま続くと完成までに幾ら掛かるか：<strong>EAC = 総予算 BAC ÷ CPI</strong> = 10 ÷ (4/6) = <strong>15 万円</strong>。</p>
+<blockquote>
+<p>消去法：式では EV が必ず前（引かれる数、分子）に来る。EV が後ろにある選択肢は消す。</p>
+</blockquote>
+<h2 id="s6">6 リスク、調達、コミュニケーション</h2>
+<h3>6.1 リスク</h3>
+<p><strong>リスク (risk)</strong> は「まだ起きていないが、プロジェクトに影響し得ること」。まず<strong>リスク登録簿 (risk register)</strong> に書き出す。</p>
+<ul>
+<li><strong>定性的分析 (qualitative)</strong>：「高・中・低」で優先順位を付ける。</li>
+<li><strong>定量的分析 (quantitative)</strong>：数値で計算する。代表が<strong>期待金額価値 (EMV, expected monetary value)</strong> = 確率 × 金額。例：20% の確率で 500 万円の損失なら 100 万円。30 万円の対策で確率が 5%（EMV 25 万円）に下がるなら、30 + 25 = 55 &lt; 100 で、対策する価値がある。</li>
+</ul>
+<p>対応は、脅威と好機のそれぞれに四つ。</p>
+<table>
+<thead>
+<tr>
+<th>脅威への対応</th>
+<th>例</th>
+<th>好機への対応</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>回避 (avoid)</td>
+<td>自信のない新技術は使わない</td>
+<td>活用 (exploit)</td>
+<td>確実に起こす</td>
+</tr>
+<tr>
+<td>転嫁 (transfer)</td>
+<td>保険、外部委託</td>
+<td>共有 (share)</td>
+<td>他社と組んで取りに行く</td>
+</tr>
+<tr>
+<td>軽減 (mitigate)</td>
+<td>先に試す、テストを増やす</td>
+<td>強化 (enhance)</td>
+<td>起こる確率を上げる</td>
+</tr>
+<tr>
+<td>受容 (accept)</td>
+<td>予備費を用意し、起きたら対処</td>
+<td>受容 (accept)</td>
+<td>来れば受け取る。追い掛けはしない</td>
+</tr>
+</tbody></table>
+<h3>6.2 調達の契約</h3>
+<p>予算超過のリスクを誰が負うかは、契約の種類で決まる。</p>
+<ul>
+<li><strong>定額契約 (fixed-price)</strong>：総額が決まっている。超過は<strong>受注者</strong>の負担。</li>
+<li><strong>実費償還契約 (cost-reimbursable)</strong>：掛かった費用に報酬を足して払う。超過は<strong>発注者</strong>の負担。</li>
+<li><strong>タイムアンドマテリアル契約 (time and materials)</strong>：単価 × 時間で払う。</li>
+</ul>
+<h3>6.3 コミュニケーション</h3>
+<ul>
+<li><strong>プッシュ型 (push)</strong>：相手に送る。メールなど。読んだかどうかは分からない。</li>
+<li><strong>プル型 (pull)</strong>：置いておき、必要な人が取りに行く。社内サイトなど。人数や資料が多いときに向く。</li>
+<li><strong>相互型 (interactive)</strong>：その場でやり取りする。会議、電話など。理解を最も確かめやすい。</li>
+</ul>
+<blockquote>
+<p>消去法：「保険」「外部委託」は転嫁、「何もしない」「予備費」は受容。この二つは互いの引っ掛けになりやすい。</p>
+</blockquote>
+<h2 id="s7">7 サービスマネジメント：公開した後</h2>
+<p><strong>何か</strong>：プロジェクトが終わってシステムを引き渡すと、毎日使われ始める。<strong>サービスマネジメント (service management)</strong> は「安定して使えること」をサービスとして管理すること。成功事例をまとめたものが <strong>ITIL (information technology infrastructure library, アイティル)</strong>、認証に使う規格が <strong>JIS Q 20000</strong>。</p>
+<h3>7.1 先に水準を決める：SLA</h3>
+<p><strong>SLA (service level agreement)</strong>：提供者と顧客が、サービスの水準を文書で合意したもの。「稼働率 99.9%、問合せへの回答は 1 時間以内」など。守れない場合の補償も決めることが多い。社内の目標値が <strong>SLO (service level objective)</strong>、実際に測る指標が <strong>SLI (service level indicator)</strong>。</p>
+<p>この水準を保ち、改善する活動が<strong>サービスレベル管理 (SLM)</strong> で、PDCA を回す。</p>
+<h3>7.2 問題が起きた後の分担</h3>
+<p><strong>例え</strong>：家のブレーカーが落ちた。まず戻して冷蔵庫を動かし（インシデント管理）、どの家電が漏電しているか調べ（問題管理）、買い替えると決めて日程を決め（変更管理）、新品を設置する（リリース）。</p>
+<figure><svg viewBox="0 0 480 170" role="img" aria-label="1 本の電話から根治まで：四つの管理が一区間ずつ受け持つ"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><rect x="4" y="62" width="108" height="54" rx="7" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.4"/><text x="58" y="85" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">インシデント管理</text><text x="58" y="102" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">まず復旧</text><rect x="125" y="62" width="108" height="54" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="179" y="85" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">問題管理</text><text x="179" y="102" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">根本原因を探す</text><rect x="246" y="62" width="108" height="54" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="300" y="85" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">変更管理</text><text x="300" y="102" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">変更を承認</text><rect x="367" y="62" width="108" height="54" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="421" y="85" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">リリース管理</text><text x="421" y="102" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">本番に反映</text><path d="M113 89L123 89" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M234 89L244 89" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M355 89L365 89" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><rect x="4" y="6" width="108" height="34" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1.4"/><text x="58" y="27.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">サービスデスク</text><path d="M58 41L58 60" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><text x="58" y="140" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">ブレーカーを戻す</text><text x="179" y="140" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">洗濯機の漏電と判明</text><text x="300" y="140" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">買い替えを決める</text><text x="421" y="140" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">新品に交換</text></svg><figcaption>1 本の電話から根治まで：四つの管理が一区間ずつ受け持つ</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>管理</th>
+<th>目的</th>
+<th>キーワード</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>インシデント管理 (incident)</td>
+<td><strong>素早い復旧</strong>。応急処置でもよい</td>
+<td>回避策 (workaround)</td>
+</tr>
+<tr>
+<td>サービス要求管理 (service request)</td>
+<td>パスワードの再設定など、日常の依頼に応える</td>
+<td>定型</td>
+</tr>
+<tr>
+<td>問題管理 (problem)</td>
+<td><strong>根本原因</strong>を探し、再発を防ぐ</td>
+<td>既知の誤り (known error)、傾向分析</td>
+</tr>
+<tr>
+<td>変更管理 (change)</td>
+<td>変更を評価し、承認する</td>
+<td>RFC (request for change)、CAB (change advisory board)</td>
+</tr>
+<tr>
+<td>リリース及び展開管理 (release and deployment)</td>
+<td>承認された変更を本番環境に入れる</td>
+<td>切り戻し (rollback)</td>
+</tr>
+<tr>
+<td>構成管理 (configuration)</td>
+<td>機器やソフトウェアの構成と関係を記録する</td>
+<td>CI (configuration item)、CMDB</td>
+</tr>
+<tr>
+<td>容量・能力管理 (capacity)</td>
+<td>性能と容量を確保する</td>
+<td>しきい値 (threshold)</td>
+</tr>
+</tbody></table>
+<h3>7.3 サービスデスク (service desk)</h3>
+<p>利用者の<strong>単一の窓口 (SPOC, single point of contact)</strong>。解決できなければ引き継ぐ。これが<strong>エスカレーション (escalation)</strong>。より詳しい技術者に渡すのが<strong>機能的</strong>、上司に報告するのが<strong>階層的</strong>。</p>
+<table>
+<thead>
+<tr>
+<th>形態</th>
+<th>特徴</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ローカル (local)</td>
+<td>利用者の近くに置く。意思疎通は楽だが人手が要る</td>
+</tr>
+<tr>
+<td>中央 (central)</td>
+<td>1 か所に集める。効率が良い</td>
+</tr>
+<tr>
+<td>バーチャル (virtual)</td>
+<td>担当者は各地にいて、通信技術で一つの窓口に見せる</td>
+</tr>
+<tr>
+<td>フォロー・ザ・サン (follow the sun)</td>
+<td>時差のある拠点が引き継ぎ、24 時間対応する</td>
+</tr>
+</tbody></table>
+<p><strong>FAQ</strong>、<strong>チャットボット (chatbot)</strong>、着信時に顧客情報を表示する <strong>CTI (computer telephony integration)</strong> と組み合わせることが多い。</p>
+<blockquote>
+<p>消去法：「再発防止」「根本原因」なら問題管理、「迅速な復旧」ならインシデント管理。二つは同じ問題の選択肢に並びやすい。</p>
+</blockquote>
+<h2 id="s8">8 可用性と事業継続</h2>
+<p><strong>何を解決するか</strong>：地震、火災、大規模停電のとき、どの業務をどこまで先に戻すかは、平常時に決めておく。</p>
+<ul>
+<li><strong>BCP (business continuity plan, 事業継続計画)</strong> は計画そのもの、<strong>BCM (business continuity management)</strong> は計画を維持し訓練する活動。</li>
+<li><strong>BIA (business impact analysis, ビジネスインパクト分析)</strong>：どの業務が止まると損失が最大かを調べ、優先順位を決める。</li>
+</ul>
+<figure><svg viewBox="0 0 480 190" role="img" aria-label="障害を中心に、左は失うデータ、右は止まる時間"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><path d="M20 90H460" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M100 55L100 88" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><text x="100" y="48" text-anchor="middle" font-size="12.5" fill="var(--cds-text-primary)">最後のバックアップ</text><path d="M225 98l9 -18l-3 14l10 0l-11 20l4 -16z" fill="var(--cds-chart-status-critical)" fill-opacity="1" stroke="none" stroke-width="1.6"/><text x="232" y="66" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-chart-status-critical)">障害</text><path d="M390 55L390 88" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><text x="390" y="48" text-anchor="middle" font-size="12.5" fill="var(--cds-text-primary)">サービス再開</text><path d="M228 118H102" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="2.4" marker-end="url(#ar)"/><text x="165" y="140" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-2)">RPO：失うデータの幅</text><path d="M238 118H388" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="2.4" marker-end="url(#ar)"/><text x="313" y="140" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-1)">RTO：止まる時間</text><text x="440" y="112" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">時間</text><text x="240" y="174" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">RLO：どの水準まで戻すか</text></svg><figcaption>障害を中心に、左は失うデータ、右は止まる時間</figcaption></figure>
+<ul>
+<li><strong>RPO (recovery point objective, 目標復旧時点)</strong>：<strong>過去のどの時点</strong>のデータに戻すか。RPO 24 時間 = 失うのは最大 1 日分 = 少なくとも毎日バックアップ。</li>
+<li><strong>RTO (recovery time objective, 目標復旧時間)</strong>：障害から<strong>いつまでに</strong>復旧するか。</li>
+<li><strong>RLO (recovery level objective, 目標復旧レベル)</strong>：<strong>どの水準まで</strong>戻すか。まず処理量の 50% など。</li>
+</ul>
+<p>代替拠点：</p>
+<table>
+<thead>
+<tr>
+<th>種類</th>
+<th>準備の度合い</th>
+<th>復旧</th>
+<th>費用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ホットサイト (hot site)</td>
+<td>機器もデータも同期し、すぐ切り替えられる</td>
+<td>最も速い</td>
+<td>最も高い</td>
+</tr>
+<tr>
+<td>ウォームサイト (warm site)</td>
+<td>機器はあるが、データやソフトウェアは後から入れる</td>
+<td>中間</td>
+<td>中間</td>
+</tr>
+<tr>
+<td>コールドサイト (cold site)</td>
+<td>場所と電源だけ</td>
+<td>最も遅い</td>
+<td>最も安い</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>消去法：「どれだけの時間で」は RTO、「どの時点のデータに」は RPO。P は point（時点）、T は time（時間）。</p>
+</blockquote>
+<h2 id="s9">9 ファシリティ：建物と設備</h2>
+<ul>
+<li><strong>UPS (uninterruptible power supply, 無停電電源装置)</strong>：停電の瞬間に電池で支える。もつのは<strong>数分から数十分</strong>で、安全に停止するか発電機が動くまでのつなぎ。</li>
+<li><strong>自家発電装置 (private power generator)</strong>：動き出すまで少し掛かるが、長く供給できる。UPS と組み合わせる。</li>
+<li><strong>アレスタ (arrester) / サージ保護デバイス (SPD)</strong>：落雷などによる瞬間的な高電圧（<strong>サージ, surge</strong>）を防ぐ。</li>
+<li><strong>免震 (seismic isolation)</strong>：建物や機器の下に緩衝装置を入れ、揺れを伝えにくくする。<strong>耐震</strong>は頑丈さで耐え、<strong>制震</strong>は揺れを吸収する。</li>
+<li><strong>コールドアイル／ホットアイル (cold / hot aisle)</strong>：ラックの吸気面どうし、排気面どうしを向かい合わせ、冷気と暖気を分けて空調を節約する。</li>
+<li><strong>PUE (power usage effectiveness)</strong> = 施設全体の電力 ÷ IT 機器の電力。<strong>1</strong> に近いほど省エネ。</li>
+<li><strong>TCO (total cost of ownership)</strong>：購入から運用、保守、廃棄までの<strong>総費用</strong>。購入価格だけで判断しない。</li>
+</ul>
+<blockquote>
+<p>消去法：「瞬時に」「短時間」は UPS、「長時間」は自家発電、「雷」はアレスタ。</p>
+</blockquote>
+<h2 id="s10">10 システム監査：誰が確かめるか</h2>
+<p><strong>何か</strong>：<strong>システム監査 (system audit)</strong> は、対象と利害関係のない人が、情報システムのリスクが適切に管理されているかを調べ、結論と助言を出すこと。健康診断に似ている。医師は自分を診断せず、代わりに運動してもくれない。問題点を伝えるだけだ。</p>
+<figure><svg viewBox="0 0 480 130" role="img" aria-label="監査の五つの段階。改善するのは被監査部門"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><rect x="4" y="20" width="86" height="52" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="47" y="42" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">監査計画</text><text x="47" y="59" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">対象を決める</text><rect x="100" y="20" width="86" height="52" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="143" y="42" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">予備調査</text><text x="143" y="59" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">概要をつかむ</text><rect x="196" y="20" width="86" height="52" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="239" y="42" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">本調査</text><text x="239" y="59" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">証拠を集める</text><rect x="292" y="20" width="86" height="52" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="335" y="42" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">報告</text><text x="335" y="59" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">経営者へ</text><rect x="388" y="20" width="86" height="52" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="431" y="42" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--cds-text-primary)">フォローアップ</text><text x="431" y="59" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">改善を確認</text><path d="M91 46L98 46" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M187 46L194 46" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M283 46L290 46" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M379 46L386 46" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M335 73V104H425V74" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ar)"/><text x="325" y="108" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-2)">被監査部門が改善する</text></svg><figcaption>監査の五つの段階。改善するのは被監査部門</figcaption></figure>
+<ol>
+<li><strong>監査計画</strong>：リスクを基に何を調べるか決める。</li>
+<li><strong>予備調査</strong>：資料やアンケートで概要をつかむ。</li>
+<li><strong>本調査</strong>：現地調査、面談、抜取りで<strong>監査証拠 (audit evidence)</strong> を集める。過程と根拠は<strong>監査調書 (audit working papers)</strong> に残す。</li>
+<li><strong>報告</strong>：<strong>監査報告書</strong>を書き、依頼者（経営者）に出す。</li>
+<li><strong>フォローアップ (follow-up)</strong>：提案が実行されたかを確かめる。</li>
+</ol>
+<p>要点：</p>
+<ul>
+<li><strong>独立性</strong>は二つ。<strong>外観上の独立性</strong>（組織や利害の面で相手に属さない）と<strong>精神上の独立性</strong>（公正で偏らない心）。</li>
+<li>監査人がするのは<strong>指摘と助言</strong>まで。改善するのは<strong>被監査部門</strong>、改善を命じるのは経営者。監査人が自分で直すと、次は自分の仕事を監査することになる。</li>
+<li><strong>監査証跡 (audit trail)</strong>：操作ログのように、処理を最初から最後まで追える記録。</li>
+<li><strong>助言型監査</strong>は改善の助言、<strong>保証型監査</strong>は「管理は適切だ」と外部に保証する。</li>
+<li>対象によって会計監査、業務監査、情報セキュリティ監査などもある。</li>
+</ul>
+<blockquote>
+<p>消去法：主語が「監査人が」で、動作が「改善を実施する」「システムを修正する」の選択肢は全て消す。</p>
+</blockquote>
+<h2 id="s11">11 内部統制とガバナンス</h2>
+<ul>
+<li><strong>コーポレートガバナンス (corporate governance)</strong>：株主や取締役会が<strong>経営者を監督する</strong>。</li>
+<li><strong>内部統制 (internal control)</strong>：<strong>経営者が仕組みを作り</strong>、社内の業務が正しく、適法に、効率よく行われるようにする。最終責任は経営者。</li>
+<li><strong>IT ガバナンス (IT governance)</strong>：経営陣が IT の使い方を方向付け、監督する。規格は JIS Q 38500。</li>
+</ul>
+<p>内部統制で最もよく出るのが<strong>職務分掌 (segregation of duties)</strong>。一人に最初から最後まで任せない。申請者と承認者、現金の担当と帳簿の担当を分ければ、不正には共謀が必要になる。</p>
+<p>日本の内部統制の枠組みには六つの基本的要素がある：統制環境、リスクの評価と対応、統制活動、情報と伝達、モニタリング (monitoring)、<strong>IT への対応</strong>（最後の一つは米国の COSO の枠組みに加えたもの）。</p>
+<p>IT に関する統制は二層。</p>
+<ul>
+<li><strong>IT 全般統制 (general control)</strong>：全システムを支える土台。アクセス権管理、変更管理、バックアップなど。</li>
+<li><strong>IT 業務処理統制 (application control)</strong>：個々の業務システムに組み込む。入力チェック、合計の照合など。</li>
+</ul>
+<p><strong>CSA (control self-assessment, 統制自己評価)</strong>：業務部門が自分で統制を評価する。独立した監査と補い合う。</p>
+<blockquote>
+<p>消去法：「申請者と承認者が同一」は職務が分かれていない。「適切な内部統制」を問われたら消す。</p>
+</blockquote>
+<h2 id="s12">日英用語集</h2>
+<table>
+<thead>
+<tr>
+<th>日本語</th>
+<th>読み</th>
+<th>英語</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>プロジェクト憲章</td>
+<td>〜けんしょう</td>
+<td>project charter</td>
+<td>正式に承認する文書</td>
+</tr>
+<tr>
+<td>作業分解構成図</td>
+<td>さぎょうぶんかいこうせいず</td>
+<td>WBS</td>
+<td>作業を階層に分けた図</td>
+</tr>
+<tr>
+<td>最早結合点時刻</td>
+<td>さいそうけつごうてんじこく</td>
+<td>earliest node time</td>
+<td>最も早く着く時刻</td>
+</tr>
+<tr>
+<td>最遅結合点時刻</td>
+<td>さいちけつごうてんじこく</td>
+<td>latest node time</td>
+<td>遅れてもよい限界の時刻</td>
+</tr>
+<tr>
+<td>三点見積り</td>
+<td>さんてんみつもり</td>
+<td>three-point estimating</td>
+<td>三つの値の加重平均</td>
+</tr>
+<tr>
+<td>類推見積り</td>
+<td>るいすいみつもり</td>
+<td>analogous estimating</td>
+<td>過去の例を参考にする</td>
+</tr>
+<tr>
+<td>出来高</td>
+<td>できだか</td>
+<td>earned value</td>
+<td>終わった作業の計画上の価値</td>
+</tr>
+<tr>
+<td>転嫁</td>
+<td>てんか</td>
+<td>transfer</td>
+<td>他者に移す</td>
+</tr>
+<tr>
+<td>軽減</td>
+<td>けいげん</td>
+<td>mitigate</td>
+<td>小さくする</td>
+</tr>
+<tr>
+<td>受容</td>
+<td>じゅよう</td>
+<td>accept</td>
+<td>受け入れる</td>
+</tr>
+<tr>
+<td>回避策</td>
+<td>かいひさく</td>
+<td>workaround</td>
+<td>応急の方法</td>
+</tr>
+<tr>
+<td>既知の誤り</td>
+<td>きちのあやまり</td>
+<td>known error</td>
+<td>原因か回避策が分かった問題</td>
+</tr>
+<tr>
+<td>切り戻し</td>
+<td>きりもどし</td>
+<td>rollback</td>
+<td>元の状態に戻す</td>
+</tr>
+<tr>
+<td>事業継続計画</td>
+<td>じぎょうけいぞくけいかく</td>
+<td>BCP</td>
+<td>災害時も続けるための計画</td>
+</tr>
+<tr>
+<td>目標復旧時間</td>
+<td>もくひょうふっきゅうじかん</td>
+<td>RTO</td>
+<td>いつまでに復旧するか</td>
+</tr>
+<tr>
+<td>目標復旧時点</td>
+<td>もくひょうふっきゅうじてん</td>
+<td>RPO</td>
+<td>どの時点に戻すか</td>
+</tr>
+<tr>
+<td>無停電電源装置</td>
+<td>むていでんでんげんそうち</td>
+<td>UPS</td>
+<td>停電時に短時間支える電源</td>
+</tr>
+<tr>
+<td>監査調書</td>
+<td>かんさちょうしょ</td>
+<td>audit working papers</td>
+<td>監査の過程の記録</td>
+</tr>
+<tr>
+<td>監査証跡</td>
+<td>かんさしょうせき</td>
+<td>audit trail</td>
+<td>処理を追える記録</td>
+</tr>
+<tr>
+<td>職務分掌</td>
+<td>しょくむぶんしょう</td>
+<td>segregation of duties</td>
+<td>職務を分ける</td>
+</tr>
+<tr>
+<td>内部統制</td>
+<td>ないぶとうせい</td>
+<td>internal control</td>
+<td>社内を正しく動かす仕組み</td>
+</tr>
+</tbody></table>
+<h2 id="s13">混同しやすい用語の早見表</h2>
+<table>
+<thead>
+<tr>
+<th>紛らわしい組</th>
+<th>違いを一言で</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>WBS・ガントチャート・アローダイアグラム</td>
+<td>何をするか／いつするか／何を待つか</td>
+</tr>
+<tr>
+<td>最早と最遅</td>
+<td>前から足して最大／後ろから引いて最小</td>
+</tr>
+<tr>
+<td>クラッシングとファストトラッキング</td>
+<td>人や費用を足す／並行させる</td>
+</tr>
+<tr>
+<td>類推とボトムアップ</td>
+<td>過去の例から（粗い）／一つずつ積み上げ（細かい）</td>
+</tr>
+<tr>
+<td>SV と CV</td>
+<td>EV − PV（進捗）／EV − AC（費用）</td>
+</tr>
+<tr>
+<td>転嫁と軽減</td>
+<td>他者に負ってもらう／自分で小さくする</td>
+</tr>
+<tr>
+<td>定額契約と実費償還契約</td>
+<td>超過は受注者／超過は発注者</td>
+</tr>
+<tr>
+<td>インシデント管理と問題管理</td>
+<td>まず復旧／根本原因</td>
+</tr>
+<tr>
+<td>変更管理とリリース管理</td>
+<td>承認するか／どう入れるか</td>
+</tr>
+<tr>
+<td>SLA と SLO</td>
+<td>顧客との合意／自分たちの目標値</td>
+</tr>
+<tr>
+<td>RTO・RPO・RLO</td>
+<td>いつまでに／どの時点に／どの水準まで</td>
+</tr>
+<tr>
+<td>ホットサイトとコールドサイト</td>
+<td>すぐ切替え／場所だけ</td>
+</tr>
+<tr>
+<td>UPS と自家発電</td>
+<td>すぐ、短時間／遅れて、長時間</td>
+</tr>
+<tr>
+<td>監査調書と監査報告書</td>
+<td>過程の記録／依頼者への結論</td>
+</tr>
+<tr>
+<td>ガバナンスと内部統制</td>
+<td>経営者を監督／経営者が社内を管理</td>
+</tr>
+<tr>
+<td>IT 全般統制と IT 業務処理統制</td>
+<td>全システムの土台／個々の業務システムのチェック</td>
+</tr>
+</tbody></table>
+<p class="top"><a href="../../app/index.html#ch-10">読み終わったら、第 10 章の問題へ</a> · 次へ：<a href="11-1-strategy.html">ストラテジ ①：経営戦略・マーケティング・技術戦略・クラウド</a></p>
+</body></html>

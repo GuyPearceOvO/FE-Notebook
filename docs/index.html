@@ -4,28 +4,33 @@
 @media (prefers-color-scheme:dark){:root{--bg:#1b1b1b;--fg:#eee;--muted:#aaa;--bd:#555;--acc:#63b3ed;--head:#262626}}
 html{background:var(--bg)}body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans CJK SC",sans-serif;max-width:780px;margin:0 auto;padding:16px;line-height:1.6;color:var(--fg);background:var(--bg)}
 a{color:var(--acc)}table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--bd);padding:8px;text-align:left;font-size:15px;vertical-align:top}th{background:var(--head)}
-.sub{font-size:12px;color:var(--muted)}.note{font-size:14px;color:var(--muted)}td:nth-child(3),td:nth-child(4){white-space:nowrap}
+.sub{font-size:12px;color:var(--muted)}.note{font-size:14px;color:var(--muted)}td[rowspan],td:last-child,td:nth-last-child(2){white-space:nowrap}
 </style></head><body>
 <h1>基本情報技術者試験（FE）复习</h1>
-<p>考试日：2026-12-19。每天先看「详解」，再做「闪卡 / 小测」。</p>
-<p><a href="mistakes.html"><b>📒 全部错题记录</b></a> <span class="note">（答错的题和闪卡「不记得」的术语，跨天汇总，可导出 Markdown）</span></p>
-<table><tr><th>日期</th><th>主题</th><th>知识点</th><th>练习</th></tr>
-<tr><td>11/24</td><td>基礎理論①<div class="sub">基数変換・補数・論理演算・誤差・擬似言語</div></td><td><a href="notes/2026-11-24.html">详解</a></td><td><a href="quiz/2026-11-24.html">闪卡 / 小测</a></td></tr>
-<tr><td>11/25</td><td>応用数学<div class="sub">確率・統計・待ち行列</div></td><td><a href="notes/2026-11-25.html">详解</a></td><td><a href="quiz/2026-11-25.html">闪卡 / 小测</a></td></tr>
-<tr><td>11/26</td><td>情報理論・言語理論<div class="sub">情報量・符号化・誤り検出・BNF・逆ポーランド・オートマトン</div></td><td><a href="notes/2026-11-26.html">详解</a></td><td><a href="quiz/2026-11-26.html">闪卡 / 小测</a></td></tr>
-<tr><td>11/27</td><td>CPU・記憶<div class="sub">CPU性能・アドレス指定・パイプライン・キャッシュ・RAID・入出力</div></td><td><a href="notes/2026-11-27.html">详解</a></td><td><a href="quiz/2026-11-27.html">闪卡 / 小测</a></td></tr>
-<tr><td>11/28</td><td>タスク管理<div class="sub">状態遷移・スケジューリング・割込み・排他制御・再帰</div></td><td><a href="notes/2026-11-28.html">详解</a></td><td><a href="quiz/2026-11-28.html">闪卡 / 小测</a></td></tr>
-<tr><td>11/29</td><td>仮想記憶＋周测<div class="sub">仮想記憶・ページ置換・ファイル管理・マルチメディア・UD／周测20题</div></td><td><a href="notes/2026-11-29.html">详解</a></td><td><a href="quiz/2026-11-29.html">闪卡 / 小测</a></td></tr>
-<tr><td>11/30</td><td>システム構成<div class="sub">処理形態・クライアントサーバ・冗長化・仮想化・探索</div></td><td><a href="notes/2026-11-30.html">详解</a></td><td><a href="quiz/2026-11-30.html">闪卡 / 小测</a></td></tr>
-<tr><td>12/1</td><td>信頼性<div class="sub">RASIS・MTBF/MTTR・稼働率・信頼性設計・計算量</div></td><td><a href="notes/2026-12-01.html">详解</a></td><td><a href="quiz/2026-12-01.html">闪卡 / 小测</a></td></tr>
-<tr><td>12/2</td><td>データベース<div class="sub">関係モデル・主キー/外部キー・正規化・基本整列</div></td><td><a href="notes/2026-12-02.html">详解</a></td><td><a href="quiz/2026-12-02.html">闪卡 / 小测</a></td></tr>
-<tr><td>12/3</td><td>データベース<div class="sub">SQL・トランザクション・排他制御・障害回復・NoSQL・高速整列</div></td><td><a href="notes/2026-12-03.html">详解</a></td><td><a href="quiz/2026-12-03.html">闪卡 / 小测</a></td></tr>
-<tr><td>12/4</td><td>ネットワーク<div class="sub">OSI参照モデル・TCP/IP・中継装置・TCP/UDP・プロトコルとポート番号・再帰</div></td><td><a href="notes/2026-12-04.html">详解</a></td><td><a href="quiz/2026-12-04.html">闪卡 / 小测</a></td></tr>
-<tr><td>12/5</td><td>ネットワーク<div class="sub">IPアドレス・サブネット・NAT・DNS・無線LAN・5G・IoT/LPWA・文字列処理</div></td><td><a href="notes/2026-12-05.html">详解</a></td><td><a href="quiz/2026-12-05.html">闪卡 / 小测</a></td></tr>
-<tr><td>12/6</td><td>データ構造＋周测<div class="sub">配列・リスト・スタック・キュー・木・二分探索木・ヒープ・ハッシュ法・オブジェクト指向・UML／周测20题</div></td><td><a href="notes/2026-12-06.html">详解</a></td><td><a href="quiz/2026-12-06.html">闪卡 / 周测</a></td></tr>
-<tr><td>12/7</td><td>セキュリティ<div class="sub">脅威・脆弱性・CIA・マルウェア・ソーシャルエンジニアリング・パスワード攻撃・SQLインジェクション/XSS/CSRF・DoS/中間者攻撃・連結リスト</div></td><td><a href="notes/2026-12-07.html">详解</a></td><td><a href="quiz/2026-12-07.html">闪卡 / 小测</a></td></tr>
-<tr><td>12/8</td><td>セキュリティ<div class="sub">共通鍵暗号・公開鍵暗号・ハイブリッド暗号・ハッシュ関数・MAC・デジタル署名・PKI/認証局/CRL・利用者認証・スタック・キュー</div></td><td><a href="notes/2026-12-08.html">详解</a></td><td><a href="quiz/2026-12-08.html">闪卡 / 小测</a></td></tr>
-<tr><td>12/9</td><td>セキュリティ<div class="sub">ISMS・7要素・セキュリティポリシー・リスクアセスメント/リスク対応・CSIRT/SOC/SIEM・ファイアウォール/DMZ/WAF/IDS/IPS・TLS/IPsec/SPF/DKIM/DMARC・関連法規・科目B セキュリティ</div></td><td><a href="notes/2026-12-09.html">详解</a></td><td><a href="quiz/2026-12-09.html">闪卡 / 小测</a></td></tr>
+<p><a href="app/index.html#learn"><b>📖 学习</b></a> <span class="note">（按章节读详解，读完接着做题，会记住读到哪一篇）</span></p>
+<p><a href="app/index.html"><b>🚇 FE 刷题本</b></a> <span class="note">（章节练习、模拟考、背单词、错题本，把下面所有小测和闪卡合在一起；可切换中文 / 日本語）</span></p>
+<p><a href="mistakes.html"><b>📒 小测页的错题记录</b></a> <span class="note">（在下面的小测和闪卡里答错的，可导出 Markdown）</span></p>
+<table><tr><th>章</th><th>详解</th><th>日语版</th><th>练习</th></tr>
+<tr><td rowspan="3">1 基础理论</td><td><a href="notes/01-1-number-logic.html">基数変換・補数・論理演算・誤差</a><div class="sub">基数変換・補数・論理演算・誤差・擬似言語</div></td><td><a href="notes/ja/01-1-number-logic.html" lang="ja">日本語</a></td><td><a href="quiz/2026-11-24.html">闪卡 / 小测</a></td></tr>
+<tr><td><a href="notes/01-2-applied-math.html">応用数学（確率・統計・待ち行列）</a><div class="sub">確率・統計・待ち行列</div></td><td><a href="notes/ja/01-2-applied-math.html" lang="ja">日本語</a></td><td><a href="quiz/2026-11-25.html">闪卡 / 小测</a></td></tr>
+<tr><td><a href="notes/01-3-information-theory.html">情報理論・誤り検出・言語理論</a><div class="sub">情報量・符号化・誤り検出・BNF・逆ポーランド・オートマトン</div></td><td><a href="notes/ja/01-3-information-theory.html" lang="ja">日本語</a></td><td><a href="quiz/2026-11-26.html">闪卡 / 小测</a></td></tr>
+<tr><td rowspan="1">2 硬件</td><td><a href="notes/02-cpu-memory.html">CPU・記憶階層・RAID・入出力</a><div class="sub">CPU性能・アドレス指定・パイプライン・キャッシュ・RAID・入出力</div></td><td><a href="notes/ja/02-cpu-memory.html" lang="ja">日本語</a></td><td><a href="quiz/2026-11-27.html">闪卡 / 小测</a></td></tr>
+<tr><td rowspan="2">3 操作系统</td><td><a href="notes/03-1-task.html">タスク管理・スケジューリング・割込み</a><div class="sub">状態遷移・スケジューリング・割込み・排他制御・再帰</div></td><td><a href="notes/ja/03-1-task.html" lang="ja">日本語</a></td><td><a href="quiz/2026-11-28.html">闪卡 / 小测</a></td></tr>
+<tr><td><a href="notes/03-2-virtual-memory.html">仮想記憶・ファイル管理・マルチメディア</a><div class="sub">仮想記憶・ページ置換・ファイル管理・マルチメディア・UD</div></td><td><a href="notes/ja/03-2-virtual-memory.html" lang="ja">日本語</a></td><td><a href="quiz/2026-11-29.html">闪卡 / 小测</a></td></tr>
+<tr><td rowspan="2">4 数据库</td><td><a href="notes/04-1-relational-model.html">関係モデル・キー・正規化</a><div class="sub">関係モデル・主キー/外部キー・正規化・基本整列</div></td><td><a href="notes/ja/04-1-relational-model.html" lang="ja">日本語</a></td><td><a href="quiz/2026-12-02.html">闪卡 / 小测</a></td></tr>
+<tr><td><a href="notes/04-2-sql-transaction.html">SQL・トランザクション・障害回復</a><div class="sub">SQL・トランザクション・排他制御・障害回復・NoSQL・高速整列</div></td><td><a href="notes/ja/04-2-sql-transaction.html" lang="ja">日本語</a></td><td><a href="quiz/2026-12-03.html">闪卡 / 小测</a></td></tr>
+<tr><td rowspan="2">5 网络</td><td><a href="notes/05-1-osi-tcpip.html">OSI 参照モデル・TCP/IP・プロトコル</a><div class="sub">OSI参照モデル・TCP/IP・中継装置・TCP/UDP・プロトコルとポート番号・再帰</div></td><td><a href="notes/ja/05-1-osi-tcpip.html" lang="ja">日本語</a></td><td><a href="quiz/2026-12-04.html">闪卡 / 小测</a></td></tr>
+<tr><td><a href="notes/05-2-ip-address.html">IP アドレス・サブネット・NAT・DNS・無線 LAN</a><div class="sub">IPアドレス・サブネット・NAT・DNS・無線LAN・5G・IoT/LPWA・文字列処理</div></td><td><a href="notes/ja/05-2-ip-address.html" lang="ja">日本語</a></td><td><a href="quiz/2026-12-05.html">闪卡 / 小测</a></td></tr>
+<tr><td rowspan="3">6 信息安全</td><td><a href="notes/06-1-attacks.html">脅威・マルウェア・攻撃手法</a><div class="sub">脅威・脆弱性・CIA・マルウェア・ソーシャルエンジニアリング・パスワード攻撃・SQLインジェクション/XSS/CSRF・DoS/中間者攻撃・連結リスト</div></td><td><a href="notes/ja/06-1-attacks.html" lang="ja">日本語</a></td><td><a href="quiz/2026-12-07.html">闪卡 / 小测</a></td></tr>
+<tr><td><a href="notes/06-2-crypto-auth.html">暗号・デジタル署名・PKI・認証</a><div class="sub">共通鍵暗号・公開鍵暗号・ハイブリッド暗号・ハッシュ関数・MAC・デジタル署名・PKI/認証局/CRL・利用者認証・スタック・キュー</div></td><td><a href="notes/ja/06-2-crypto-auth.html" lang="ja">日本語</a></td><td><a href="quiz/2026-12-08.html">闪卡 / 小测</a></td></tr>
+<tr><td><a href="notes/06-3-isms-measures.html">ISMS・リスク対応・対策・法規</a><div class="sub">ISMS・7要素・セキュリティポリシー・リスクアセスメント/リスク対応・CSIRT/SOC/SIEM・ファイアウォール/DMZ/WAF/IDS/IPS・TLS/IPsec/SPF/DKIM/DMARC・関連法規・科目B セキュリティ</div></td><td><a href="notes/ja/06-3-isms-measures.html" lang="ja">日本語</a></td><td><a href="quiz/2026-12-09.html">闪卡 / 小测</a></td></tr>
+<tr><td rowspan="1">7 算法</td><td><a href="notes/07-data-structure-oop.html">データ構造・ハッシュ・オブジェクト指向・UML</a><div class="sub">配列・リスト・スタック・キュー・木・二分探索木・ヒープ・ハッシュ法・オブジェクト指向・UML</div></td><td><a href="notes/ja/07-data-structure-oop.html" lang="ja">日本語</a></td><td><a href="quiz/2026-12-06.html">闪卡 / 周测</a></td></tr>
+<tr><td rowspan="2">8 系统构成</td><td><a href="notes/08-1-system-structure.html">処理形態・冗長化・仮想化・クラウド</a><div class="sub">処理形態・クライアントサーバ・冗長化・仮想化・探索</div></td><td><a href="notes/ja/08-1-system-structure.html" lang="ja">日本語</a></td><td><a href="quiz/2026-11-30.html">闪卡 / 小测</a></td></tr>
+<tr><td><a href="notes/08-2-reliability.html">RASIS・稼働率・信頼性設計</a><div class="sub">RASIS・MTBF/MTTR・稼働率・信頼性設計・計算量</div></td><td><a href="notes/ja/08-2-reliability.html" lang="ja">日本語</a></td><td><a href="quiz/2026-12-01.html">闪卡 / 小测</a></td></tr>
+<tr><td rowspan="1">9 软件开发</td><td><a href="notes/09-software-development.html">開発モデル・モジュール設計・テスト・構成管理</a><div class="sub">共通フレーム・アジャイル・DFD/E-R 図・モジュール強度と結合度・レビュー・テスト技法・構成管理・EA</div></td><td><a href="notes/ja/09-software-development.html" lang="ja">日本語</a></td><td><a href="app/index.html#ch-9">刷题本</a></td></tr>
+<tr><td rowspan="1">10 项目管理</td><td><a href="notes/10-management.html">工程・見積り・EVM・サービス管理・監査</a><div class="sub">WBS・クリティカルパス・EVM・ファンクションポイント・リスク対応・SLA・インシデント管理・RTO/RPO・システム監査・内部統制</div></td><td><a href="notes/ja/10-management.html" lang="ja">日本語</a></td><td><a href="app/index.html#ch-10">刷题本</a></td></tr>
+<tr><td rowspan="2">11 经营战略</td><td><a href="notes/11-1-strategy.html">経営戦略・マーケティング・技術戦略・クラウド</a><div class="sub">クラウド・PPM・SWOT・4P・BSC/KPI・SCM/CRM・死の谷・キャズム・生成 AI・かんばん方式</div></td><td><a href="notes/ja/11-1-strategy.html" lang="ja">日本語</a></td><td><a href="app/index.html#ch-11">刷题本</a></td></tr>
+<tr><td><a href="notes/11-2-company-law.html">組織・会計・データ分析・法務・標準化</a><div class="sub">組織形態・パレート図・線形計画法・発注方式・損益分岐点・ROE・知的財産権・派遣と請負・取適法・標準化</div></td><td><a href="notes/ja/11-2-company-law.html" lang="ja">日本語</a></td><td><a href="app/index.html#ch-11">刷题本</a></td></tr>
 </table>
 <p class="note">答题记录只保存在你当前使用的浏览器里（localStorage），换电脑或清除浏览数据会丢失。想同步回 Claude 的错题本：在「全部错题记录」页点「导出 Markdown」，把文件内容发给 Claude 即可。换电脑前可「导出 JSON」备份，再到新电脑「导入 JSON」。</p>
 </body></html>

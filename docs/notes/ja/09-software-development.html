@@ -1,0 +1,697 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ソフトウェア開発：開発モデル・モジュール設計・テスト・構成管理</title>
+<link rel="stylesheet" href="../../assets/katex/katex.min.css">
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--muted:#666;--bd:#ccc;--code:#f4f4f4;--acc:#2b6cb0;
+--cds-text-primary:#1a1a1a;--cds-text-secondary:#666;--cds-chart-axis:#777;--cds-chart-grid:#e2e2e2;--cds-chart-categorical-1:#2b6cb0;--cds-chart-categorical-2:#c05621;--cds-chart-categorical-3:#2f855a;--cds-chart-status-critical:#c53030;--cds-chart-status-good:#2f855a;--cds-chart-status-warning:#b7791f;--cds-chart-reference-tint:#f2f4f7}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1b1b;--fg:#eee;--muted:#aaa;--bd:#555;--code:#262626;--acc:#63b3ed;
+--cds-text-primary:#eee;--cds-text-secondary:#aaa;--cds-chart-axis:#999;--cds-chart-grid:#3a3a3a;--cds-chart-categorical-1:#63b3ed;--cds-chart-categorical-2:#f6ad55;--cds-chart-categorical-3:#68d391;--cds-chart-status-critical:#fc8181;--cds-chart-status-good:#68d391;--cds-chart-status-warning:#f6e05e;--cds-chart-reference-tint:#252a31}}
+html{background:var(--bg)}body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans CJK SC",sans-serif;max-width:780px;margin:0 auto;padding:16px;line-height:1.7;color:var(--fg);background:var(--bg)}
+a{color:var(--acc)}h1{font-size:1.5em;line-height:1.35}h2{margin-top:1.8em;border-bottom:1px solid var(--bd);padding-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:10px 0;display:block;overflow-x:auto}td,th{border:1px solid var(--bd);padding:6px 8px;text-align:left;font-size:14px;vertical-align:top}th{background:var(--code)}
+pre{background:var(--code);padding:10px;border-radius:8px;overflow:auto;font-size:13px}code{font-family:ui-monospace,Menlo,Consolas,monospace}
+figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{font-size:12px;color:var(--muted);text-align:center}
+.top{font-size:13px;color:var(--muted)}.math{overflow-x:auto;padding:6px 0}
+figure svg{max-width:620px;margin:0 auto}blockquote{margin:14px 0;padding:2px 14px;border-left:4px solid var(--acc);background:var(--code)}
+code{overflow-wrap:anywhere}
+</style></head><body>
+<p class="top"><a href="../../app/index.html#learn">← 学習の目次</a> · <a href="../09-software-development.html" lang="zh">中文</a></p>
+<h1>ソフトウェア開発：開発モデル・モジュール設計・テスト・構成管理</h1>
+<p>「一つのソフトウェアが、発案から公開、そして引退するまでに何をするのか。品質はどう守るのか」をまとめた解説です。初めて学ぶ人向けに、各節とも「何を解決するためのものか」から始め、試験での問われ方は最後に説明します。カタカナ語には英語の原語を付けています。</p>
+<h2 id="s0">最初に覚えること</h2>
+<ul>
+<li>順番：<strong>企画 → 要件定義 → 開発（設計・コーディング・テスト）→ 運用 → 保守</strong>。</li>
+<li><strong>RFI は情報を求め、RFP は提案と見積りを求める</strong>。RFI が先。</li>
+<li><strong>ウォーターフォールは一度で作り、後戻りしない。アジャイルは短い周期で繰り返し提供する</strong>。</li>
+<li>スクラムの三つの役割：<strong>プロダクトオーナー</strong>（何を作るか）、<strong>スクラムマスター</strong>（うまく進むよう支援）、<strong>開発者</strong>（どう作るか）。</li>
+<li>モジュールは<strong>強度（凝集度）は高く、結合度は低く</strong>。最良は「機能的強度」と「データ結合」。</li>
+<li>V 字：コーディング↔単体、内部設計↔結合、外部設計↔システム、要件定義↔受入。</li>
+<li><strong>ドライバは上位の代役、スタブは下位の代役</strong>。</li>
+<li>ブラックボックスは仕様書を見る、ホワイトボックスはコードを見る。</li>
+</ul>
+<h2 id="s1">1 ソフトウェアの一生：企画から廃棄まで</h2>
+<p><strong>何か</strong>：ソフトウェア作りは家づくりに似ている。まず「なぜ建てるのか」を考え（企画）、「部屋数は、耐震は」と条件を書き出し（要件定義）、図面を引き、建て、検査し（開発）、住み（運用）、雨漏りを直したり増築したりし（保守）、最後に取り壊す（廃棄）。</p>
+<p><strong>何を解決するか</strong>：発注側と開発側で「設計」「テスト」の意味がずれていると、「それはそちらの仕事では」ともめる。そこで共通の用語集として<strong>共通フレーム (common frame)</strong> が作られた。国際規格の <strong>SLCP (software life cycle processes)</strong> が基になっている。そろえるのは作業の名前と中身、役割であって、どの開発手法を使うかは決めていない。</p>
+<figure><svg viewBox="0 0 480 150" role="img" aria-label="企画から保守まで、誰が主導するか"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><rect x="6" y="24" width="80" height="52" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="46" y="46" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">企画</text><text x="46" y="63" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">何を作るか</text><rect x="101" y="24" width="80" height="52" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="141" y="46" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">要件定義</text><text x="141" y="63" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">要求を書く</text><rect x="196" y="24" width="80" height="52" rx="7" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.4"/><text x="236" y="46" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">開発</text><text x="236" y="63" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">設計〜テスト</text><rect x="291" y="24" width="80" height="52" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="331" y="46" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">運用</text><text x="331" y="63" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">日々の利用</text><rect x="386" y="24" width="80" height="52" rx="7" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.4"/><text x="426" y="46" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">保守</text><text x="426" y="63" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">直す・変える</text><path d="M87 50L99 50" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M182 50L194 50" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M277 50L289 50" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M372 50L384 50" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><rect x="110" y="106" width="14" height="14" rx="3" fill="var(--cds-chart-categorical-1)" fill-opacity="0.4" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="130" y="118" text-anchor="start" font-size="12.5" fill="var(--cds-text-primary)">利用企業が主導</text><rect x="270" y="106" width="14" height="14" rx="3" fill="var(--cds-chart-categorical-2)" fill-opacity="0.4" stroke="var(--cds-chart-categorical-2)" stroke-width="1.4"/><text x="290" y="118" text-anchor="start" font-size="12.5" fill="var(--cds-text-primary)">開発会社が主導</text></svg><figcaption>企画から保守まで、誰が主導するか</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>段階</th>
+<th>英語</th>
+<th>すること</th>
+<th>主導</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>企画</td>
+<td>planning</td>
+<td>経営目標から、どんなシステムを作るか決める</td>
+<td>利用企業</td>
+</tr>
+<tr>
+<td>要件定義</td>
+<td>requirements definition</td>
+<td>システムが満たすべきことを書き出す</td>
+<td>利用企業が責任をもち、開発側が協力</td>
+</tr>
+<tr>
+<td>開発</td>
+<td>development</td>
+<td>設計、コーディング、テスト</td>
+<td>開発会社</td>
+</tr>
+<tr>
+<td>運用</td>
+<td>operation</td>
+<td>日々の監視と利用者の支援</td>
+<td>利用企業</td>
+</tr>
+<tr>
+<td>保守</td>
+<td>maintenance</td>
+<td>不具合の修正、環境変化への対応</td>
+<td>開発会社</td>
+</tr>
+</tbody></table>
+<h3>1.1 機能要件と非機能要件</h3>
+<ul>
+<li><strong>機能要件 (functional requirement)</strong>：システムが「何をできるか」。例：部署別に勤怠を検索できる。</li>
+<li><strong>非機能要件 (non-functional requirement)</strong>：「どれくらい良くできるか」。例：3 秒以内に表示、停止は年 1 時間以内、データは暗号化。</li>
+</ul>
+<p>見分け方：その条件を消したとき、画面やボタンが減るなら機能要件。機能は残るが遅く、もろくなるなら非機能要件。</p>
+<h3>1.2 開発会社の選び方：RFI と RFP</h3>
+<p>リフォーム業者を探すのと同じ。まず何社かに「実績や得意分野は」と尋ね、次に間取りと希望を渡して案と見積りを出してもらう。</p>
+<ol>
+<li><strong>RFI (request for information, 情報提供依頼書)</strong>：技術や実績などの<strong>情報</strong>を求める。</li>
+<li><strong>RFP (request for proposal, 提案依頼書)</strong>：要求を示し、<strong>提案と見積り</strong>を求める。</li>
+<li>提案を比べる → 選ぶ → 契約する。公平にするため、評価基準は提案を受け取る<strong>前</strong>に決めておく。</li>
+</ol>
+<p>官公庁の調達では、誰でも参加でき主に価格で決まる<strong>一般競争入札 (open competitive bidding)</strong> がよく使われる。<strong>企画競争 (planning competition)</strong> は提案の中身で選び、<strong>随意契約 (negotiated contract)</strong> は競争なしで相手を決める。</p>
+<h3>1.3 公開と保守</h3>
+<ul>
+<li><strong>受入れテスト (acceptance test)</strong>：利用者が「頼んだとおりか」を自分で確かめる。合格したら<strong>検収 (inspection and acceptance)</strong>、つまり正式に受け取る。支払は普通この後。</li>
+<li><strong>並行運用 (parallel operation)</strong>：新旧のシステムをしばらく同時に動かし、結果を比べる。確実だが人手が掛かる。</li>
+<li>公開後の修正には種類があり、場面を示して選ばせる問題が出る。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>保守の種類</th>
+<th>いつ</th>
+<th>例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>是正保守 (corrective)</td>
+<td>問題が起きた後</td>
+<td>税額の計算ミスを直す</td>
+</tr>
+<tr>
+<td>予防保守 (preventive)</td>
+<td>問題が起きる前</td>
+<td>寿命の近い部品の交換、潜在欠陥の修正</td>
+</tr>
+<tr>
+<td>適応保守 (adaptive)</td>
+<td>環境が変わったとき</td>
+<td>OS の更新、税率の変更</td>
+</tr>
+<tr>
+<td>完全化保守 (perfective)</td>
+<td>誤りはないが、より良くしたいとき</td>
+<td>高速化、保守しやすいコードへの改良</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>消去法：「RFP に記載するもの」を問われたら、「開発会社の技術実績」は相手の回答の中身なので消す。RFP は<strong>発注側</strong>が書くもので、自分の要求と条件が載る。</p>
+</blockquote>
+<h2 id="s2">2 開発モデル：どんなリズムで作るか</h2>
+<p><strong>何を解決するか</strong>：ソフトウェアは目に見えないので、完成品を見て初めて「欲しかったのはこれではない」と気付くことが多い。開発モデルの違いは、「いつ利用者に見せるか」への答えの違い。</p>
+<figure><svg viewBox="0 0 480 330" role="img" aria-label="三つのリズム：一度で最後まで、リスクを見ながら回る、短い周期で届ける"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><text x="10" y="20" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">ウォーターフォール</text><rect x="150" y="8" width="72" height="26" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="186" y="25.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">要件</text><rect x="230" y="28" width="72" height="26" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="266" y="45.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">設計</text><rect x="310" y="48" width="72" height="26" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="346" y="65.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">製造</text><rect x="390" y="68" width="72" height="26" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="426" y="85.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">テスト</text><text x="10" y="40" text-anchor="start" font-size="11.5" fill="var(--cds-text-secondary)">提供は最後に 1 回</text><path d="M10 108H470" fill="none" stroke="var(--cds-chart-axis)" stroke-width="0.8"/><text x="10" y="134" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">スパイラル</text><text x="10" y="154" text-anchor="start" font-size="11.5" fill="var(--cds-text-secondary)">周回ごとにリスクを評価し、広げる</text><path d="M330 168 a10 10 0 0 1 20 0 a20 20 0 0 1 -40 0 a30 30 0 0 1 60 0 a40 40 0 0 1 -80 0 a50 45 0 0 1 100 0" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="2" marker-end="url(#ar)"/><text x="435" y="150" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">リスク評価</text><text x="435" y="205" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">設計・開発</text><path d="M10 226H470" fill="none" stroke="var(--cds-chart-axis)" stroke-width="0.8"/><text x="10" y="250" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">アジャイル</text><text x="10" y="270" text-anchor="start" font-size="11.5" fill="var(--cds-text-secondary)">1〜4 週ごとに提供</text><rect x="160" y="240" width="84" height="42" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="202" y="257" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">反復 1</text><text x="202" y="274" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">計画・実装</text><path d="M202 283V300" fill="none" stroke="var(--cds-chart-categorical-3)" stroke-width="1.6" marker-end="url(#ar)"/><text x="202" y="316" text-anchor="middle" font-size="11" fill="var(--cds-text-primary)">動く成果物</text><rect x="265" y="240" width="84" height="42" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="307" y="257" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">反復 2</text><text x="307" y="274" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">計画・実装</text><path d="M307 283V300" fill="none" stroke="var(--cds-chart-categorical-3)" stroke-width="1.6" marker-end="url(#ar)"/><text x="307" y="316" text-anchor="middle" font-size="11" fill="var(--cds-text-primary)">動く成果物</text><rect x="370" y="240" width="84" height="42" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="412" y="257" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">反復 3</text><text x="412" y="274" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">計画・実装</text><path d="M412 283V300" fill="none" stroke="var(--cds-chart-categorical-3)" stroke-width="1.6" marker-end="url(#ar)"/><text x="412" y="316" text-anchor="middle" font-size="11" fill="var(--cds-text-primary)">動く成果物</text><path d="M245 261L263 261" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M350 261L368 261" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/></svg><figcaption>三つのリズム：一度で最後まで、リスクを見ながら回る、短い周期で届ける</figcaption></figure>
+<ul>
+<li><strong>ウォーターフォールモデル (waterfall model)</strong>：滝のように上から下へ。各工程を終え、審査を通してから次へ進み、原則として戻らない。計画と管理がしやすく、要求が明確な大規模開発に向く。完成品を見るのが最後なので、要求の誤解は高くつく。</li>
+<li><strong>プロトタイピングモデル (prototyping model)</strong>：先に試作品を見せ、「これで合っているか」を確かめてから本格的に作る。安い布で仮縫いする仕立屋のようなもの。</li>
+<li><strong>スパイラルモデル (spiral model)</strong>：システムを部分に分け、それぞれ「設計→開発→評価」を繰り返す。1 周ごとにリスクを評価し、少しずつ広げる。</li>
+<li><strong>段階的モデル (incremental model)</strong>：要求は最初に全て決め、何回かに分けて作り、提供する。</li>
+<li><strong>進展的モデル (evolutionary model)</strong>：要求が固まらないまま一つの版を作り、使ってみて次の版を決める。</li>
+<li><strong>アジャイル (agile)</strong>：1〜4 週間を 1 周期とし、毎回動くものを届けながら調整する。</li>
+</ul>
+<p><strong>段階的と進展的</strong>の違いは一つだけ。要求を最初に決め切るかどうか。</p>
+<h3>2.1 DevOps と自動化</h3>
+<ul>
+<li><strong>DevOps (development + operations)</strong>：開発側は新機能を早く出したい、運用側は安定させたい、と対立しがち。両者が同じ道具と目標で協力し、速く安定して届ける考え方。</li>
+<li><strong>継続的インテグレーション (CI, continuous integration)</strong>：コードを統合するたびに自動でビルドとテストを行い、「合わせたら壊れた」を早く見つける。</li>
+<li><strong>継続的デリバリー (CD, continuous delivery)</strong>：CI に加え、いつでも公開できる状態を保つ。</li>
+<li><strong>MLOps</strong>：DevOps の考え方を機械学習モデルに当てはめ、学習、配備、監視を続ける。</li>
+<li><strong>ローコード／ノーコード (low-code / no-code)</strong>：コードをほとんど、または全く書かず、部品を並べてアプリを作る。</li>
+</ul>
+<blockquote>
+<p>消去法：「要求が明確」「後戻りしない」はウォーターフォール、「試作品」はプロトタイピング、「リスクを評価しながら繰り返す」はスパイラル、「短い期間で反復」はアジャイル。</p>
+</blockquote>
+<h2 id="s3">3 アジャイル：XP とスクラム</h2>
+<p><strong>何か</strong>：アジャイルは価値観でもある。「アジャイルソフトウェア開発宣言」は、プロセスやツールよりも<strong>個人と対話</strong>、包括的なドキュメントよりも<strong>動くソフトウェア</strong>、契約交渉よりも<strong>顧客との協調</strong>、計画に従うことよりも<strong>変化への対応</strong>に価値を置く。「より価値を置く」のであって、「文書や計画は要らない」とは言っていない。</p>
+<h3>3.1 XP (extreme programming)：コードを書く良い習慣</h3>
+<ul>
+<li><strong>ペアプログラミング (pair programming)</strong>：2 人で 1 台を使い、1 人が書き（ドライバ, driver）、もう 1 人が見て導く（ナビゲータ, navigator）。定期的に交代する。3 人以上なら<strong>モブプログラミング (mob programming)</strong>。</li>
+<li><strong>テスト駆動開発 (TDD, test-driven development)</strong>：先にテストを書く → 通る最小限のコードを書く → 整理する、を繰り返す。</li>
+<li><strong>リファクタリング (refactoring)</strong>：外から見た動作を変えずに、中のコードを整える。</li>
+<li><strong>YAGNI (you aren&#39;t gonna need it)</strong>：今要らない機能は先に作らない。</li>
+<li><strong>継続的インテグレーション</strong>、<strong>コードの共同所有 (collective ownership)</strong>：誰でもどのコードでも直せる。</li>
+</ul>
+<h3>3.2 スクラム (Scrum)：チームの回し方</h3>
+<p><strong>例え</strong>：数人で小さな店を開いたとする。店長は「やりたいこと」の一覧を作り、価値の高いものを上に置く。2 週間ごとに幾つか選んで作り、客に試してもらい、最後にやり方を話し合う。</p>
+<figure><svg viewBox="0 0 480 210" role="img" aria-label="スクラムの 1 周：一覧 → スプリント → 成果 → 振り返り"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><rect x="6" y="70" width="112" height="62" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="62" y="88.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">プロダクト</text><text x="62" y="105.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">バックログ</text><text x="62" y="122.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">価値の高い順</text><path d="M119 101L137 101" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><rect x="139" y="70" width="100" height="62" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="189" y="88.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">スプリント</text><text x="189" y="105.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">バックログ</text><text x="189" y="122.5" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">今回作る分</text><path d="M240 101L262 101" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><circle cx="312" cy="101" r="46" fill="var(--cds-chart-categorical-2)" fill-opacity=".13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.5"/><text x="312" y="98" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">スプリント</text><text x="312" y="115" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">1〜4 週</text><path d="M282 58C284 28 340 28 344 54" fill="none" stroke="var(--cds-chart-categorical-2)" stroke-width="1.6" marker-end="url(#ar)"/><text x="312" y="20" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">毎日 15 分の共有</text><path d="M359 101L381 101" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><rect x="383" y="70" width="92" height="62" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="429" y="97" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">インクリメント</text><text x="429" y="114" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">動く成果物</text><path d="M429 133V172H62V134" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><text x="245" y="192" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">レビュー（成果）→ レトロスペクティブ（進め方）→ 次の周回</text></svg><figcaption>スクラムの 1 周：一覧 → スプリント → 成果 → 振り返り</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>役割</th>
+<th>責任</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>プロダクトオーナー (product owner)</td>
+<td>何をどの順に作るかを決め、製品の価値を最大にする。一覧を管理する</td>
+</tr>
+<tr>
+<td>スクラムマスター (scrum master)</td>
+<td>スクラムが正しく回るようにし、障害を取り除く。命令する管理者<strong>ではない</strong></td>
+</tr>
+<tr>
+<td>開発者 (developers)</td>
+<td>どう作るかを決め、動く成果物にする</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>イベント</th>
+<th>いつ</th>
+<th>すること</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>スプリントプランニング (sprint planning)</td>
+<td>スプリントの最初</td>
+<td>今回作るものを選び、スプリントバックログ (sprint backlog) にする</td>
+</tr>
+<tr>
+<td>デイリースクラム (daily scrum)</td>
+<td>毎日 15 分</td>
+<td>進み具合と障害を確認する</td>
+</tr>
+<tr>
+<td>スプリントレビュー (sprint review)</td>
+<td>終わり頃</td>
+<td><strong>成果</strong>を関係者に見せ、意見をもらう</td>
+</tr>
+<tr>
+<td>スプリントレトロスペクティブ (sprint retrospective)</td>
+<td>最後</td>
+<td><strong>進め方</strong>を振り返り、改善を決める</td>
+</tr>
+</tbody></table>
+<p>振り返りでは <strong>KPT</strong> がよく使われる：Keep（続ける）、Problem（問題）、Try（次に試す）。</p>
+<blockquote>
+<p>消去法：レビューは「もの」、レトロスペクティブは「やり方」。「スクラムマスターが作業を割り当てる」は誤り。作業は開発者が自分で引き受ける。</p>
+</blockquote>
+<h2 id="s4">4 要求を図にする：DFD、E-R 図、UML</h2>
+<p><strong>何を解決するか</strong>：「顧客が注文したら倉庫が発送する」という文は、読む人によって受け取り方が違う。図にすればはっきりする。図はそれぞれ一つの問いに答えるもので、試験では「どの図がどの問いに答えるか」が問われる。</p>
+<figure><svg viewBox="0 0 480 300" role="img" aria-label="同じ通販サイト：DFD はデータの流れ、E-R 図はデータどうしの関係"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><text x="10" y="18" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">DFD</text><rect x="10" y="50" width="84" height="40" rx="0" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1.4"/><text x="52" y="74.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">顧客</text><path d="M95 70L163 70" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><text x="129" y="62" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">注文</text><circle cx="200" cy="70" r="36" fill="var(--cds-chart-categorical-1)" fill-opacity=".13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"/><text x="200" y="74.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">注文受付</text><path d="M237 70L313 70" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><text x="275" y="62" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">出荷指示</text><circle cx="350" cy="70" r="36" fill="var(--cds-chart-categorical-1)" fill-opacity=".13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.5"/><text x="350" y="74.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">出荷処理</text><path d="M387 70L470 70" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><text x="430" y="62" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">商品</text><path d="M200 107L200 134" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M150 136H250M150 158H250" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6"/><text x="200" y="152" text-anchor="middle" font-size="11.5" fill="var(--cds-text-primary)">注文ファイル</text><text x="275" y="152" text-anchor="start" font-size="11.5" fill="var(--cds-text-secondary)">2 本の横線 = 保存されたデータ</text><path d="M10 178H470" fill="none" stroke="var(--cds-chart-axis)" stroke-width="0.8"/><text x="10" y="202" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">E-R 図</text><rect x="10" y="222" width="100" height="40" rx="0" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="60" y="246.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">顧客</text><rect x="190" y="222" width="100" height="40" rx="0" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="240" y="246.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">注文</text><rect x="370" y="222" width="100" height="40" rx="0" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="420" y="246.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">商品</text><path d="M110 242H190M290 242H370" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6"/><text x="120" y="235" text-anchor="middle" font-size="12.5" fill="var(--cds-text-primary)">1</text><text x="180" y="235" text-anchor="middle" font-size="12.5" fill="var(--cds-text-primary)">多</text><text x="300" y="235" text-anchor="middle" font-size="12.5" fill="var(--cds-text-primary)">多</text><text x="360" y="235" text-anchor="middle" font-size="12.5" fill="var(--cds-text-primary)">多</text><text x="240" y="286" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">顧客 1 人に注文は複数。注文と商品は互いに複数</text></svg><figcaption>同じ通販サイト：DFD はデータの流れ、E-R 図はデータどうしの関係</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>図</th>
+<th>答える問い</th>
+<th>見分け方</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DFD (data flow diagram)</td>
+<td>データはどこから来て、何の処理を経て、どこへ行くか</td>
+<td>円 = 処理、矢印 = データの流れ、2 本線 = ファイル、四角 = 外部の人やシステム</td>
+</tr>
+<tr>
+<td>E-R 図 (entity-relationship diagram)</td>
+<td>どんな「もの」があり、何対何か</td>
+<td>実体と関連</td>
+</tr>
+<tr>
+<td>状態遷移図 (state transition diagram)</td>
+<td>何が起きると、どの状態からどの状態へ移るか</td>
+<td>円が状態、矢印が出来事</td>
+</tr>
+<tr>
+<td>決定表 (decision table)</td>
+<td>どの条件の組合せで何をするか</td>
+<td>上が条件、下が動作の表</td>
+</tr>
+<tr>
+<td>ユースケース図 (use case diagram)</td>
+<td>誰がシステムで何をできるか</td>
+<td>人の絵と楕円</td>
+</tr>
+<tr>
+<td>シーケンス図 (sequence diagram)</td>
+<td>オブジェクトが時間順にどうやり取りするか</td>
+<td>縦線が時間</td>
+</tr>
+</tbody></table>
+<p>DFD は<strong>時間の順序や条件分岐を表さない</strong>。それは流れ図の役割で、よく引っ掛けに使われる。</p>
+<p>E-R 図の「1 対多」：一つの部門には社員が何人もいて、社員は一つの部門に属するなら、部門 1 対 社員 多。IPA の問題で矢印を使う場合、<strong>矢印の先は「多」の側</strong>（部門 → 社員）。UML なら両端に <code>1</code> と <code>0..*</code> を書く。</p>
+<blockquote>
+<p>消去法：DFD を問われたら、「処理の順序」「時間」「条件分岐」を含む選択肢をまず消す。</p>
+</blockquote>
+<h2 id="s5">5 画面と構造の設計</h2>
+<h3>5.1 GUI 部品 (graphical user interface)</h3>
+<figure><svg viewBox="0 0 480 190" role="img" aria-label="四つの選択部品。違いは「幾つ選べるか」と「自分で入力できるか」"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><text x="120" y="20" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">ラジオボタン</text><circle cx="60" cy="42" r="7" fill="none" fill-opacity=".13" stroke="var(--cds-chart-axis)" stroke-width="1.5"/><circle cx="60" cy="42" r="3.5" fill="var(--cds-chart-categorical-1)"/><text x="76" y="46" text-anchor="start" font-size="12.5" fill="var(--cds-text-primary)">現金</text><circle cx="140" cy="42" r="7" fill="none" fill-opacity=".13" stroke="var(--cds-chart-axis)" stroke-width="1.5"/><text x="156" y="46" text-anchor="start" font-size="12.5" fill="var(--cds-text-primary)">カード</text><text x="120" y="74" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">一つだけ選ぶ</text><text x="360" y="20" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">チェックボックス</text><rect x="285" y="35" width="14" height="14" rx="2" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1.4"/><path d="M288 42l4 4l6 -9" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="2.2"/><text x="305" y="46" text-anchor="start" font-size="12.5" fill="var(--cds-text-primary)">音楽</text><rect x="350" y="35" width="14" height="14" rx="2" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1.4"/><path d="M353 42l4 4l6 -9" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="2.2"/><text x="370" y="46" text-anchor="start" font-size="12.5" fill="var(--cds-text-primary)">旅行</text><rect x="412" y="35" width="14" height="14" rx="2" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1.4"/><text x="432" y="46" text-anchor="start" font-size="12.5" fill="var(--cds-text-primary)">料理</text><text x="360" y="74" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">複数選べる</text><text x="120" y="112" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">プルダウンメニュー</text><rect x="50" y="124" width="140" height="28" rx="4" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1.4"/><text x="62" y="143" text-anchor="start" font-size="12.5" fill="var(--cds-text-primary)">東京都</text><path d="M170 134h12l-6 8z" fill="var(--cds-chart-categorical-1)" fill-opacity="1" stroke="none" stroke-width="1.6"/><text x="120" y="174" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">開いて一つ選ぶ</text><text x="360" y="112" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">コンボボックス</text><rect x="290" y="124" width="140" height="28" rx="4" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1.4"/><text x="302" y="143" text-anchor="start" font-size="12.5" fill="var(--cds-chart-categorical-1)">自分で入力|</text><path d="M410 134h12l-6 8z" fill="var(--cds-chart-categorical-1)" fill-opacity="1" stroke="none" stroke-width="1.6"/><text x="360" y="174" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">選択も入力もできる</text></svg><figcaption>四つの選択部品。違いは「幾つ選べるか」と「自分で入力できるか」</figcaption></figure>
+<ul>
+<li><strong>ラジオボタン (radio button)</strong>：幾つかの中から一つだけ（性別、支払方法）。</li>
+<li><strong>チェックボックス (check box)</strong>：複数選べ、選ばなくてもよい（趣味）。</li>
+<li><strong>プルダウンメニュー (pull-down menu)</strong>：開くと一覧が出て一つ選ぶ。場所を取らない。</li>
+<li><strong>コンボボックス (combo box)</strong>：一覧から選べ、自分でも入力できる。</li>
+</ul>
+<p>これに対し、<strong>CUI (character user interface)</strong> は文字のコマンドだけで操作する画面。</p>
+<h3>5.2 よく出る構造</h3>
+<ul>
+<li><strong>MVC (model-view-controller)</strong>：プログラムをモデル（データと業務ルール）、ビュー（表示）、コントローラ（操作を受けて指示）に分ける。レストランなら厨房、盛り付け、ホール係。画面を変えても業務ロジックに触れずに済む。</li>
+<li><strong>デザインパターン (design pattern)</strong>：先人が見つけた、繰り返し使える設計の型に名前を付けたもの。</li>
+<li><strong>ドメイン駆動設計 (DDD, domain-driven design)</strong>：業務の専門家が使う言葉で設計し、コードと業務を一致させる。</li>
+<li><strong>マイクロサービス (microservices)</strong>：大きなシステムを独立した小さなサービスに分け、個別に開発、配備し、API でつなぐ。</li>
+<li><strong>マッシュアップ (mashup)</strong>：既存の Web サービスを組み合わせて新しいサービスを作る。店のページに地図を埋め込むなど。</li>
+</ul>
+<blockquote>
+<p>消去法：「どちらか一方だけを選ばせる」ならチェックボックスはあり得ない。「一覧にない値も入力できる」のはコンボボックスだけ。</p>
+</blockquote>
+<h2 id="s6">6 モジュールの分け方：強度と結合度</h2>
+<p><strong>何か</strong>：<strong>モジュール (module)</strong> はプログラムの部品。良い分け方かどうかは二点で見る。中身が一つの仕事に絞られているか（<strong>強度 / 凝集度, cohesion</strong>）、部品どうしのつながりが少ないか（<strong>結合度, coupling</strong>）。</p>
+<p><strong>例え</strong>：良い引き出しは同じ種類の物だけが入り（強度が高い）、一つ開けても隣は動かない（結合度が低い）。悪い引き出しには、はさみと薬と領収書が混ざっている。</p>
+<p><strong>何を解決するか</strong>：一か所直すと三か所壊れる、という事態を防ぐ。独立性が高いほど、変更の影響が狭い。</p>
+<figure><svg viewBox="0 0 480 320" role="img" aria-label="左は弱い順、右は強い順。どちらも下ほど良い"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><text x="115" y="20" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">モジュール強度</text><text x="360" y="20" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">モジュール結合度</text><text x="115" y="40" text-anchor="middle" font-size="12.5" fill="var(--cds-chart-status-critical)">弱い（悪い）</text><text x="360" y="40" text-anchor="middle" font-size="12.5" fill="var(--cds-chart-status-critical)">強い（悪い）</text><rect x="10" y="50" width="212" height="28" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="22" y="69" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">暗合的</text><text x="212" y="69" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">たまたま一緒</text><rect x="10" y="84" width="212" height="28" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="22" y="103" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">論理的</text><text x="212" y="103" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">似た機能の寄せ集め</text><rect x="10" y="118" width="212" height="28" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="22" y="137" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">時間的</text><text x="212" y="137" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">同じ時期に実行</text><rect x="10" y="152" width="212" height="28" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="22" y="171" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">手順的</text><text x="212" y="171" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">順番に実行</text><rect x="10" y="186" width="212" height="28" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="22" y="205" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">連絡的</text><text x="212" y="205" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">データも共用</text><rect x="10" y="220" width="212" height="28" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="22" y="239" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">情報的</text><text x="212" y="239" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">同じデータを扱う</text><rect x="10" y="254" width="212" height="28" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="2.2"/><text x="22" y="273" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">機能的</text><text x="212" y="273" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">機能は一つ</text><rect x="254" y="50" width="216" height="32" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="266" y="71" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">内容</text><text x="460" y="71" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">相手の内部を直接操作</text><rect x="254" y="90" width="216" height="32" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="266" y="111" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">共通</text><text x="460" y="111" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">共通領域を共用</text><rect x="254" y="130" width="216" height="32" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="266" y="151" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">外部</text><text x="460" y="151" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">外部変数を共用</text><rect x="254" y="170" width="216" height="32" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="266" y="191" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">制御</text><text x="460" y="191" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">制御情報を渡す</text><rect x="254" y="210" width="216" height="32" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="266" y="231" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">スタンプ</text><text x="460" y="231" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">構造体ごと渡す</text><rect x="254" y="250" width="216" height="32" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="2.2"/><text x="266" y="271" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">データ</text><text x="460" y="271" text-anchor="end" font-size="11.5" fill="var(--cds-text-secondary)">必要なデータだけ</text><text x="115" y="308" text-anchor="middle" font-size="12.5" fill="var(--cds-chart-categorical-3)">強い（良い）</text><text x="360" y="308" text-anchor="middle" font-size="12.5" fill="var(--cds-chart-categorical-3)">弱い（良い）</text></svg><figcaption>左は弱い順、右は強い順。どちらも下ほど良い</figcaption></figure>
+<p>結合度を悪い順に。キーワードで覚える。</p>
+<ul>
+<li><strong>内容結合 (content)</strong>：相手の内部を直接見たり変えたりする。最悪。</li>
+<li><strong>共通結合 (common)</strong>：共通のデータ領域を使い合う。</li>
+<li><strong>外部結合 (external)</strong>：外部宣言した個々の変数を使い合う。</li>
+<li><strong>制御結合 (control)</strong>：制御フラグを渡し、相手の処理を切り替える。</li>
+<li><strong>スタンプ結合 (stamp)</strong>：構造体を丸ごと渡し、相手は一部しか使わない。</li>
+<li><strong>データ結合 (data)</strong>：必要なデータ項目だけを渡す。最良。</li>
+</ul>
+<p>強度は<strong>暗合的 (coincidental)</strong>（たまたま一緒）が最低、<strong>機能的 (functional)</strong>（一つの機能だけ）が最高。途中の<strong>時間的 (temporal)</strong> もよく出る。初期設定のように「同じ時期に実行する」という理由でまとめたもの。</p>
+<blockquote>
+<p>消去法：「大域変数」「共有」があれば最良ではない。「制御フラグを渡す」は制御結合、「初期設定をまとめた」は時間的強度。</p>
+</blockquote>
+<h2 id="s7">7 レビュー：進む前に見直す</h2>
+<p><strong>何を解決するか</strong>：誤りは遅く見つかるほど直すのが高くつく。設計書の 1 行なら 1 分で直るが、コードを書いた後では何十ものファイルに及ぶ。だから工程ごとに人の目を通す。</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>特徴</th>
+<th>キーワード</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ウォークスルー (walkthrough)</td>
+<td><strong>作成者自身</strong>が説明し、同僚が意見を言う。比較的気軽</td>
+<td>作成者が主体</td>
+</tr>
+<tr>
+<td>インスペクション (inspection)</td>
+<td><strong>モデレータ (moderator)</strong> が進行し、役割を決めてチェックリストを使う。最も公式</td>
+<td>役割、チェックリスト</td>
+</tr>
+<tr>
+<td>ラウンドロビン (round robin)</td>
+<td>参加者が<strong>順番に</strong>責任者になる</td>
+<td>持ち回り</td>
+</tr>
+<tr>
+<td>ピアレビュー (peer review)</td>
+<td>同じ立場の人が見合う。総称</td>
+<td>同僚</td>
+</tr>
+</tbody></table>
+<p>実行せずにコードを調べることを<strong>静的解析 (static analysis)</strong> といい、命名、未使用の変数、複雑さなどをツールで調べられる。<strong>サイクロマティック複雑度 (cyclomatic complexity)</strong> は分岐の多さを示し、<strong>分岐の数 + 1</strong>。分岐なしなら 1、if が二つなら 3。大きいほど通る道が多く、テストも保守も難しい。</p>
+<blockquote>
+<p>消去法：モデレータが出たらインスペクション、「作成者が説明」ならウォークスルー。</p>
+</blockquote>
+<h2 id="s8">8 テスト</h2>
+<h3>8.1 V 字モデル：設計ごとに対応するテストがある</h3>
+<figure><svg viewBox="0 0 480 250" role="img" aria-label="左で分割、右で組み立て、同じ高さどうしで確かめる"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><rect x="10" y="14" width="104" height="34" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="62" y="35.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">要件定義</text><rect x="366" y="14" width="104" height="34" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="418" y="35.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">受入テスト</text><path d="M116 31H362" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M62 49L95 68" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M388 69L416 50" fill="none" stroke="var(--cds-chart-categorical-3)" stroke-width="1.6" marker-end="url(#ar)"/><rect x="50" y="70" width="104" height="34" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="102" y="91.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">外部設計</text><rect x="326" y="70" width="104" height="34" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="378" y="91.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">システムテスト</text><path d="M156 87H322" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M102 105L135 124" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M348 125L376 106" fill="none" stroke="var(--cds-chart-categorical-3)" stroke-width="1.6" marker-end="url(#ar)"/><rect x="90" y="126" width="104" height="34" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="142" y="147.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">内部設計</text><rect x="286" y="126" width="104" height="34" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="338" y="147.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">結合テスト</text><path d="M196 143H282" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M142 161L175 180" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M308 181L336 162" fill="none" stroke="var(--cds-chart-categorical-3)" stroke-width="1.6" marker-end="url(#ar)"/><rect x="130" y="182" width="100" height="34" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="180" y="203.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--cds-text-primary)">コーディング</text><rect x="250" y="182" width="100" height="34" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="300" y="203.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">単体テスト</text><text x="240" y="24" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">要求どおりか確認</text><text x="240" y="242" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">左で分割し、右で組み立てる</text></svg><figcaption>左で分割、右で組み立て、同じ高さどうしで確かめる</figcaption></figure>
+<p>左は要求からコードまで分割し、右は部品から全体へ組み立てる。<strong>同じ高さ</strong>どうしが対応する。内部設計は「部品の連携」を決めるので、結合テストで確かめる。早い段階の誤りほど遅く見つかる。だからレビューが要る。</p>
+<h3>8.2 ブラックボックス：仕様書だけを見る</h3>
+<p><strong>ブラックボックステスト (black box test)</strong> はコードを見ず、入力と出力が仕様どおりかを確かめる。自動販売機を、分解せずにお金を入れてボタンを押して試すようなもの。</p>
+<ul>
+<li><strong>同値分割 (equivalence partitioning)</strong>：結果が同じになる値をまとめ、各組から代表を一つ選ぶ。</li>
+<li><strong>限界値分析 (boundary value analysis)</strong>：境界の両側を選ぶ。「18〜64 歳が有効」なら 17、18、64、65。<code>≥</code> と <code>&gt;</code> の書き間違いは境界で起きる。</li>
+<li><strong>原因結果グラフ (cause-effect graph)</strong>：条件と結果の関係を図にし、決定表に直して組合せを見つける。</li>
+</ul>
+<h3>8.3 ホワイトボックス：コードを見ながら</h3>
+<p><strong>ホワイトボックステスト (white box test)</strong> はコードを見て、通るべき道を通ったかを確かめる。問われるのは「どこまで網羅するか」。<code>if (A and B) 処理X</code> で考える。</p>
+<figure><svg viewBox="0 0 480 214" role="img" aria-label="同じ if でも、基準によって必要なテストデータが違う"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><text x="12" y="20" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">基準</text><text x="150" y="20" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">テストデータ（A と B）</text><text x="330" y="20" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">判定全体の結果</text><rect x="4" y="32" width="472" height="36" rx="7" fill="none" fill-opacity="0.08" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="14" y="55" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">命令網羅</text><text x="150" y="55" text-anchor="start" font-size="12.5" fill="var(--cds-text-primary)">真真</text><text x="330" y="55" text-anchor="start" font-size="12.5" fill="var(--cds-text-primary)">実行</text><rect x="4" y="76" width="472" height="36" rx="7" fill="none" fill-opacity="0.08" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="14" y="99" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">判定条件網羅</text><text x="150" y="99" text-anchor="start" font-size="12.5" fill="var(--cds-text-primary)">真真・偽真</text><text x="330" y="99" text-anchor="start" font-size="12.5" fill="var(--cds-text-primary)">真と偽の両方</text><rect x="4" y="120" width="472" height="36" rx="7" fill="var(--cds-chart-status-critical)" fill-opacity="0.08" stroke="var(--cds-chart-status-critical)" stroke-width="1"/><text x="14" y="143" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">条件網羅</text><text x="150" y="143" text-anchor="start" font-size="12.5" fill="var(--cds-text-primary)">真偽・偽真</text><text x="330" y="143" text-anchor="start" font-size="12.5" fill="var(--cds-chart-status-critical)">全て偽。X は未実行</text><rect x="4" y="164" width="472" height="36" rx="7" fill="none" fill-opacity="0.08" stroke="var(--cds-chart-axis)" stroke-width="1"/><text x="14" y="187" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">複数条件網羅</text><text x="150" y="187" text-anchor="start" font-size="12.5" fill="var(--cds-text-primary)">真真・真偽・偽真・偽偽</text><text x="330" y="187" text-anchor="start" font-size="12.5" fill="var(--cds-text-primary)">全ての組合せ</text></svg><figcaption>同じ if でも、基準によって必要なテストデータが違う</figcaption></figure>
+<ul>
+<li><strong>命令網羅 (statement coverage)</strong>：全ての命令を 1 回は実行する。A も B も真にすれば処理 X を通るので、1 組で足りる。</li>
+<li><strong>判定条件網羅 / 分岐網羅 (decision / branch coverage)</strong>：判定全体が真と偽の両方になる。「真真」と「偽真」の 2 組。</li>
+<li><strong>条件網羅 (condition coverage)</strong>：<strong>個々の条件</strong>が真と偽の両方になる。「真偽」と「偽真」で満たせる。ただしこの 2 組では判定全体は<strong>どちらも偽</strong>で、処理 X は一度も実行されない。</li>
+<li><strong>複数条件網羅 (multiple condition coverage)</strong>：全ての組合せ。条件が二つなら 4 組。最も厳しい。</li>
+</ul>
+<p>つまり条件網羅を満たしても分岐網羅を満たすとは限らない。見ている対象が違うからだ。ほかを確実に含むのは複数条件網羅だけ。</p>
+<h3>8.4 代役：ドライバとスタブ</h3>
+<p>組み合わせてテストしたいのに、まだできていないモジュールがある。そこで代役を使う。</p>
+<figure><svg viewBox="0 0 480 190" role="img" aria-label="下から試すと上司が、上から試すと部下が足りない"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><text x="120" y="18" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">ボトムアップ</text><rect x="60" y="32" width="120" height="36" rx="7" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.4" stroke-dasharray="5 4"/><text x="120" y="54.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">ドライバ</text><path d="M120 69L120 98" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><text x="130" y="88" text-anchor="start" font-size="11.5" fill="var(--cds-text-primary)">呼出し</text><rect x="60" y="100" width="120" height="36" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="120" y="122.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">テスト対象</text><text x="120" y="162" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">仮の上位が呼び出す</text><path d="M240 10V180" fill="none" stroke="var(--cds-chart-axis)" stroke-width="0.8"/><text x="360" y="18" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">トップダウン</text><rect x="300" y="32" width="120" height="36" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="360" y="54.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">テスト対象</text><path d="M360 69L360 98" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><text x="370" y="88" text-anchor="start" font-size="11.5" fill="var(--cds-text-primary)">呼出し</text><rect x="300" y="100" width="120" height="36" rx="7" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.4" stroke-dasharray="5 4"/><text x="360" y="122.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--cds-text-primary)">スタブ</text><text x="360" y="162" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">仮の下位が固定値を返す</text></svg><figcaption>下から試すと上司が、上から試すと部下が足りない</figcaption></figure>
+<ul>
+<li><strong>ボトムアップテスト (bottom-up test)</strong>：下位から試す。「呼び出す側」が足りないので、<strong>テストドライバ (driver)</strong> が上位の代わりをする。</li>
+<li><strong>トップダウンテスト (top-down test)</strong>：上位から試す。「呼び出される側」が足りないので、<strong>スタブ (stub)</strong> が下位の代わりに決まった値を返す。重要な上位を先に試せる。</li>
+</ul>
+<h3>8.5 そのほかのテスト</h3>
+<ul>
+<li><strong>回帰テスト / リグレッションテスト (regression test)</strong>：修正した後、元から正しかった部分が壊れていないか確かめる。</li>
+<li><strong>性能テスト / 負荷テスト (performance / load test)</strong>：速さは十分か、負荷を掛けても耐えるか。</li>
+<li><strong>ファジング (fuzzing)</strong>：問題を起こしそうなデータを大量に入れ、脆弱性を探す。</li>
+<li><strong>探索的テスト (exploratory test)</strong>：事前に手順を決めず、結果を見ながら次に試すことを考える。</li>
+<li><strong>検証 (verification)</strong> は「仕様どおり正しく作ったか」、<strong>妥当性確認 (validation)</strong> は「利用者が本当に必要とするものか」。</li>
+</ul>
+<h3>8.6 もう十分か：信頼度成長曲線とエラー埋込法</h3>
+<figure><svg viewBox="0 0 480 210" role="img" aria-label="見つかったバグの累積：緩やか → 急増 → 平ら"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><path d="M50 180H450" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M50 180V20" fill="none" stroke="var(--cds-chart-axis)" stroke-width="1.6" marker-end="url(#ar)"/><path d="M50 178C150 176 160 130 220 85C270 48 320 38 440 36" fill="none" stroke="var(--cds-chart-categorical-1)" stroke-width="2.6"/><path d="M50 178L330 30" fill="none" stroke="var(--cds-chart-status-critical)" stroke-width="1.6" stroke-dasharray="5 4"/><text x="450" y="200" text-anchor="end" font-size="11.5" fill="var(--cds-text-primary)">テスト時間</text><text x="58" y="18" text-anchor="start" font-size="11.5" fill="var(--cds-text-primary)">累積バグ数</text><text x="120" y="196" text-anchor="middle" font-size="12.5" fill="var(--cds-text-primary)">緩やか</text><text x="165" y="95" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">急増</text><text x="400" y="58" text-anchor="middle" font-size="12.5" fill="var(--cds-chart-categorical-1)">平らになる：終わりが近い</text><text x="338" y="24" text-anchor="start" font-size="11.5" fill="var(--cds-chart-status-critical)">増え続ける：公開不可</text></svg><figcaption>見つかったバグの累積：緩やか → 急増 → 平ら</figcaption></figure>
+<p><strong>信頼度成長曲線 (reliability growth curve)</strong> は横軸がテスト時間、縦軸が見つかったバグの累積で、普通は S 字形（<strong>ゴンペルツ曲線, Gompertz curve</strong>）になる。最初は慣れずに緩やか、途中で急増し、最後は平らになる。平らなら残りは少ない。最後まで直線的に増えているなら、公開はまだ早い。</p>
+<p><strong>エラー埋込法 (error seeding)</strong>：池の魚の数を知りたいとき、印を付けた魚を 100 匹放し、網に入った割合から推定する。テストでも、わざと既知のエラーを埋め込む。</p>
+<div class="math"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>元からのバグの総数</mtext><mo>=</mo><mfrac><mrow><mtext>埋め込んだ数</mtext><mo>×</mo><mtext>見つけた元からのバグ数</mtext></mrow><mtext>見つけた埋込みバグ数</mtext></mfrac></mrow><annotation encoding="application/x-tex">\text{元からのバグの総数} = \frac{\text{埋め込んだ数} \times  \text{見つけた元からのバグ数}}{\text{見つけた埋込みバグ数}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">元からのバグの総数</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0463em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">見つけた埋込みバグ数</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">埋め込んだ数</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord text"><span class="mord cjk_fallback">見つけた元からのバグ数</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></div>
+<p>例：20 個埋めて 16 個見つけ、同時に元からのバグを 40 個見つけた。総数は 20 × 40 ÷ 16 = 50 個と推定でき、残りは 50 − 40 = <strong>10 個</strong>。「残り」を問われたら引き算を忘れない。</p>
+<blockquote>
+<p>消去法：「内部構造に着目」はホワイトボックス、「仕様に着目」はブラックボックス。まずこれで二つ消し、それから細かく読む。</p>
+</blockquote>
+<h2 id="s9">9 品質の物差しと再利用</h2>
+<p><strong>JIS X 25010</strong> はソフトウェアの品質を幾つかの面に分ける（試験でよく使われる 2013 年版は八つ）。場面から選ばせる問題が出る。</p>
+<table>
+<thead>
+<tr>
+<th>特性</th>
+<th>一言で</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>機能適合性 (functional suitability)</td>
+<td>必要な機能が正しくあるか</td>
+</tr>
+<tr>
+<td>性能効率性 (performance efficiency)</td>
+<td>速いか、資源を使い過ぎないか</td>
+</tr>
+<tr>
+<td>互換性 (compatibility)</td>
+<td>ほかのシステムと共存し、情報を交換できるか</td>
+</tr>
+<tr>
+<td>使用性 (usability)</td>
+<td>学びやすく、使いやすいか</td>
+</tr>
+<tr>
+<td>信頼性 (reliability)</td>
+<td>安定して動き、壊れても回復できるか</td>
+</tr>
+<tr>
+<td>セキュリティ (security)</td>
+<td>データを守れるか</td>
+</tr>
+<tr>
+<td>保守性 (maintainability)</td>
+<td>直しやすく、テストしやすいか</td>
+</tr>
+<tr>
+<td>移植性 (portability)</td>
+<td>別の環境に移せるか</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>CMMI (capability maturity model integration)</strong>：開発組織の成熟度を 1〜5 で表す。1 は個人頼み、2 はプロジェクト単位で管理、3 は全社の標準がある、4 は数値で管理、5 は改善し続ける。</li>
+<li><strong>リバースエンジニアリング (reverse engineering)</strong>：既存のプログラムから設計を導き出す。逆の向きが<strong>フォワードエンジニアリング (forward engineering)</strong>、導き出した後に作り直すのが<strong>リエンジニアリング (reengineering)</strong>。</li>
+<li><strong>リファクタリング</strong>との違い：リバースは「読み解く」、リファクタリングは「整える」。</li>
+</ul>
+<blockquote>
+<p>消去法：「別の OS に移す」は移植性、「ほかのシステムと一緒に動く」は互換性。この二つがいちばん紛らわしい。</p>
+</blockquote>
+<h2 id="s10">10 構成管理と権利</h2>
+<h3>10.1 構成管理：最新版はどれか</h3>
+<p><strong>何を解決するか</strong>：<code>設計書_最終版_本当に最終_v3.docx</code>。<strong>構成管理 (configuration management)</strong> は「何で構成され、それぞれどの版で、誰が何を変えたか」を管理すること。</p>
+<ul>
+<li><strong>リポジトリ (repository)</strong>：コードや資料をまとめて保存し、変更の履歴を残す場所。GitHub のリポジトリがその例。</li>
+<li><strong>変更管理 (change management)</strong>：変える前に申請し、影響を評価し、承認する。</li>
+<li><strong>SBOM (software bill of materials, ソフトウェア部品表)</strong>：使っている OSS とその版などの一覧。食品の原材料表示のようなもので、部品に脆弱性が見つかったとき、影響があるかすぐ分かる。</li>
+<li><strong>ステージング環境 (staging environment)</strong>：本番とほぼ同じリハーサル用の環境。公開前の最終確認に使う。</li>
+</ul>
+<h3>10.2 開発に関わる権利</h3>
+<ul>
+<li><strong>職務著作 (work made for hire)</strong>：社員が仕事で作ったプログラムは、別の定めがなければ<strong>会社</strong>が著作者。</li>
+<li>外部に開発を委託した場合、別の定めがなければ<strong>作った側（受託者）</strong>に帰属する。欲しいなら契約で譲渡を定める。</li>
+<li>特許は他人に使わせることができる。<strong>専用実施権 (exclusive license)</strong> は 1 者だけに与え、権利者自身も使えなくなる。<strong>通常実施権 (non-exclusive license)</strong> は何者にも与えられる。</li>
+<li><strong>DRM (digital rights management)</strong>：デジタルコンテンツの無断複製などを制限する技術の総称。<strong>アクティベーション (activation)</strong> はネットで認証してから使えるようにする仕組み。</li>
+</ul>
+<blockquote>
+<p>消去法：著作権の帰属は「誰が作ったか」で考える。社員なら会社、外注なら外注先。「費用を支払った側」は引っ掛け。</p>
+</blockquote>
+<h2 id="s11">11 EA：会社全体でシステムを見る</h2>
+<p><strong>EA (enterprise architecture, エンタープライズアーキテクチャ)</strong>：部署ごとに別々のシステムを買うと、データが合わず、二重に費用が掛かる。EA は会社全体の業務とシステムを四層で整理し、現状（<strong>As-is</strong>）と理想（<strong>To-be</strong>）を描いて少しずつ近づけ、<strong>全体最適 (overall optimization)</strong> を目指す。</p>
+<figure><svg viewBox="0 0 480 190" role="img" aria-label="EA の四層：業務から機器まで"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><rect x="100" y="10" width="280" height="36" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="240" y="27" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">ビジネスアーキテクチャ</text><text x="240" y="42" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">業務の流れ</text><rect x="76" y="54" width="328" height="36" rx="7" fill="var(--cds-chart-categorical-2)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-2)" stroke-width="1.4"/><text x="240" y="71" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">データアーキテクチャ</text><text x="240" y="86" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">どんなデータがあるか</text><rect x="52" y="98" width="376" height="36" rx="7" fill="var(--cds-chart-categorical-3)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-3)" stroke-width="1.4"/><text x="240" y="115" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">アプリケーションアーキテクチャ</text><text x="240" y="130" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">どのシステムを使うか</text><rect x="28" y="142" width="424" height="36" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1.4"/><text x="240" y="159" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">テクノロジアーキテクチャ</text><text x="240" y="174" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">どの機器とネットワークか</text></svg><figcaption>EA の四層：業務から機器まで</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>層</th>
+<th>見るもの</th>
+<th>代表的な成果物</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ビジネスアーキテクチャ (business)</td>
+<td>業務の流れ</td>
+<td>業務フロー、DFD</td>
+</tr>
+<tr>
+<td>データアーキテクチャ (data)</td>
+<td>データとその関係</td>
+<td>E-R 図</td>
+</tr>
+<tr>
+<td>アプリケーションアーキテクチャ (application)</td>
+<td>業務を支えるシステム</td>
+<td>情報システム関連図</td>
+</tr>
+<tr>
+<td>テクノロジアーキテクチャ (technology)</td>
+<td>機器とネットワーク</td>
+<td>ネットワーク構成図</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>消去法：まず成果物を見る。E-R 図ならデータ層、ネットワークやハードウェアならテクノロジ層。</p>
+</blockquote>
+<h2 id="s12">日英用語集</h2>
+<table>
+<thead>
+<tr>
+<th>日本語</th>
+<th>読み</th>
+<th>英語</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>共通フレーム</td>
+<td>きょうつうフレーム</td>
+<td>common frame</td>
+<td>開発の用語と作業の共通の物差し</td>
+</tr>
+<tr>
+<td>要件定義</td>
+<td>ようけんていぎ</td>
+<td>requirements definition</td>
+<td>満たすべきことを決める</td>
+</tr>
+<tr>
+<td>非機能要件</td>
+<td>ひきのうようけん</td>
+<td>non-functional requirement</td>
+<td>性能や安全などの条件</td>
+</tr>
+<tr>
+<td>検収</td>
+<td>けんしゅう</td>
+<td>acceptance inspection</td>
+<td>確かめて正式に受け取る</td>
+</tr>
+<tr>
+<td>是正保守</td>
+<td>ぜせいほしゅ</td>
+<td>corrective maintenance</td>
+<td>起きた問題を直す</td>
+</tr>
+<tr>
+<td>予防保守</td>
+<td>よぼうほしゅ</td>
+<td>preventive maintenance</td>
+<td>起きる前に直す</td>
+</tr>
+<tr>
+<td>継続的インテグレーション</td>
+<td>けいぞくてき〜</td>
+<td>continuous integration</td>
+<td>統合とテストをこまめに自動化</td>
+</tr>
+<tr>
+<td>状態遷移図</td>
+<td>じょうたいせんいず</td>
+<td>state transition diagram</td>
+<td>状態の移り変わりの図</td>
+</tr>
+<tr>
+<td>決定表</td>
+<td>けっていひょう</td>
+<td>decision table</td>
+<td>条件と動作の表</td>
+</tr>
+<tr>
+<td>モジュール強度</td>
+<td>〜きょうど</td>
+<td>cohesion</td>
+<td>中身のまとまりの良さ</td>
+</tr>
+<tr>
+<td>モジュール結合度</td>
+<td>〜けつごうど</td>
+<td>coupling</td>
+<td>部品どうしのつながりの強さ</td>
+</tr>
+<tr>
+<td>静的解析</td>
+<td>せいてきかいせき</td>
+<td>static analysis</td>
+<td>実行せずに調べる</td>
+</tr>
+<tr>
+<td>同値分割</td>
+<td>どうちぶんかつ</td>
+<td>equivalence partitioning</td>
+<td>同じ結果の組から代表を選ぶ</td>
+</tr>
+<tr>
+<td>限界値分析</td>
+<td>げんかいちぶんせき</td>
+<td>boundary value analysis</td>
+<td>境界の両側を試す</td>
+</tr>
+<tr>
+<td>命令網羅</td>
+<td>めいれいもうら</td>
+<td>statement coverage</td>
+<td>全命令を 1 回は実行</td>
+</tr>
+<tr>
+<td>分岐網羅</td>
+<td>ぶんきもうら</td>
+<td>branch coverage</td>
+<td>判定の真と偽の両方</td>
+</tr>
+<tr>
+<td>回帰テスト</td>
+<td>かいきテスト</td>
+<td>regression test</td>
+<td>修正の影響を確かめる</td>
+</tr>
+<tr>
+<td>妥当性確認</td>
+<td>だとうせいかくにん</td>
+<td>validation</td>
+<td>必要とされるものかを確かめる</td>
+</tr>
+<tr>
+<td>構成管理</td>
+<td>こうせいかんり</td>
+<td>configuration management</td>
+<td>構成と版の管理</td>
+</tr>
+<tr>
+<td>職務著作</td>
+<td>しょくむちょさく</td>
+<td>work made for hire</td>
+<td>会社が著作者になる</td>
+</tr>
+<tr>
+<td>全体最適</td>
+<td>ぜんたいさいてき</td>
+<td>overall optimization</td>
+<td>会社全体で最も良い状態</td>
+</tr>
+</tbody></table>
+<h2 id="s13">混同しやすい用語の早見表</h2>
+<table>
+<thead>
+<tr>
+<th>紛らわしい組</th>
+<th>違いを一言で</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RFI と RFP</td>
+<td>情報を求める／提案と見積りを求める</td>
+</tr>
+<tr>
+<td>機能要件と非機能要件</td>
+<td>何ができるか／どれくらい良いか</td>
+</tr>
+<tr>
+<td>段階的モデルと進展的モデル</td>
+<td>要求を先に決めて分割提供／決めながら進める</td>
+</tr>
+<tr>
+<td>スプリントレビューとレトロスペクティブ</td>
+<td>成果を見る／進め方を振り返る</td>
+</tr>
+<tr>
+<td>プロダクトオーナーとスクラムマスター</td>
+<td>何を作るか決める／チームを支援する</td>
+</tr>
+<tr>
+<td>DFD と流れ図</td>
+<td>データの流れ／処理の順序と分岐</td>
+</tr>
+<tr>
+<td>ラジオボタンとチェックボックス</td>
+<td>一つだけ／複数可</td>
+</tr>
+<tr>
+<td>強度と結合度</td>
+<td>中のまとまり（高いほど良い）／外とのつながり（低いほど良い）</td>
+</tr>
+<tr>
+<td>制御結合とデータ結合</td>
+<td>制御フラグを渡す／データだけ渡す</td>
+</tr>
+<tr>
+<td>ウォークスルーとインスペクション</td>
+<td>作成者が説明／進行役とチェックリスト</td>
+</tr>
+<tr>
+<td>ドライバとスタブ</td>
+<td>仮の上位／仮の下位</td>
+</tr>
+<tr>
+<td>分岐網羅と条件網羅</td>
+<td>判定全体の真偽／個々の条件の真偽</td>
+</tr>
+<tr>
+<td>検証と妥当性確認</td>
+<td>仕様どおりか／必要なものか</td>
+</tr>
+<tr>
+<td>是正保守と予防保守</td>
+<td>起きてから直す／起きる前に直す</td>
+</tr>
+<tr>
+<td>リバースエンジニアリングとリファクタリング</td>
+<td>コードから設計を読み解く／動作を変えずに整える</td>
+</tr>
+<tr>
+<td>専用実施権と通常実施権</td>
+<td>1 者だけ／何者にも</td>
+</tr>
+</tbody></table>
+<p class="top"><a href="../../app/index.html#ch-9">読み終わったら、第 9 章の問題へ</a> · 次へ：<a href="10-management.html">マネジメント：工程・見積り・EVM・サービス管理・監査</a></p>
+</body></html>

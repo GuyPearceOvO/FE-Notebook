@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FE 12/8 知识点详解：暗号・ハッシュ・デジタル署名・PKI・認証 + スタック・キュー</title>
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>信息安全 ②：暗号・デジタル署名・PKI・認証</title>
 <link rel="stylesheet" href="../assets/katex/katex.min.css">
 <style>
 :root{--bg:#fff;--fg:#1a1a1a;--muted:#666;--bd:#ccc;--code:#f4f4f4;--acc:#2b6cb0;
@@ -11,16 +11,18 @@ table{border-collapse:collapse;width:100%;margin:10px 0;display:block;overflow-x
 pre{background:var(--code);padding:10px;border-radius:8px;overflow:auto;font-size:13px}code{font-family:ui-monospace,Menlo,Consolas,monospace}
 figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{font-size:12px;color:var(--muted);text-align:center}
 .top{font-size:13px;color:var(--muted)}.math{overflow-x:auto;padding:6px 0}
+blockquote{margin:14px 0;padding:2px 14px;border-left:4px solid var(--acc);background:var(--code)}
+code{overflow-wrap:anywhere}
 </style></head><body>
-<p class="top"><a href="../index.html">← 目录</a> · <a href="../quiz/2026-12-08.html">去做题（闪卡 / 小测）</a></p>
-<h1>FE 12/8 知识点详解：暗号・ハッシュ・デジタル署名・PKI・認証 + スタック・キュー</h1>
-<p>对应笔记第6章（情報セキュリティ）的暗号・認証部分，以及科目B 的スタック・キュー。先读这份再去做 12/8 的闪卡和小测。片假名术语都附了英文原词。</p>
+<p class="top"><a href="../app/index.html#learn">← 学习目录</a> · <a href="ja/06-2-crypto-auth.html" lang="ja">日本語</a> · <a href="../quiz/2026-12-08.html">闪卡 / 小测</a></p>
+<h1>信息安全 ②：暗号・デジタル署名・PKI・認証</h1>
+<p>这份讲情報セキュリティ的暗号・認証部分，以及科目B 的スタック・キュー。先读这份，再去做题。片假名术语都附了英文原词。</p>
 <h2>核心记忆（先背这几条）</h2>
-<p>今天讲的是「怎么让网上传的东西不被偷看、不被篡改、能确认是谁发的」。先记住下面这些，后面每一节都会展开。</p>
+<p>这份讲的是「怎么让网上传的东西不被偷看、不被篡改、能确认是谁发的」。先记住下面这些，后面每一节都会展开。</p>
 <ul>
 <li><strong>共通鍵暗号 (common key cryptography)</strong>：加密、解密用<strong>同一把</strong>钥匙。快，但钥匙怎么安全送给对方是难题。n 个人两两通信要 n(n−1)/2 把钥匙。代表：AES。</li>
 <li><strong>公開鍵暗号 (public key cryptography)</strong>：一对钥匙，<strong>公開鍵 (public key)</strong> 公开给大家，<strong>秘密鍵 (private key)</strong> 只有自己有。用一把锁上的，只能用另一把打开。慢，n 个人只要 2n 把。代表：RSA。</li>
-<li><strong>加密用「收件人的公開鍵」，签名用「发件人的秘密鍵」</strong>。这一条是今天最常考的。</li>
+<li><strong>加密用「收件人的公開鍵」，签名用「发件人的秘密鍵」</strong>。这一条最常考。</li>
 <li><strong>ハッシュ関数 (hash function)</strong>：把任意长的数据压成固定长度的「指纹」。不能还原，改一个字指纹就全变 → 用来查<strong>有没有被篡改</strong>。</li>
 <li><strong>デジタル署名 (digital signature)</strong> = 证明「确实是本人发的」+「中途没被改过」+「事后赖不掉」。</li>
 <li><strong>認証局 (CA)</strong> 给「这把公開鍵确实属于谁」盖章，盖了章的东西叫<strong>デジタル証明書 (digital certificate)</strong>；作废的证书列在 <strong>CRL</strong> 里。</li>
@@ -150,7 +152,7 @@ figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{
 <td>从ハッシュ値<strong>推不回</strong>原数据</td>
 </tr>
 <tr>
-<td><strong>衝突発生困難性 (collision resistance)</strong></td>
+<td><strong>衝突発見困難性 (collision resistance)</strong></td>
 <td>很难找到两份不同的数据算出同一个ハッシュ値</td>
 </tr>
 </tbody></table>
@@ -375,7 +377,7 @@ figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{
 </tr>
 </thead>
 <tbody><tr>
-<td>函数调用、再帰（12/4 学过）的返回地址</td>
+<td>函数调用、再帰（见「网络 ①」末尾）的返回地址</td>
 <td>打印机的待打印任务</td>
 </tr>
 <tr>
@@ -618,7 +620,7 @@ figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{
 <td>单向性</td>
 </tr>
 <tr>
-<td>衝突発生困難性</td>
+<td>衝突発見困難性</td>
 <td>しょうとつはっせいこんなんせい</td>
 <td>collision resistance</td>
 <td>抗碰撞性</td>
@@ -862,4 +864,5 @@ figure{margin:16px 0}figure svg{width:100%;height:auto;display:block}figcaption{
 <td>后进先出 LIFO（push/pop）vs 先进先出 FIFO（enqueue/dequeue）</td>
 </tr>
 </tbody></table>
+<p class="top"><a href="../app/index.html#ch-6">读完了，做第 6 章的题</a> · 下一篇：<a href="06-3-isms-measures.html">信息安全 ③：ISMS・リスク対応・対策・法規</a></p>
 </body></html>
