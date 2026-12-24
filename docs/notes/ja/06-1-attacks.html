@@ -250,6 +250,7 @@ code{overflow-wrap:anywhere}
 <li>例：ログインのとき、プログラムが <code>SELECT * FROM users WHERE id=&#39;入力&#39; AND pw=&#39;入力&#39;</code> という SQL を組み立てるとします。攻撃者が id の欄に <code>&#39; OR &#39;1&#39;=&#39;1&#39; --</code> と入れると、条件は常に真になり、<code>--</code> より後ろはコメント扱いになるので、パスワードなしでログインできてしまいます。</li>
 <li>対策：<strong>プレースホルダ (placeholder)</strong>。バインド機構 (bind mechanism) ともいいます。先に SQL の形を確定させ、入力は「データ」として空欄に入れるだけにするので、SQL として実行されることがありません。次善の策はエスケープ処理 (escape) です。</li>
 </ul>
+<div data-lab="06-1-sqli"></div>
 <h3>5.2 クロスサイトスクリプティング (XSS, cross-site scripting)</h3>
 <ul>
 <li>掲示板のように「入力をそのまま表示する」ページに、攻撃者が <code>&lt;script&gt;</code> を仕込みます。ほかの利用者がページを開くと、スクリプトが<strong>その人自身のブラウザで</strong>動いて Cookie (cookie，ログイン状態を保存する小さなデータ) を盗み、攻撃者はその人になりすませます。</li>
@@ -434,6 +435,7 @@ p.next ← q                // ② 次に p が q を指すようにする
 p.next ← p.next.next      // 飛び越す
 </code></pre>
 <p><strong>ポイント</strong>：追加のとき、①と②の順番を逆にしてはいけません。先に <code>p.next ← q</code> とすると、p の後ろにあった要素を二度と見つけられなくなります。</p>
+<div data-lab="06-1-list-insert"></div>
 <h3>7.2 IPA のサンプル問題の形：末尾への追加 (append)</h3>
 <pre><code class="language-text">大域: ListElement: listHead ← 未定義の値
 

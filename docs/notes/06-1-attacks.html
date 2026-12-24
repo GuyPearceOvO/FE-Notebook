@@ -250,6 +250,7 @@ code{overflow-wrap:anywhere}
 <li>例：登录时程序拼出 <code>SELECT * FROM users WHERE id=&#39;输入&#39; AND pw=&#39;输入&#39;</code>。攻击者在 id 栏填 <code>&#39; OR &#39;1&#39;=&#39;1&#39; --</code>，条件永远为真，<code>--</code> 之后被当成注释，不用密码就登录了。</li>
 <li>对策：<strong>プレースホルダ (placeholder)</strong>，也叫バインド機構 (bind mechanism)：先把 SQL 的形状定死，输入只能当「数据」填进空位，不会被当成 SQL 执行。其次是エスケープ処理 (escape)。</li>
 </ul>
+<div data-lab="06-1-sqli"></div>
 <h3>5.2 クロスサイトスクリプティング (XSS, cross-site scripting)</h3>
 <ul>
 <li>攻击者把 <code>&lt;script&gt;</code> 埋在留言板这种「原样显示输入」的页面。别的用户打开页面时，脚本在<strong>他们自己的浏览器里</strong>运行，偷走 Cookie (cookie，保存登录状态的小数据)，攻击者就能冒充他们。</li>
@@ -434,6 +435,7 @@ p.next ← q                // ② 再让 p 指向 q
 p.next ← p.next.next      // 跳过它
 </code></pre>
 <p><strong>关键</strong>：插入时 ①② 的顺序不能反。如果先做 <code>p.next ← q</code>，p 原来后面的要素就再也找不到了。</p>
+<div data-lab="06-1-list-insert"></div>
 <h3>7.2 IPA 样题的形式：在末尾追加 (append)</h3>
 <pre><code class="language-text">大域: ListElement: listHead ← 未定義の値
 
