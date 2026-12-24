@@ -158,6 +158,7 @@ code{overflow-wrap:anywhere}
 <li>比较各个角的利润 3X + 2Y：(50, 0) → 150；(0, 80) → 160；<strong>(20, 60) → 180 万</strong>，最大。</li>
 </ol>
 <p>最优解在可行范围的角上，所以把角都算一遍就行。</p>
+<div data-lab="11-2-lp"></div>
 <h3>3.2 库存：什么时候订、订多少</h3>
 <ul>
 <li><strong>定量発注方式 (fixed order quantity)</strong>：库存降到<strong>発注点</strong>就订<strong>固定的量</strong>。日期不定。适合便宜、用量稳定的东西。</li>
@@ -222,12 +223,14 @@ code{overflow-wrap:anywhere}
 <div class="math"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>損益分岐点売上高</mtext><mo>=</mo><mfrac><mtext>固定費</mtext><mrow><mn>1</mn><mo>−</mo><mtext>変動費率</mtext></mrow></mfrac><mspace width="2em"/><mtext>変動費率</mtext><mo>=</mo><mfrac><mtext>変動費</mtext><mtext>売上高</mtext></mfrac></mrow><annotation encoding="application/x-tex">\text{損益分岐点売上高} = \frac{\text{固定費}}{1 − \text{変動費率}} \qquad \text{変動費率} = \frac{\text{変動費}}{\text{売上高}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">損益分岐点売上高</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.1297em;vertical-align:-0.7693em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord text"><span class="mord cjk_fallback">変動費率</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">固定費</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7693em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:2em;"></span><span class="mord text"><span class="mord cjk_fallback">変動費率</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0463em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">売上高</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">変動費</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></div>
 <p>用公式验证：変動費率 = 200 ÷ 500 = 0.4，30,000 ÷ 0.6 = 50,000 日元 = 100 杯。</p>
 <p>想赚到目标利润：<strong>(固定費 + 目標利益) ÷ (1 − 変動費率)</strong>。想赚 15,000：45,000 ÷ 0.6 = 75,000 日元。</p>
+<div data-lab="11-2-bep"></div>
 <h3>4.3 折旧和库存评价</h3>
 <ul>
 <li><strong>減価償却 (depreciation)</strong>：买 40 万的设备能用 5 年，就把钱分摊到 5 年里。<strong>定額法 (straight-line)</strong> 每年一样多；<strong>定率法 (declining-balance)</strong> 每年按剩余价值的固定比例算，开头多、后面少。</li>
 <li>库存评价：先进的先算出去是<strong>先入先出法 (FIFO)</strong>，每次进货重新算平均价是<strong>移動平均法 (moving average)</strong>。
 例：1 日以 100 日元进 10 个，5 日以 130 日元进 20 个，10 日卖出 15 个。先入先出的话，卖掉的是 10 个 100 的和 5 个 130 的，成本 1,650；剩 15 个 × 130 = <strong>1,950 日元</strong>。移动平均的话，单价 (1,000 + 2,600) ÷ 30 = 120，剩 15 × 120 = <strong>1,800 日元</strong>。</li>
 </ul>
+<div data-lab="11-2-stock"></div>
 <h3>4.4 看公司好不好的比率</h3>
 <table>
 <thead>
@@ -331,6 +334,7 @@ code{overflow-wrap:anywhere}
 <li><strong>出向 (secondment)</strong>：保留原公司身份，到别的公司工作，和两边都有雇用关系。</li>
 </ul>
 <p>派遣还有几条：不能把派来的人再派出去（<strong>二重派遣</strong>）；派遣先原则上不能指名、事先面试挑人；离职后 1 年内原则上不能以派遣身份回原公司。</p>
+<div data-lab="11-2-contract"></div>
 <h3>6.2 工作时间</h3>
 <ul>
 <li><strong>労働基準法 (Labor Standards Act)</strong>：每天 8 小时、每周 40 小时是上限。</li>
@@ -643,4 +647,5 @@ code{overflow-wrap:anywhere}
 </tr>
 </tbody></table>
 <p class="top"><a href="../app/index.html#ch-11">读完了，做第 11 章的题</a></p>
+<script src="../assets/lab/lab.js" data-note="11-2-company-law"></script>
 </body></html>
