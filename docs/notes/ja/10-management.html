@@ -145,8 +145,10 @@ code{overflow-wrap:anywhere}
 <li>結合点 4 は 5 と 6 で差が 1 日。これが<strong>余裕 (float / slack)</strong> で、C・E の道は合わせて 1 日遅れてもよい。</li>
 </ol>
 <p>破線の矢印は<strong>ダミー作業 (dummy activity)</strong>。所要時間 0 で、「待つ必要がある」ことだけを示す。</p>
+<div data-lab="10-cpm"></div>
 <h3>3.3 期間を縮めたいとき</h3>
 <p>効果があるのは<strong>クリティカルパス上</strong>の作業だけ。しかも縮めると別の道が新しいクリティカルパスになることがある。上の例で D を 3 日縮めても、C・E の道が 13 日掛かるので、全体は 1 日しか縮まない。</p>
+<div data-lab="10-shorten"></div>
 <ul>
 <li><strong>クラッシング (crashing)</strong>：人や費用を足す。1 日縮める費用が最も安い作業から選ぶ。</li>
 <li><strong>ファストトラッキング (fast tracking)</strong>：順番に行う予定の作業を一部重ねる。費用は増えにくいが、手戻りのリスクがある。</li>
@@ -253,6 +255,7 @@ code{overflow-wrap:anywhere}
 </tr>
 </tbody></table>
 <p>このまま続くと完成までに幾ら掛かるか：<strong>EAC = 総予算 BAC ÷ CPI</strong> = 10 ÷ (4/6) = <strong>15 万円</strong>。</p>
+<div data-lab="10-evm"></div>
 <blockquote>
 <p>消去法：式では EV が必ず前（引かれる数、分子）に来る。EV が後ろにある選択肢は消す。</p>
 </blockquote>
@@ -408,6 +411,7 @@ code{overflow-wrap:anywhere}
 <li><strong>RTO (recovery time objective, 目標復旧時間)</strong>：障害から<strong>いつまでに</strong>復旧するか。</li>
 <li><strong>RLO (recovery level objective, 目標復旧レベル)</strong>：<strong>どの水準まで</strong>戻すか。まず処理量の 50% など。</li>
 </ul>
+<div data-lab="10-rpo-rto"></div>
 <p>代替拠点：</p>
 <table>
 <thead>
@@ -743,4 +747,5 @@ code{overflow-wrap:anywhere}
 </tr>
 </tbody></table>
 <p class="top"><a href="../../app/index.html#ch-10">読み終わったら、第 10 章の問題へ</a> · 次へ：<a href="11-1-strategy.html">ストラテジ ①：経営戦略・マーケティング・技術戦略・クラウド</a></p>
+<script src="../../assets/lab/lab.js" data-note="10-management"></script>
 </body></html>
