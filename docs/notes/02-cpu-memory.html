@@ -59,6 +59,7 @@ code{overflow-wrap:anywhere}
 <text x="466" y="318" font-size="11.5" fill="var(--cds-text-primary)">E：执行（実行）</text>
 <text x="24" y="348" font-size="11.5" fill="var(--cds-text-secondary)">同一时刻不同指令占用不同部件；一旦遇到ハザード，后续指令就要停顿（ストール）。</text>
 </svg><figcaption>流水线 vs 非流水线 · 3 段 4 条指令</figcaption></figure>
+<div data-lab="02-pipeline"></div>
 <p><strong>ハザード（冒险）</strong>：流水线被迫停顿的原因，分三类。</p>
 <table><thead><tr><th>种类</th><th>原因</th><th>对策</th></tr></thead><tbody><tr><td>構造ハザード</td><td>硬件资源冲突（两条指令同时要用同一部件）</td><td>增加部件、分离指令/数据缓存</td></tr><tr><td>データハザード</td><td>后一条要用前一条还没算完的结果</td><td>フォワーディング（旁路）、指令重排</td></tr><tr><td>制御ハザード</td><td>分岐命令结果未定，不知道取哪条</td><td>分岐予測、投機実行、遅延分岐</td></tr></tbody></table>
 <p><strong>其他高速化技術</strong>：</p>
@@ -156,6 +157,7 @@ code{overflow-wrap:anywhere}
 <text x="380" y="274" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">蓝 = 数据块　绿 = 镜像副本　橙 = パリティ（XOR 校验块，单台故障时靠其余块还原）。假设每台 C = 2TB。</text>
 </svg><figcaption>RAID 0 / 1 / 5 / 6 · 容量和耐故障台数</figcaption></figure>
 <p><strong>RAID5 的原理</strong>：同一条带的几个数据块取 XOR 得到パリティ块，坏掉任何一块都能用其余块 XOR 还原。パリティ块轮流放在不同磁盘上（分散），避免写入都压在一台上。把パリティ固定放在一台专用盘的是 RAID3/RAID4（现在考得少）。</p>
+<div data-lab="02-raid"></div>
 <p><strong>易错</strong>：</p>
 <ul><li><p>RAID0 没有冗余。名字里带 RAID，但可靠性比单盘还低（任何一台坏就全丢）。</p></li><li><p>RAID5 不管几台，都只拿出 1 台分量做パリティ；台数越多，容量效率越高。</p></li><li><p>可靠性题会把 RAID0 当串联、RAID1 当并联算稼働率：串联 a²，并联 1 − (1 − a)²。</p></li></ul>
 <h2 id="6-入出力dma割込みインタフェース">6. 入出力：DMA・割込み・インタフェース</h2>
