@@ -33,6 +33,7 @@ code{overflow-wrap:anywhere}
 <figure><svg viewBox="0 0 480 150" role="img" aria-label="1011 は 8 と 2 と 1 が一つずつで、合わせて 11"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><text x="100" y="20" text-anchor="middle" font-size="12.5" fill="var(--cds-text-secondary)">8</text><rect x="70" y="30" width="60" height="40" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="100" y="54.5" text-anchor="middle" font-size="20" font-weight="600" fill="var(--cds-text-primary)">1</text><text x="100" y="98" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-1)">8</text><text x="194" y="20" text-anchor="middle" font-size="12.5" fill="var(--cds-text-secondary)">4</text><rect x="164" y="30" width="60" height="40" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1.4"/><text x="194" y="54.5" text-anchor="middle" font-size="20" font-weight="600" fill="var(--cds-text-primary)">0</text><text x="194" y="98" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">0</text><text x="288" y="20" text-anchor="middle" font-size="12.5" fill="var(--cds-text-secondary)">2</text><rect x="258" y="30" width="60" height="40" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="288" y="54.5" text-anchor="middle" font-size="20" font-weight="600" fill="var(--cds-text-primary)">1</text><text x="288" y="98" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-1)">2</text><text x="382" y="20" text-anchor="middle" font-size="12.5" fill="var(--cds-text-secondary)">1</text><rect x="352" y="30" width="60" height="40" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="382" y="54.5" text-anchor="middle" font-size="20" font-weight="600" fill="var(--cds-text-primary)">1</text><text x="382" y="98" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-1)">1</text><text x="30" y="20" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">重み</text><text x="30" y="55" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">ビット</text><text x="30" y="98" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">値</text><text x="147" y="98" text-anchor="middle" font-size="12.5" fill="var(--cds-text-primary)">+</text><text x="241" y="98" text-anchor="middle" font-size="12.5" fill="var(--cds-text-primary)">+</text><text x="335" y="98" text-anchor="middle" font-size="12.5" fill="var(--cds-text-primary)">+</text><text x="240" y="134" text-anchor="middle" font-size="14" font-weight="600" fill="var(--cds-text-primary)">8 + 0 + 2 + 1 = 11</text></svg><figcaption>1011 は 8 と 2 と 1 が一つずつで、合わせて 11</figcaption></figure>
 <p>小数点の右は半分ずつ小さくなり、0.5、0.25、0.125 となる。したがって 1011.011 = 8 + 2 + 1 + 0.25 + 0.125 = <strong>11.375</strong>。</p>
 <p>2 進数の足し算も 10 進数と同じで、<strong>2 になったら桁が上がる</strong>だけ：1 + 1 = 10。</p>
+<div data-lab="01-1-bits"></div>
 <blockquote>
 <p>消去法：右端の 1 桁を見れば選択肢を半分に絞れる。奇数の末尾は必ず 1、偶数は必ず 0。</p>
 </blockquote>
@@ -100,6 +101,7 @@ code{overflow-wrap:anywhere}
 <p>−x は「一周の目盛り数 − x」、つまり 2ⁿ − x。手計算では<strong>全ビットを反転して 1 を足す</strong>のが早い。</p>
 <p>8 ビットの −20：20 = 0001 0100 → 反転 1110 1011 → 1 を足す → <strong>1110 1100</strong>（16 進で EC）。</p>
 <p>逆も同じ。1111 1011 は最上位が 1 なので負の数。反転して 1 を足すと 0000 0101 = 5 なので <strong>−5</strong>。</p>
+<div data-lab="01-1-complement"></div>
 <h3>3.2 三つの書き方を区別する</h3>
 <table>
 <thead>
@@ -268,6 +270,7 @@ code{overflow-wrap:anywhere}
 <li>一部を<strong>反転する</strong>：<strong>XOR</strong></li>
 </ul>
 <p>XOR には、<strong>同じ値で 2 回演算すると元に戻る</strong>という性質もある。簡単な暗号や RAID 5 のデータ復元はこれを使う。</p>
+<div data-lab="01-1-mask"></div>
 <h3>5.2 式を簡単にする規則</h3>
 <ul>
 <li><strong>ド・モルガンの法則 (De Morgan&#39;s laws)</strong>：「(A かつ B) でない」=「A でない、または B でない」。<strong>横線を切ると、AND と OR が入れ替わる</strong>。NOT (A AND B) = NOT A OR NOT B、NOT (A OR B) = NOT A AND NOT B。</li>
@@ -593,5 +596,6 @@ endfor</code></pre>
 </tr>
 </tbody></table>
 <p class="top"><a href="../../app/index.html#ch-1">読み終わったら、第 1 章の問題へ</a> · 次へ：<a href="01-2-applied-math.html">基礎理論 ②：応用数学（確率・統計・待ち行列）</a></p>
+<script src="../../assets/lab/lab.js" data-note="01-1-number-logic"></script>
 </body></html>
 

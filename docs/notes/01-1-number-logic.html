@@ -33,6 +33,7 @@ code{overflow-wrap:anywhere}
 <figure><svg viewBox="0 0 480 150" role="img" aria-label="1011 就是 8 元、2 元、1 元各一张，一共 11 元"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><text x="100" y="20" text-anchor="middle" font-size="12.5" fill="var(--cds-text-secondary)">8</text><rect x="70" y="30" width="60" height="40" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="100" y="54.5" text-anchor="middle" font-size="20" font-weight="600" fill="var(--cds-text-primary)">1</text><text x="100" y="98" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-1)">8</text><text x="194" y="20" text-anchor="middle" font-size="12.5" fill="var(--cds-text-secondary)">4</text><rect x="164" y="30" width="60" height="40" rx="7" fill="none" fill-opacity="0.13" stroke="var(--cds-chart-axis)" stroke-width="1.4"/><text x="194" y="54.5" text-anchor="middle" font-size="20" font-weight="600" fill="var(--cds-text-primary)">0</text><text x="194" y="98" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-text-primary)">0</text><text x="288" y="20" text-anchor="middle" font-size="12.5" fill="var(--cds-text-secondary)">2</text><rect x="258" y="30" width="60" height="40" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="288" y="54.5" text-anchor="middle" font-size="20" font-weight="600" fill="var(--cds-text-primary)">1</text><text x="288" y="98" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-1)">2</text><text x="382" y="20" text-anchor="middle" font-size="12.5" fill="var(--cds-text-secondary)">1</text><rect x="352" y="30" width="60" height="40" rx="7" fill="var(--cds-chart-categorical-1)" fill-opacity="0.13" stroke="var(--cds-chart-categorical-1)" stroke-width="1.4"/><text x="382" y="54.5" text-anchor="middle" font-size="20" font-weight="600" fill="var(--cds-text-primary)">1</text><text x="382" y="98" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--cds-chart-categorical-1)">1</text><text x="30" y="20" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">面值</text><text x="30" y="55" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">写法</text><text x="30" y="98" text-anchor="middle" font-size="11.5" fill="var(--cds-text-secondary)">小计</text><text x="147" y="98" text-anchor="middle" font-size="12.5" fill="var(--cds-text-primary)">+</text><text x="241" y="98" text-anchor="middle" font-size="12.5" fill="var(--cds-text-primary)">+</text><text x="335" y="98" text-anchor="middle" font-size="12.5" fill="var(--cds-text-primary)">+</text><text x="240" y="134" text-anchor="middle" font-size="14" font-weight="600" fill="var(--cds-text-primary)">8 + 0 + 2 + 1 = 11</text></svg><figcaption>1011 就是 8 元、2 元、1 元各一张，一共 11 元</figcaption></figure>
 <p>小数点右边的面值是一半一半地变小：0.5、0.25、0.125。所以 1011.011 = 8 + 2 + 1 + 0.25 + 0.125 = <strong>11.375</strong>。</p>
 <p>二进制的加法和十进制一样，只是<strong>逢 2 进 1</strong>：1 + 1 = 10。</p>
+<div data-lab="01-1-bits"></div>
 <blockquote>
 <p>排除法：看最右边一位就能划掉一半选项。奇数的末位一定是 1，偶数一定是 0。</p>
 </blockquote>
@@ -100,6 +101,7 @@ code{overflow-wrap:anywhere}
 <p>−x 就是「一圈的格数 − x」，即 2ⁿ − x。手算有个快捷方法：<strong>每一位取反，再加 1</strong>。</p>
 <p>以 8 位的 −20 为例：20 = 0001 0100 → 取反 1110 1011 → 加 1 → <strong>1110 1100</strong>（十六进制 EC）。</p>
 <p>反过来也一样：看到 1111 1011，最高位是 1，是负数；取反加 1 得 0000 0101 = 5，所以它是 <strong>−5</strong>。</p>
+<div data-lab="01-1-complement"></div>
 <h3>3.2 三种写法别混</h3>
 <table>
 <thead>
@@ -268,6 +270,7 @@ code{overflow-wrap:anywhere}
 <li>想把某几位<strong>反转</strong>：<strong>XOR</strong></li>
 </ul>
 <p>XOR 还有个好性质：<strong>同一个数 XOR 两次会变回原样</strong>。简单加密和 RAID 5 恢复数据都靠它。</p>
+<div data-lab="01-1-mask"></div>
 <h3>5.2 几条化简规则</h3>
 <ul>
 <li><strong>ド・モルガンの法則 (De Morgan&#39;s laws)</strong>：「不是（A 而且 B）」=「不是 A，或者不是 B」。<strong>横线断开，AND 和 OR 互换</strong>。NOT (A AND B) = NOT A OR NOT B；NOT (A OR B) = NOT A AND NOT B。</li>
@@ -593,5 +596,6 @@ endfor</code></pre>
 </tr>
 </tbody></table>
 <p class="top"><a href="../app/index.html#ch-1">读完了，做第 1 章的题</a> · 下一篇：<a href="01-2-applied-math.html">基础理论 ②：応用数学（確率・統計・待ち行列）</a></p>
+<script src="../assets/lab/lab.js" data-note="01-1-number-logic"></script>
 </body></html>
 
