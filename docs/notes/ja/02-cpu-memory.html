@@ -59,6 +59,7 @@ code{overflow-wrap:anywhere}
 <text x="466" y="318" font-size="11.5" fill="var(--cds-text-primary)">E：実行（エクゼキュート）</text>
 <text x="24" y="348" font-size="11.5" fill="var(--cds-text-secondary)">同じ時刻に別々の命令が別々の部品を使う。ハザードが起きると後続が停止（ストール）する。</text>
 </svg><figcaption>パイプライン vs 非パイプライン · 3 段 4 命令</figcaption></figure>
+<div data-lab="02-pipeline"></div>
 <p><strong>ハザード (hazard)</strong>：パイプラインが止まってしまう原因のこと。3 種類あります。</p>
 <table><thead><tr><th>種類</th><th>原因</th><th>対策</th></tr></thead><tbody><tr><td>構造ハザード (structural hazard)</td><td>ハードウェア資源の競合（2 つの命令が同時に同じ部品を使おうとする）</td><td>部品を増やす、命令用とデータ用のキャッシュを分ける</td></tr><tr><td>データハザード (data hazard)</td><td>前の命令の結果がまだ出ていないのに、次の命令がそれを必要とする</td><td>フォワーディング (forwarding)、命令の並べ替え</td></tr><tr><td>制御ハザード (control hazard)</td><td>分岐命令の結果が決まらず、次に取り出す命令が分からない</td><td>分岐予測、投機実行、遅延分岐</td></tr></tbody></table>
 <p><strong>その他の高速化技術</strong>：</p>
@@ -156,6 +157,7 @@ code{overflow-wrap:anywhere}
 <text x="380" y="274" text-anchor="middle" font-size="11" fill="var(--cds-text-secondary)">青 = データ　緑 = ミラー複製　橙 = パリティ（XOR 復元用）。1 台 C = 2TB として計算。</text>
 </svg><figcaption>RAID 0 / 1 / 5 / 6 · 容量と耐障害台数</figcaption></figure>
 <p><strong>RAID5 の仕組み</strong>：同じストライプにあるデータブロックの XOR を取ってパリティブロックを作ります。どのブロックが壊れても、残りのブロックの XOR で復元できます。パリティブロックは順番に別のディスクへ置く（分散）ので、書込みが 1 台に集中しません。パリティを専用の 1 台に固定するのは RAID3/RAID4 です（最近はあまり出ません）。</p>
+<div data-lab="02-raid"></div>
 <p><strong>間違えやすい点</strong>：</p>
 <ul><li><p>RAID0 には冗長性がありません。RAID という名前ですが、どれか 1 台が壊れるだけで全体が失われるため、信頼性はディスク 1 台よりも低くなります。</p></li><li><p>RAID5 は、台数に関係なくパリティに使うのは 1 台分だけです。台数が多いほど容量の効率が上がります。</p></li><li><p>稼働率の問題では、RAID0 を直列、RAID1 を並列として計算します。直列は a²、並列は 1 − (1 − a)²。</p></li></ul>
 <h2 id="6-入出力dma割込みインタフェース">6. 入出力：DMA・割込み・インタフェース</h2>
