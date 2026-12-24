@@ -241,6 +241,11 @@ const read = async (n, toB) => {
     if (h.startsWith("#")) { e.preventDefault(); root.getElementById(decodeURIComponent(h.slice(1)))?.scrollIntoView({ block: "start" }); }
   });
   root.querySelectorAll('a[href^="http"]').forEach(a => { a.target = "_blank"; a.rel = "noopener"; });
+  // 详解里的「动手试试」：脚本不会随 innerHTML 运行，由公共组件来画
+  if (root.querySelector("[data-lab]")) {
+    if (!window.LAB) await new Promise(ok => { const s = document.createElement("script"); s.src = `${ROOT}assets/lab/lab.js`; s.onload = s.onerror = ok; document.head.append(s); });
+    await window.LAB?.mount(root, n.file, lang());
+  }
   if (toB) [...root.querySelectorAll("h2")].find(h => /科目\s?B/.test(h.textContent))?.scrollIntoView({ block: "start" });
 };
 
