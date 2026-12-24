@@ -145,8 +145,10 @@ code{overflow-wrap:anywhere}
 <li>节点 4 是 5 和 6，差 1 天，这就是<strong>余裕 (float / slack)</strong>：C、E 这条路总共可以晚 1 天。</li>
 </ol>
 <p>虚线箭头是<strong>ダミー作業 (dummy activity)</strong>：时间是 0，只表示「要等它」。</p>
+<div data-lab="10-cpm"></div>
 <h3>3.3 想缩短工期怎么办</h3>
 <p>只有缩短<strong>关键路径上</strong>的作业才有用。而且缩短后，别的路可能变成新的关键路径：上例把 D 缩短 3 天，工期只会缩短 1 天，因为 C、E 那条路还要 13 天。</p>
+<div data-lab="10-shorten"></div>
 <ul>
 <li><strong>クラッシング (crashing)</strong>：加人加钱赶工。优先选缩短一天花钱最少的作业。</li>
 <li><strong>ファストトラッキング (fast tracking)</strong>：本来前后做的，改成部分重叠。不多花钱，但返工风险大。</li>
@@ -253,6 +255,7 @@ code{overflow-wrap:anywhere}
 </tr>
 </tbody></table>
 <p>照这个花钱速度做完要多少：<strong>EAC = 总预算 BAC ÷ CPI</strong> = 10 ÷ (4/6) = <strong>15 万</strong>。</p>
+<div data-lab="10-evm"></div>
 <blockquote>
 <p>排除法：公式里 EV 永远在前面（被减数、分子），选项里 EV 在后面的直接划掉。</p>
 </blockquote>
@@ -408,6 +411,7 @@ code{overflow-wrap:anywhere}
 <li><strong>RTO (recovery time objective, 目標復旧時間)</strong>：故障后<strong>多久之内</strong>恢复。</li>
 <li><strong>RLO (recovery level objective, 目標復旧レベル)</strong>：恢复到<strong>几成</strong>的水平，比如先保证 50% 的处理量。</li>
 </ul>
+<div data-lab="10-rpo-rto"></div>
 <p>备用据点：</p>
 <table>
 <thead>
@@ -743,4 +747,5 @@ code{overflow-wrap:anywhere}
 </tr>
 </tbody></table>
 <p class="top"><a href="../app/index.html#ch-10">读完了，做第 10 章的题</a> · 下一篇：<a href="11-1-strategy.html">经营战略 ①：経営戦略・マーケティング・技術戦略・クラウド</a></p>
+<script src="../assets/lab/lab.js" data-note="10-management"></script>
 </body></html>
